@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eef3ee">
+<title>Dashboard · Katalog SCANDIA BOTANI</title>
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#f5f7f2;--card:#fff;--ink:#2e3a33;--mut:#7d8a82;--ac:#6f9c84;--ac2:#4d7a63;--sage:#e6eee7;--blush:#f7e4da;--peach:#e9b9a0;--line:#e3e9e2;--bad:#9a3d2c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:40px;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit;font-size:15px}
+header{padding:16px 20px 10px;text-align:center;background:linear-gradient(180deg,var(--sage),var(--bg))}
+header img{height:40px;display:block;margin:0 auto 4px}header h1{margin:0;font:600 14px Poppins,sans-serif;letter-spacing:.14em;padding-left:.14em}
+#siapa{font-size:12.5px;color:var(--mut);margin-top:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.card h2{margin:0 0 2px;font:600 14.5px Poppins,sans-serif}.hint{font-size:12.5px;color:var(--mut);margin:0 0 8px;line-height:1.5}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+input[type=password],input[type=text],input[type=date],input[type=search],select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.btn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:999px;background:var(--ac);color:#fff;font:600 13.5px Poppins,sans-serif;cursor:pointer}.btn:disabled{opacity:.5}
+.btn.ghost{background:transparent;color:var(--ac2);border:1px solid var(--ac)}
+.seg{display:flex;gap:6px;margin:6px 0 2px}.seg button{flex:1;padding:10px 6px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:500 13px Figtree,sans-serif;cursor:pointer}.seg button.on{background:var(--ac2);border-color:var(--ac2);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}
+.err{color:var(--bad);font-size:13px;margin-top:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar select{flex:1;min-width:130px}.bar .btn{width:auto;margin:0;padding:11px 16px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.k b{display:block;font:600 24px Poppins,sans-serif;color:var(--ac2);line-height:1.15}.k span{font-size:12.5px;color:var(--mut)}
+.k.sm b{font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--mut);font-weight:500;font-size:12px;padding:4px 6px 6px 0}td{padding:8px 6px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;padding-right:0}.pilih{cursor:pointer;color:var(--ac2);font-weight:600}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row .t{font-weight:500}.row .m{color:var(--mut);font-size:12px;grid-column:1/3}.row .bg{grid-column:1/3;height:6px;border-radius:99px;background:var(--sage);overflow:hidden;margin-top:3px}.row .bg i{display:block;height:100%;background:var(--ac)}
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:99px;background:var(--sage);color:var(--ac2);margin-left:4px;white-space:nowrap}
+.lead{border-top:1px solid var(--line);padding:11px 0}.lead:first-of-type{border-top:0}.lead .a{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.lead .a b{font-weight:600}
+.lead .m{color:var(--mut);font-size:12.5px;margin-top:2px}.lead .z{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.lead select{width:auto;padding:8px 10px;font-size:13px}.lead input{flex:1;min-width:120px;padding:8px 10px;font-size:13px;border:1px solid var(--line);border-radius:10px}
+.lead a.wa{display:inline-block;padding:8px 14px;border-radius:99px;background:var(--ac);color:#fff;text-decoration:none;font:600 12.5px Poppins,sans-serif}
+.s-Baru{background:#f7e4da;color:#8a4b2c}.s-Dihubungi{background:#e6eee7;color:#4d7a63}.s-Tertarik{background:#f5ecd5;color:#8a6a1f}.s-Closing{background:#d6ead9;color:#2f6b52}.s-Batal{background:#eee;color:#777}
+svg{display:block;width:100%;height:auto}.leg{font-size:12px;color:var(--mut);display:flex;gap:12px;margin-top:4px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.kosong{color:var(--mut);font-size:13.5px;padding:6px 0}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt="Scandia"><h1>DASHBOARD KATALOG</h1><div id="siapa"></div></header>
+<div class="wrap">
+
+<div class="card" id="cLogin">
+  <h2>Masuk</h2>
+  <div class="seg"><button type="button" id="tAdmin" class="on">Admin</button><button type="button" id="tSales">Sales</button></div>
+  <div id="fAdmin"><label for="pw">Sandi admin</label><input type="password" id="pw" autocomplete="current-password"></div>
+  <div id="fSales" hidden><label for="sn">Nama sales</label><select id="sn"></select><label for="pin">PIN</label><input type="password" id="pin" inputmode="numeric" autocomplete="off"></div>
+  <label class="chk"><input type="checkbox" id="ingat"> Ingat di perangkat ini</label>
+  <button class="btn" id="btnMasuk">Masuk</button>
+  <div id="loginMsg" class="err"></div>
+</div>
+
+<div id="app" hidden>
+  <div class="card">
+    <div class="bar">
+      <select id="per">
+        <option value="hari">Hari ini</option><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="bulan">Bulan ini</option><option value="kustom">Pilih tanggal…</option>
+      </select>
+      <select id="flt" hidden></select>
+      <button class="btn" id="btnMuat">Muat ulang</button>
+    </div>
+    <div id="kustom" class="bar" style="margin-top:8px" hidden><input type="date" id="d1" style="flex:1"><input type="date" id="d2" style="flex:1"></div>
+    <div id="rentang" class="hint" style="margin:8px 0 0"></div>
+  </div>
+
+  <div id="isi"></div>
+  <button class="btn ghost" id="btnKeluar">Keluar</button>
+</div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var API=(window.KATALOG_CONFIG||{}).API_URL||"";
+var AUTH=null,LAST=null,TIMER=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n){return Number(n||0).toLocaleString("id-ID")}
+
+// ---------- komunikasi ----------
+function post(action,data){
+  if(!API)return Promise.reject(new Error("API_URL belum diisi di config.js."));
+  var body=JSON.stringify(Object.assign({action:action},AUTH||{},data||{}));
+  return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,redirect:"follow"})
+   .then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error("Balasan server tidak dikenali.")}if(!j.ok)throw new Error(j.error||"Gagal.");return j})
+   .catch(function(e){if(e instanceof TypeError)throw new Error("Tidak ada balasan dari server. Periksa koneksi dan alamat Apps Script.");throw e})}
+function ambilSales(){ // daftar nama sales (data publik katalog) untuk pilihan login sales
+  var u=API+(API.indexOf("?")<0?"?":"&")+"api=1&_="+Date.now();
+  return fetch(u,{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){return d.sales||[]}).catch(function(){
+    return new Promise(function(res){var n="__ds"+Date.now(),s=document.createElement("script"),t=setTimeout(function(){res([])},12000);
+      window[n]=function(d){clearTimeout(t);res((d&&d.sales)||[]);s.remove()};s.onerror=function(){clearTimeout(t);res([])};s.src=u+"&callback="+n;document.head.appendChild(s)})})}
+
+// ---------- login ----------
+var PERAN="admin";
+function peran(p){PERAN=p;$("tAdmin").className=p==="admin"?"on":"";$("tSales").className=p==="sales"?"on":"";$("fAdmin").hidden=p!=="admin";$("fSales").hidden=p!=="sales";$("loginMsg").textContent=""}
+$("tAdmin").onclick=function(){peran("admin")};$("tSales").onclick=function(){peran("sales")};
+ambilSales().then(function(l){$("sn").innerHTML=l.length?l.map(function(s){return'<option>'+esc(s.n)+'</option>'}).join(""):'<option value="">(daftar sales tidak terbaca)</option>'});
+function masuk(auto){
+  if(!auto){
+    if(PERAN==="admin"){if(!$("pw").value){$("loginMsg").textContent="Isi sandi dulu.";return}AUTH={pw:$("pw").value}}
+    else{if(!$("sn").value||!$("pin").value){$("loginMsg").textContent="Pilih nama dan isi PIN.";return}AUTH={sales:$("sn").value,pin:$("pin").value}}}
+  $("btnMasuk").disabled=true;$("loginMsg").textContent="";
+  muat().then(function(){
+    try{if(auto||$("ingat").checked)localStorage.setItem("dash_auth",JSON.stringify(AUTH));else localStorage.removeItem("dash_auth")}catch(e){}
+    $("cLogin").hidden=true;$("app").hidden=false;
+    clearInterval(TIMER);TIMER=setInterval(function(){if(!document.hidden&&!$("app").hidden)muat(true).catch(function(){})},120000);
+  }).catch(function(e){if(auto){try{localStorage.removeItem("dash_auth")}catch(x){}}AUTH=null;$("loginMsg").textContent=e.message}).then(function(){$("btnMasuk").disabled=false})}
+$("btnMasuk").onclick=function(){masuk(false)};
+$("pw").onkeydown=$("pin").onkeydown=function(e){if(e.key==="Enter")masuk(false)};
+$("btnKeluar").onclick=function(){try{localStorage.removeItem("dash_auth")}catch(e){}AUTH=null;location.reload()};
+try{var sv=JSON.parse(localStorage.getItem("dash_auth")||"null");if(sv){AUTH=sv;$("ingat").checked=true;masuk(true)}}catch(e){}
+
+// ---------- periode ----------
+function hariIni(){return new Date(Date.now()+7*3600e3).toISOString().slice(0,10)}
+function geser(ymd,n){var d=new Date(ymd+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function rentang(){var p=$("per").value,s=hariIni(),d;
+  if(p==="hari")d=s;else if(p==="bulan")d=s.slice(0,8)+"01";else if(p==="kustom"){d=$("d1").value||geser(s,-29);s=$("d2").value||s}else d=geser(s,-(+p-1));
+  return{dari:d,sampai:s}}
+$("per").onchange=function(){$("kustom").hidden=$("per").value!=="kustom";if($("per").value==="kustom"){if(!$("d1").value)$("d1").value=geser(hariIni(),-6);if(!$("d2").value)$("d2").value=hariIni()}muat(true).catch(function(e){alert(e.message)})};
+$("d1").onchange=$("d2").onchange=function(){muat(true).catch(function(e){alert(e.message)})};
+$("flt").onchange=function(){muat(true).catch(function(e){alert(e.message)})};
+$("btnMuat").onclick=function(){$("btnMuat").disabled=true;muat(true).catch(function(e){alert(e.message)}).then(function(){$("btnMuat").disabled=false})};
+function tgl(ymd){var p=ymd.split("-");return p[2]+"/"+p[1]+"/"+p[0].slice(2)}
+
+function muat(){
+  var r=rentang();
+  return post("laporan",{dari:r.dari,sampai:r.sampai,filter:$("flt").value||""}).then(function(j){LAST=j;gambar(j)})}
+
+// ---------- tampilan ----------
+function grafik(h){
+  if(!h.length)return"";var W=600,H=130,pb=18,n=h.length,bw=W/n,mx=Math.max(1,Math.max.apply(null,h.map(function(x){return x.lihat}))),mw=Math.max(1,Math.max.apply(null,h.map(function(x){return x.wa})));
+  var b="";h.forEach(function(x,i){var x0=i*bw,hl=(x.lihat/mx)*(H-pb-6),hw=x.wa?Math.max(3,(x.wa/mx)*(H-pb-6)):0;
+   b+='<rect x="'+(x0+bw*.12).toFixed(1)+'" y="'+(H-pb-hl).toFixed(1)+'" width="'+(bw*.76).toFixed(1)+'" height="'+hl.toFixed(1)+'" rx="2" fill="#bcd6c6"><title>'+tgl(x.d)+": dilihat "+x.lihat+", klik WA "+x.wa+'</title></rect>';
+   if(hw)b+='<rect x="'+(x0+bw*.3).toFixed(1)+'" y="'+(H-pb-hw).toFixed(1)+'" width="'+(bw*.4).toFixed(1)+'" height="'+hw.toFixed(1)+'" rx="2" fill="#4d7a63"/>'});
+  var lab=[0,Math.floor((n-1)/2),n-1].filter(function(v,i,a){return a.indexOf(v)===i});
+  lab.forEach(function(i,k){b+='<text x="'+(k===0?0:k===lab.length-1&&lab.length>1?W:(i+.5)*bw)+'" y="'+(H-3)+'" font-size="11" fill="#7d8a82" text-anchor="'+(k===0?"start":(k===lab.length-1&&lab.length>1)?"end":"middle")+'">'+tgl(h[i].d)+'</text>'});
+  return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik per hari">'+b+'</svg><div class="leg"><span><i style="background:#bcd6c6"></i>Produk dilihat</span><span><i style="background:#4d7a63"></i>Klik WhatsApp</span></div>'}
+function jamRamai(jam){var mx=Math.max(1,Math.max.apply(null,jam)),b="",W=600,H=80,bw=W/24;
+  jam.forEach(function(v,i){var hh=(v/mx)*(H-18);b+='<rect x="'+(i*bw+2).toFixed(1)+'" y="'+(H-14-hh).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+Math.max(hh,v?2:0).toFixed(1)+'" rx="2" fill="'+(v===mx&&v>0?"#4d7a63":"#bcd6c6")+'"><title>Jam '+i+".00: "+v+' aktivitas</title></rect>'});
+  [0,6,12,18,23].forEach(function(i){b+='<text x="'+(i*bw+bw/2)+'" y="'+(H-2)+'" font-size="10" fill="#7d8a82" text-anchor="middle">'+i+'</text>'});
+  var top=jam.indexOf(mx);return{svg:'<svg viewBox="0 0 '+W+' '+H+'">'+b+'</svg>',top:mx>0?"Paling ramai sekitar jam "+top+".00–"+((top+1)%24)+".00.":"Belum ada data."}}
+function daftarProduk(p,sales){
+  if(!p.length)return'<div class="kosong">Belum ada data produk pada periode ini.</div>';var mx=Math.max(1,Math.max.apply(null,p.map(function(x){return x.lihat})));
+  return p.map(function(x){var cv=x.lihat?Math.round(x.wa/x.lihat*100):0;
+   return'<div class="row"><div class="t">'+esc(x.n)+'</div><div><b>'+fmt(x.lihat)+'</b> dilihat</div><div class="m">klik WA '+fmt(x.wa)+(x.lihat?" ("+cv+"% dari yang melihat)":"")+(x.foto?" · coba ruangan "+x.foto:"")+(x.ar?" · AR "+x.ar:"")+'</div><div class="bg"><i style="width:'+Math.round(x.lihat/mx*100)+'%"></i></div></div>'}).join("")}
+function nomorCantik(hp){var s=String(hp);return s.indexOf("62")===0?"+62 "+s.slice(2,5)+"-"+s.slice(5,9)+"-"+s.slice(9):s}
+function leadHtml(l,statuses){
+  var pesan="Halo "+(l.nama||"Bapak/Ibu")+", saya "+(l.s||"sales")+" dari SCANDIA BOTANI. Terima kasih sudah melihat "+(l.p||"produk kami")+". Ada yang bisa saya bantu?";
+  return'<div class="lead" data-r="'+l.r+'"><div class="a"><div><b>'+esc(l.nama||"Tanpa nama")+'</b> · '+esc(nomorCantik(l.hp))+'<div class="m">'+esc(l.p||l.k)+(l.k?" ("+esc(l.k)+")":"")+' · ke '+esc(l.s||"-")+' · '+esc(l.w.slice(0,16))+'</div></div><span class="pill s-'+esc(l.st)+'">'+esc(l.st)+'</span></div>'+
+   '<div class="z"><select data-st>'+statuses.map(function(s){return'<option'+(s===l.st?" selected":"")+'>'+esc(s)+'</option>'}).join("")+'</select><input type="text" data-cat placeholder="Catatan" maxlength="200" value="'+esc(l.cat)+'"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(l.hp)+'?text='+encodeURIComponent(pesan)+'">Hubungi</a></div></div>'}
+function gambar(j){
+  var admin=j.role==="admin",k=j.kpi;
+  $("siapa").textContent=admin?"Admin"+(j.scope?" · disaring: "+j.scope:" · semua sales"):"Sales: "+j.sales;
+  $("rentang").textContent="Periode "+tgl(j.dari)+" – "+tgl(j.sampai)+(j.terpotong?" · membaca 40.000 aktivitas terakhir":"");
+  if(admin){var f=$("flt");f.hidden=false;if(f.options.length!==j.daftarSales.length+1){var v=f.value;f.innerHTML='<option value="">Semua sales</option>'+j.daftarSales.map(function(n){return'<option>'+esc(n)+'</option>'}).join("");f.value=j.scope||v||""}}
+  var h='<div class="kpi"><div class="k"><b>'+fmt(k.wa)+'</b><span>Klik WhatsApp'+(admin&&!j.scope?"":" ke "+(admin?j.scope:"Anda"))+'</span></div><div class="k"><b>'+fmt(k.lead)+'</b><span>Nomor customer terkumpul</span></div><div class="k"><b>'+fmt(k.lihat)+'</b><span>Produk dilihat</span></div><div class="k"><b>'+fmt(k.pengunjung)+'</b><span>Pengunjung unik</span></div></div>';
+  h+='<div class="kpi" style="margin-top:10px;grid-template-columns:repeat(4,1fr)"><div class="k sm"><b>'+fmt(k.qr)+'</b><span>Dari QR</span></div><div class="k sm"><b>'+fmt(k.foto)+'</b><span>Coba ruangan</span></div><div class="k sm"><b>'+fmt(k.ar)+'</b><span>AR</span></div><div class="k sm"><b>'+fmt(k.cek)+'</b><span>Cek muat</span></div></div>';
+  if(!admin)h+='<p class="hint" style="margin-top:8px">Klik WhatsApp dan nomor customer di atas hanya milik Anda. Angka lain adalah seluruh pengunjung katalog.</p>';
+  h+='<div class="card"><h2>Per hari</h2><p class="hint">Produk dilihat dan klik WhatsApp.</p>'+grafik(j.harian)+'</div>';
+  var jr=jamRamai(j.jam);h+='<div class="card"><h2>Jam ramai</h2><p class="hint">'+esc(jr.top)+' Berguna untuk mengatur jadwal jaga sales.</p>'+jr.svg+'</div>';
+  h+='<div class="card"><h2>'+(admin?"Per sales":"Ringkasan Anda")+'</h2>';
+  h+=j.rekap.length?'<table><tr><th>Sales</th><th class="n">Klik WA</th><th class="n">Nomor</th><th>Produk paling sering diklik</th></tr>'+j.rekap.map(function(r){return'<tr><td>'+(admin?'<span class="pilih" data-f="'+esc(r.n)+'">'+esc(r.n)+'</span>':esc(r.n))+'</td><td class="n">'+fmt(r.wa)+'</td><td class="n">'+fmt(r.lead)+'</td><td>'+esc(r.top||"-")+'</td></tr>'}).join("")+'</table>'+(admin?'<p class="hint" style="margin-top:8px">Ketuk nama sales untuk menyaring seluruh dashboard.</p>':""):'<div class="kosong">Belum ada data.</div>';
+  h+='</div>';
+  h+='<div class="card"><h2>Produk paling diminati</h2><p class="hint">Diurutkan dari yang sering dilihat dan diklik WhatsApp.'+(admin&&!j.scope?"":" Klik WA hanya yang ke "+(admin?j.scope:"Anda")+".")+'</p>'+daftarProduk(j.produk)+'</div>';
+  h+='<div class="card"><h2>Sering dilihat, belum ada yang chat</h2><p class="hint">Peluang: cek harga, foto, ukuran, atau tawarkan langsung.</p>'+(j.peluang.length?j.peluang.map(function(x){return'<div class="row"><div class="t">'+esc(x.n)+'</div><div><b>'+fmt(x.lihat)+'</b> dilihat</div></div>'}).join(""):'<div class="kosong">Tidak ada. Semua produk yang ramai dilihat sudah mendapat chat.</div>')+'</div>';
+  h+='<div class="card"><h2>Dicari tapi tidak ada</h2><p class="hint">Kata yang diketik customer di pencarian dan tidak menemukan produk. Ide stok baru.</p>'+(j.cari0.length?j.cari0.map(function(x){return'<div class="row"><div class="t">'+esc(x.q)+'</div><div><b>'+x.n+'</b>×</div></div>'}).join(""):'<div class="kosong">Belum ada.</div>')+'</div>';
+  h+='<div class="card" id="cLead"><h2>Nomor customer (leads)</h2><p class="hint">Dari customer yang bersedia meninggalkan nomor sebelum chat. Ubah status setelah dihubungi.</p>'+(j.leads.length?'<div id="leads">'+j.leads.map(function(l){return leadHtml(l,j.status)}).join("")+'</div><button class="btn ghost" id="btnCsv">Unduh CSV</button>':'<div class="kosong">Belum ada nomor yang masuk pada periode ini.</div>')+'</div>';
+  $("isi").innerHTML=h}
+
+// ---------- interaksi ----------
+$("isi").onclick=function(e){
+  var f=e.target.dataset&&e.target.dataset.f;if(f){$("flt").value=f;muat().catch(function(er){alert(er.message)});window.scrollTo({top:0,behavior:"smooth"});return}
+  if(e.target.id==="btnCsv")unduhCsv()};
+$("isi").onchange=function(e){var el=e.target,card=el.closest&&el.closest(".lead");if(!card)return;
+  var st=card.querySelector("[data-st]").value,cat=card.querySelector("[data-cat]").value;
+  post("lead_status",{row:+card.dataset.r,status:st,catatan:cat}).then(function(){var p=card.querySelector(".pill");p.className="pill s-"+st;p.textContent=st})
+   .catch(function(er){alert(er.message)})};
+function csvSel(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+function unduhCsv(){if(!LAST)return;var rows=[["Waktu","Nama","Nomor","Kode","Produk","Sales","Status","Catatan"]].concat(LAST.leads.map(function(l){return[l.w,l.nama,l.hp,l.k,l.p,l.s,l.st,l.cat]}));
+  var csv="\ufeff"+rows.map(function(r){return r.map(csvSel).join(",")}).join("\r\n"),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="leads-"+LAST.dari+"_"+LAST.sampai+".csv";document.body.appendChild(a);a.click();a.remove()}
+</script>
+</body>
+</html>

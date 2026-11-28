@@ -97,12 +97,12 @@ h4{margin:22px 0 10px;font:600 15px Poppins,sans-serif;color:var(--ink)}
 .galw{position:relative}
 .gal{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x pan-y;background:var(--sage)}
 .gal::-webkit-scrollbar{display:none}
-.sl{flex:0 0 100%;width:100%;scroll-snap-align:center;height:min(300px,40vh);background:linear-gradient(160deg,var(--sage),var(--blush));position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sl{flex:0 0 100%;width:100%;scroll-snap-align:center;height:min(340px,44vh);background:linear-gradient(160deg,var(--sage),var(--blush));position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .sl svg{width:60%;height:60%}
-.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .sl img.cut{object-fit:contain;padding:8%;filter:drop-shadow(0 8px 8px rgba(46,58,51,.2))}
-.hero{height:min(300px,40vh)}
-.hero img{position:absolute;inset:0;width:100%;height:100%}
+.hero{height:min(340px,44vh)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .dots i{width:7px;height:7px;border-radius:50%;background:rgba(46,58,51,.25)}
 .dots i.on{background:var(--ac2)}
@@ -142,6 +142,12 @@ h4{margin:22px 0 10px;font:600 15px Poppins,sans-serif;color:var(--ink)}
 
 /* ---------- LAIN-LAIN ---------- */
 .ld{grid-column:1/-1;text-align:center;color:var(--mut);padding:34px 0;font-size:14px}
+.ld{position:fixed;inset:0;background:rgba(30,40,34,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}.ld.on{display:flex}
+.ldb{background:var(--bg);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px))}
+.ldb h3{margin:0 0 4px;font:600 17px Poppins,sans-serif}.ldp{margin:0 0 6px;color:var(--mut);font-size:13.5px;line-height:1.5}
+.ldb label{display:block;font-size:12.5px;color:var(--mut);margin-top:10px}
+.ldb input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:15px;margin:4px 0 2px;outline:none}.ldb input:focus{border-color:var(--ac)}
+.lde{min-height:18px;color:#9a3d2c;font-size:12.5px;margin-top:6px}.ldk{display:block;color:var(--mut);font-size:11.5px;line-height:1.5;margin-bottom:4px}
 footer{text-align:center;color:var(--mut);font-size:12px;margin:30px 0 10px}
 body.lock{overflow:hidden}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -162,7 +168,16 @@ body.lock{overflow:hidden}
   <div class="grid" id="grid"><p class="ld">Memuat produk…</p></div>
   <footer>Scan QR di produk untuk membuka halaman produknya langsung.<br><a href="#" id="pwa" hidden style="color:var(--ac2);font-weight:600;display:inline-block;margin-top:8px">Pasang aplikasi di layar utama</a></footer>
 </div>
-<div class="sheet" id="sh"><div class="box" id="bx"></div></div>
+<div class="sheet" id="sh"><div class="box" id="bx"></div>
+<div class="ld" id="ld"><div class="ldb">
+ <h3 id="ldt">Sebelum chat dengan sales</h3><p class="ldp" id="ldp"></p>
+ <label for="ldn">Nama (opsional)</label><input type="text" id="ldn" autocomplete="name" maxlength="60">
+ <label for="ldh">Nomor WhatsApp Anda (opsional)</label><input type="tel" id="ldh" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890" maxlength="20">
+ <div class="lde" id="lde"></div>
+ <small class="ldk">Nomor hanya dipakai toko untuk menghubungi Anda terkait produk ini. Boleh dikosongkan.</small>
+ <button class="try" id="ldgo">Kirim &amp; buka WhatsApp</button>
+ <button class="close" id="ldskip" style="width:100%;margin:8px 0 0">Lewati, langsung buka WhatsApp</button>
+</div></div></div>
 
 <div id="arv"><div class="bar"><button id="arx">Tutup</button><b id="art"></b><span style="width:60px"></span></div><div id="arvb"></div><div class="nt"><div id="arfit" style="color:var(--ac2);font-weight:500;margin-bottom:4px"></div>Putar dengan satu jari, cubit untuk memperbesar. Tekan tombol AR, arahkan kamera ke lantai, lalu geser pelan sampai produk muncul sesuai ukuran data produk. Cubit dengan dua jari untuk mengubah ukuran (perlu HP yang mendukung AR).</div></div>
 <div id="st"><div class="sbar"><button id="sx">Tutup</button><b id="stt"></b><span style="width:60px"></span></div>
@@ -191,8 +206,35 @@ var DEMO={store:"SCANDIA BOTANI",updated:"demo",
  {k:"KM-001",n:"Kursi Makan Kayu",c:"Kursi",p:450000,s:12,pj:45,l:50,t:85,m:"Kayu jati solid",d:"Gaya Skandinavia.",e:"kursi"},
  {k:"MM-003",n:"Meja Makan 4 Orang",c:"Meja",p:1850000,s:5,pj:140,l:80,t:75,m:"MDF veneer, kaki besi",d:"Untuk ruang makan sedang.",e:"meja"},
  {k:"LP-005",n:"Lemari Pakaian 2 Pintu",c:"Lemari",p:2300000,s:2,pj:100,l:55,t:200,m:"Plywood HPL",d:"Rak dalam dan gantungan.",e:"lemari"}]};
-function init(r){STORE=r.store;SALES=r.sales;PRODUCTS=r.items;$("sn").textContent=String(STORE).replace(/^SCANDIA\s*/i,"")||STORE;$("upd").textContent="update "+r.updated;cats();grid();
- if(KODE&&!cur){var f=PRODUCTS.filter(function(x){return String(x.k).toLowerCase()==KODE.toLowerCase()})[0];if(f)show(PRODUCTS.indexOf(f))}}
+// ===== Catat aktivitas anonim (tanpa nama/nomor): dipakai dashboard admin =====
+var LEAD=true,TRACK=true,PEND=null,cekDone=false;
+var VID=(function(){try{var v=localStorage.getItem("kat_vid");if(!v){v=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/[^\w-]/g,"").slice(0,36);localStorage.setItem("kat_vid",v)}return v}catch(e){return"anon"+Math.random().toString(16).slice(2,12)}})();
+var Q=[],QT=null,SRC=KODE?"qr":"web";
+function apiUrl(){return(window.KATALOG_CONFIG||{}).API_URL||""}
+function track(t,k,s,i){if(!TRACK||DEMO_ON)return;Q.push({t:t,k:k||"",s:s||"",i:i||"",q:SRC});if(Q.length>=10)flush();else if(!QT)QT=setTimeout(flush,4000)}
+function flush(){clearTimeout(QT);QT=null;var API=apiUrl();if(!API||!Q.length)return;var ev=Q.splice(0,20);
+ try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"event",vid:VID,events:ev}),keepalive:true}).catch(function(){})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush()});window.addEventListener("pagehide",flush);
+var _ST=null;
+function qNoRes(t){clearTimeout(_ST);if(t.trim().length<2||$("grid").querySelector(".p"))return;_ST=setTimeout(function(){if(!$("grid").querySelector(".p")&&$("q").value.toLowerCase()===t)track("cari0","","",t.trim().slice(0,60))},1500)}
+function bukaWA(){if(!PEND)return;var u=wa(PEND.s,PEND.x);PEND=null;window.open(u,"_blank","noopener")}
+function kirimLead(nm,hp,s,x){var API=apiUrl();if(!API||DEMO_ON)return;
+ try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"lead",vid:VID,nama:nm,hp:hp,kode:x.k,sales:s.n}),keepalive:true}).catch(function(){})}catch(e){}}
+function klikSales(i){var s=SALES[i],x=cur;if(!s||!x)return;track("wa",x.k,s.n);flush();PEND={s:s,x:x};
+ var skip=false;try{skip=(Date.now()-(+localStorage.getItem("kat_lead_ts")||0))<86400000}catch(e){}
+ if(!LEAD||skip||DEMO_ON){bukaWA();return}
+ $("ldt").textContent="Sebelum chat dengan "+s.n;$("ldp").textContent="Tinggalkan nomor WhatsApp Anda (opsional) agar "+s.n+" bisa menghubungi Anda kembali tentang "+x.n+".";
+ try{var kc=JSON.parse(localStorage.getItem("kat_kontak")||"null");if(kc){$("ldn").value=kc.n||"";$("ldh").value=kc.h||""}}catch(e){}
+ $("lde").textContent="";$("ld").classList.add("on")}
+function tandaiLead(nm,hp){try{localStorage.setItem("kat_lead_ts",String(Date.now()));if(hp)localStorage.setItem("kat_kontak",JSON.stringify({n:nm,h:hp}))}catch(e){}}
+$("ldgo").onclick=function(){var nm=$("ldn").value.trim(),hp=$("ldh").value.trim(),d=hp.replace(/\D/g,"");
+ if(!hp){$("lde").textContent="Isi nomor WhatsApp, atau pilih Lewati.";return}
+ if(d.length<9||d.length>15){$("lde").textContent="Nomor belum benar. Contoh: 0812 3456 7890.";return}
+ if(PEND)kirimLead(nm,hp,PEND.s,PEND.x);tandaiLead(nm,hp);$("ld").classList.remove("on");bukaWA()};
+$("ldskip").onclick=function(){tandaiLead("","");$("ld").classList.remove("on");bukaWA()};
+$("ld").onclick=function(e){if(e.target===this){$("ld").classList.remove("on");PEND=null}};
+function init(r){LEAD=r.lead!==false;TRACK=r.track!==false;STORE=r.store;SALES=r.sales;PRODUCTS=r.items;$("sn").textContent=String(STORE).replace(/^SCANDIA\s*/i,"")||STORE;$("upd").textContent="update "+r.updated;cats();grid();
+ if(KODE&&!cur){var f=PRODUCTS.filter(function(x){return String(x.k).toLowerCase()==KODE.toLowerCase()})[0];if(f){track("qr",f.k);show(PRODUCTS.indexOf(f))}}}
 function getJSON(url,ok,fail){
  var sep=url.indexOf("?")<0?"?":"&",done=false;
  function viaJsonp(){var n="__kat"+Date.now(),s=document.createElement("script"),t=setTimeout(bad,15000);
@@ -205,7 +247,7 @@ function getJSON(url,ok,fail){
   fetch(url+sep+"api=1&_="+Date.now(),{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})
    .then(function(d){if(!d||!d.items)throw 0;done=true;ok(d)}).catch(function(){clearTimeout(t);viaJsonp()})
  }else viaJsonp()}
-function applyData(r){var sig=JSON.stringify([r.store,r.sales,r.items]);if(sig!==lastSig){lastSig=sig;init(r)}else $("upd").textContent="update "+r.updated}
+function applyData(r){var sig=JSON.stringify([r.store,r.sales,r.items,r.lead,r.track]);if(sig!==lastSig){lastSig=sig;init(r)}else $("upd").textContent="update "+r.updated}
 function load(silent){
  if(DEMO_ON){init(DEMO);return}
  var API=(window.KATALOG_CONFIG||{}).API_URL;
@@ -242,32 +284,33 @@ $("bx").addEventListener("scroll",function(e){var g=e.target;if(!g.classList||!g
 function dim(x){return x.pj?x.pj+" × "+x.l+" × "+x.t+" cm":"-"}
 function grid(){var t=$("q").value.toLowerCase();
  $("grid").innerHTML=PRODUCTS.map(function(x,i){return{x:x,i:i}}).filter(function(o){return(cat=="Semua"||o.x.c==cat)&&(o.x.n+" "+o.x.k).toLowerCase().indexOf(t)>=0})
- .map(function(o,j){var x=o.x;return'<div class="p" style="animation-delay:'+Math.min(j,12)*35+'ms" data-i="'+o.i+'">'+pic(x)+'<div class="b"><h3>'+esc(x.n)+'</h3><div class="u">'+esc(dim(x))+'</div><div class="pr">'+rp(x.p)+'</div></div></div>'}).join("")||"<p>Produk tidak ditemukan.</p>"}
+ .map(function(o,j){var x=o.x;return'<div class="p" style="animation-delay:'+Math.min(j,12)*35+'ms" data-i="'+o.i+'">'+pic(x)+'<div class="b"><h3>'+esc(x.n)+'</h3><div class="u">'+esc(dim(x))+'</div><div class="pr">'+rp(x.p)+'</div></div></div>'}).join("")||"<p>Produk tidak ditemukan.</p>";qNoRes(t)}
 $("grid").onclick=function(e){var c=e.target.closest(".p");if(c)show(+c.dataset.i)};
 function stok(s){return s<=0?'<span class="badge no">Stok habis</span>':s<=3?'<span class="badge low">Stok terbatas</span>':'<span class="badge ok">Tersedia</span>'}
 function wa(s,x){var m="Halo "+s.n+", saya tertarik dengan produk berikut:\n• "+x.n+" (Kode "+x.k+")\n• Ukuran: "+dim(x)+"\n• Material: "+(x.m||"-")+"\n\nApakah masih tersedia? Mohon info lebih lanjut.";
  return"https://wa.me/"+s.wa+"?text="+encodeURIComponent(m)}
-function show(i){var x=PRODUCTS[i];cur=x;
+function show(i){var x=PRODUCTS[i];cur=x;cekDone=false;track("lihat",x.k);
  $("bx").innerHTML=gallery(x)+'<div class="in"><h2>'+esc(x.n)+'</h2><div class="kode">Kode: '+esc(x.k)+stok(x.s)+'</div><div class="big">'+rp(x.p)+'</div>'
  +(x.glb?'<button class="try" id="ar">LIHAT 3D &amp; AR (UKURAN ASLI)</button>':'')+'<button class="try'+(x.glb?' ar':'')+'" id="try">COBA DI RUANGAN SAYA (FOTO)</button><table><tr><td>Ukuran (P×L×T)</td><td><b>'+esc(dim(x))+'</b></td></tr><tr><td>Material</td><td>'+esc(x.m||"-")+'</td></tr><tr><td>Kategori</td><td>'+esc(x.c)+'</td></tr>'+(x.d?'<tr><td>Keterangan</td><td>'+esc(x.d)+'</td></tr>':'')+'</table>'
  +(x.pj?'<div class="fit"><b>Cek muat di ruangan rumah</b><div class="r"><input id="rw" type="number" inputmode="numeric" placeholder="Lebar area (cm)"><input id="rl" type="number" inputmode="numeric" placeholder="Panjang area (cm)"></div><div class="res" id="res">Isi ukuran area tempat produk akan diletakkan.</div></div>':'')
- +'<h4>Tanya langsung ke sales kami</h4>'+SALES.map(function(s){return'<a class="sales" target="_blank" rel="noopener" href="'+esc(wa(s,x))+'">'+esc(s.n)+'<span>Chat WhatsApp</span></a>'}).join("")+'</div>'
+ +'<h4>Tanya langsung ke sales kami</h4>'+SALES.map(function(s,i){return'<a class="sales" data-si="'+i+'" target="_blank" rel="noopener" href="'+esc(wa(s,x))+'">'+esc(s.n)+'<span>Chat WhatsApp</span></a>'}).join("")+'</div>'
  +'<button class="close" id="cl">Tutup</button>';
  document.body.classList.add("lock");$("sh").classList.add("on");$("bx").scrollTop=0}
 $("bx").oninput=function(){var w=+$("rw").value,l=+$("rl").value,x=cur,r=$("res");
  if(!w||!l){r.textContent="Isi ukuran area tempat produk akan diletakkan.";r.style.color="";return}
+ if(!cekDone){cekDone=true;track("cek",x.k)}
  var a=x.pj<=w&&x.l<=l,b=x.pj<=l&&x.l<=w;
  if(a||b){var s=Math.max(a?Math.min(w-x.pj,l-x.l):-1,b?Math.min(l-x.pj,w-x.l):-1);r.style.color="#2f6b52";r.textContent="Muat. Sisa ruang di sisi tersempit sekitar "+s+" cm."}
  else{r.style.color="#9a3d2c";r.textContent="Belum muat. Area minimal "+Math.min(x.pj,x.l)+" × "+Math.max(x.pj,x.l)+" cm."}};
-$("bx").onclick=function(e){if(e.target.id=="try")studio();if(e.target.id=="ar")openAR();if(e.target.id=="cl")tutup()};
-function tutup(){$("sh").classList.remove("on");if(!$("st").classList.contains("on")&&!$("arv").classList.contains("on"))document.body.classList.remove("lock")}
+$("bx").onclick=function(e){var a=e.target.closest&&e.target.closest("a.sales");if(a&&a.dataset.si!==undefined){e.preventDefault();klikSales(+a.dataset.si);return}if(e.target.id=="try")studio();if(e.target.id=="ar")openAR();if(e.target.id=="cl")tutup()};
+function tutup(){$("ld").classList.remove("on");PEND=null;$("sh").classList.remove("on");if(!$("st").classList.contains("on")&&!$("arv").classList.contains("on"))document.body.classList.remove("lock")}
 $("sh").onclick=function(e){if(e.target==$("sh"))tutup()};
 
 var mvLoaded=false;
 function loadMV(){if(mvLoaded)return;mvLoaded=true;var s=document.createElement("script");s.type="module";s.src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js";document.head.appendChild(s)}
 // Model 3D hanya boleh dimuat dari github.io (milik Anda) atau googleusercontent.com
 function okModel(u){try{var x=new URL(u);return x.protocol==="https:"&&/(\.github\.io|\.googleusercontent\.com)$/i.test(x.hostname)}catch(e){return false}}
-function openAR(){var x=cur;$("art").textContent=x.n;document.body.classList.add("lock");$("arv").classList.add("on");$("arfit").textContent="";
+function openAR(){var x=cur;track("ar",x.k);$("art").textContent=x.n;document.body.classList.add("lock");$("arv").classList.add("on");$("arfit").textContent="";
  if(!okModel(x.glb)){$("arvb").innerHTML='<p class="ld">Model 3D tidak ditemukan atau sumbernya tidak diizinkan.<br>Gunakan link file .glb dari github.io.</p>';return}
  loadMV();
  var am=(location.search.match(/[?&]armode=(sv|webxr)(&|$)/)||[])[1],modes=am=="sv"?"scene-viewer":am=="webxr"?"webxr":"webxr scene-viewer quick-look";
@@ -284,7 +327,7 @@ function openAR(){var x=cur;$("art").textContent=x.n;document.body.classList.add
 $("arx").onclick=function(){$("arv").classList.remove("on");$("arvb").innerHTML="";if(!$("sh").classList.contains("on")&&!$("st").classList.contains("on"))document.body.classList.remove("lock")};
 var T={x:0,y:0,s:1,r:0,m:1},ptr={},g0=null;
 function ovApply(){$("ov").style.transform="translate(-50%,-50%) translate("+T.x+"px,"+T.y+"px) rotate("+T.r+"deg) scale("+(T.s*T.m)+","+T.s+")";$("rs").value=T.s;$("rr").value=Math.max(-45,Math.min(45,T.r))}
-function studio(){var x=cur;$("stt").textContent=x.n;var a=art(x);
+function studio(){var x=cur;track("foto",x.k);$("stt").textContent=x.n;var a=art(x);
  $("ov").innerHTML=x.g?'<img src="'+esc(x.g)+'" alt="">':(a.indexOf("<svg")==0?a:'<div style="font-size:90px;text-align:center">'+a+'</div>');
  T={x:0,y:0,s:1,r:0,m:1};ovApply();document.body.classList.add("lock");$("st").classList.add("on");if($("sbg").src&&$("sbg").style.display=="block"){$("ov").style.display="block";$("sph").style.display="none"}else{$("ov").style.display="none";$("sph").style.display="flex"}}
 function setBg(u){$("sbg").src=u;$("sbg").style.display="block";$("sph").style.display="none";$("ov").style.display="block";T={x:0,y:0,s:1,r:0,m:1};ovApply()}
