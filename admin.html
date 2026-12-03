@@ -34,6 +34,7 @@ header h1{margin:0;font:700 clamp(20px,6vw,26px)/1.2 Poppins,sans-serif;letter-s
 header small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
 .theme-btn{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:.15s}
 .theme-btn:hover{border-color:var(--ac);background:var(--sage)}
+.theme-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .wrap{max-width:780px;margin:0 auto;padding:0 16px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;transition:background .2s,border-color .2s}
 .box h2{margin:0 0 12px;font:600 15px Poppins,sans-serif;display:flex;align-items:center;gap:8px}
@@ -51,6 +52,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac);background:var(--
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.sec:hover{border-color:var(--ac)}
 .btn.sm{padding:7px 13px;font-size:12px}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pick input[type=file]{flex:1;min-width:0}
 .btn.dan{background:var(--card);color:var(--err);border:1px solid #e6b8af}
 html.dark .btn.dan{border-color:#6b3d35}
 .btn.dan:hover{background:var(--blush)}
@@ -128,7 +130,7 @@ code{background:var(--sage);padding:1px 5px;border-radius:4px;font-size:12px}
 </head>
 <body>
 <header>
-  <button type="button" class="theme-btn" id="themeBtn" title="Ganti tema" aria-label="Ganti tema gelap/terang">🌙</button>
+  <button type="button" class="theme-btn" id="themeBtn" title="Ganti tema" aria-label="Ganti tema gelap/terang"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
   <h1>ADMIN KATALOG</h1>
   <small id="sub">SCANDIA BOTANI · Kelola foto, PNG &amp; model 3D (.glb)</small>
 </header>
@@ -199,7 +201,7 @@ code{background:var(--sage);padding:1px 5px;border-radius:4px;font-size:12px}
             <option value="ganti">Ganti semua foto dengan foto ini</option>
           </select>
           <label class="f" for="ffoto">Pilih foto produk (JPG / PNG, bisa banyak; dikecilkan otomatis)</label>
-          <input type="file" id="ffoto" accept="image/jpeg,image/png" multiple>
+          <div class="pick"><input type="file" id="ffoto" accept="image/jpeg,image/png" multiple><button type="button" class="btn sec sm" data-clear="ffoto">Batalkan</button></div>
           <div class="preview-box" id="fotoPreview"></div>
           <div class="row" style="margin-top:10px">
             <button class="btn" id="bfoto" disabled>Unggah Foto</button>
@@ -210,7 +212,7 @@ code{background:var(--sage);padding:1px 5px;border-radius:4px;font-size:12px}
             <b style="font-size:13px;display:flex;align-items:center;gap:6px"><span class="ico"><svg viewBox="0 0 24 24"><path d="m12 3 1.9 4.1L18 9l-4.1 1.9L12 15l-1.9-4.1L6 9l4.1-1.9Z"/><path d="M19 15v4M17 17h4"/></svg></span>Hapus / Rapikan Background dengan Poof</b>
             <p class="note" style="margin:4px 0 8px">Pilih foto sumber, pilih mode latar, proses lewat Poof, lalu simpan ke PNG transparan atau foto produk.</p>
             <label class="f" for="fpoofsrc">Foto sumber untuk Poof</label>
-            <input type="file" id="fpoofsrc" accept="image/jpeg,image/png">
+            <div class="pick"><input type="file" id="fpoofsrc" accept="image/jpeg,image/png"><button type="button" class="btn sec sm" data-clear="fpoofsrc">Batalkan</button></div>
             <label class="f" for="poofMode">Mode latar Poof</label>
             <select id="poofMode">
               <option value="transparent">Hapus background (PNG transparan)</option>
@@ -237,7 +239,7 @@ code{background:var(--sage);padding:1px 5px;border-radius:4px;font-size:12px}
           <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
           <div class="cur" id="pcur"></div>
           <label class="f" for="fpng">Unggah PNG transparan manual (opsional, untuk Coba di Ruangan)</label>
-          <input type="file" id="fpng" accept="image/png">
+          <div class="pick"><input type="file" id="fpng" accept="image/png"><button type="button" class="btn sec sm" data-clear="fpng">Batalkan</button></div>
           <div class="preview-box" id="pngPreview"></div>
           <div class="row" style="margin-top:10px">
             <button class="btn" id="bpng" disabled>Unggah PNG</button>
@@ -255,7 +257,7 @@ code{background:var(--sage);padding:1px 5px;border-radius:4px;font-size:12px}
         <div class="dd-body">
           <div class="cur" id="gcur"></div>
           <label class="f" for="fglb">Pilih file model (.glb, maks 25 MB)</label>
-          <input type="file" id="fglb" accept=".glb,model/gltf-binary">
+          <div class="pick"><input type="file" id="fglb" accept=".glb,model/gltf-binary"><button type="button" class="btn sec sm" data-clear="fglb">Batalkan</button></div>
           <div class="row" style="margin-top:10px">
             <button class="btn" id="bglb" disabled>Unggah .glb ke GitHub</button>
             <button class="btn dan" id="lglb" style="display:none">Lepas .glb</button>
@@ -353,7 +355,7 @@ let modalResolve = null;
 /* ===== Dark Mode ===== */
 function applyTheme(dark) {
   document.documentElement.classList.toggle("dark", dark);
-  $("themeBtn").textContent = dark ? "☀️" : "🌙";
+  $("themeBtn").innerHTML = dark ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
   $("themeBtn").title = dark ? "Mode terang" : "Mode gelap";
   document.querySelector('meta[name="theme-color"]').content = dark ? "#1a1f1c" : "#eef3ee";
   try { localStorage.setItem("admin_theme", dark ? "dark" : "light"); } catch (e) {}
@@ -791,6 +793,21 @@ $("produkTerpilih").addEventListener("click", async e => {
   try { await navigator.clipboard.writeText(url); b.textContent = "Tersalin ✓"; }
   catch (x) { window.prompt("Salin tautan ini:", url); }
   setTimeout(() => { if (b.isConnected) b.textContent = "Salin tautan"; }, 1800);
+});
+
+/* ===== Batalkan pilihan file ===== */
+const CLEAR_MAP = {
+  ffoto:    () => { $("fotoPreview").innerHTML = ""; $("fotoPreview").className = "preview-box"; $("bfoto").disabled = true; clearMsg($("fmsg")); },
+  fpoofsrc: () => { POOF_RESULT = null; $("poofPreview").className = "poof-preview"; $("bpoof").disabled = true; clearMsg($("poofMsg")); },
+  fpng:     () => { $("pngPreview").innerHTML = ""; $("pngPreview").className = "preview-box"; $("bpng").disabled = true; clearMsg($("pmsg")); },
+  fglb:     () => { $("bglb").disabled = true; clearMsg($("gmsg")); }
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-clear]");
+  if (!b) return;
+  const id = b.dataset.clear;
+  $(id).value = "";
+  if (CLEAR_MAP[id]) CLEAR_MAP[id]();
 });
 
 /* ===== Foto produk ===== */
