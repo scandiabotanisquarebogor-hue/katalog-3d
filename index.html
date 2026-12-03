@@ -33,7 +33,7 @@ button,input{font-family:inherit}
 header{padding:18px 20px 14px;text-align:center;background:linear-gradient(180deg,var(--sage) 0%,var(--bg) 100%)}
 .logo{display:block;width:130px;max-width:44%;height:auto;margin:0 auto 0}
 /* Jarak logo ke tulisan BOTANI: makin negatif = BOTANI makin naik (mendekati logo). Atur angka --botani-naik di bawah. */
-header h1{--botani-naik:-30px;margin:var(--botani-naik) 0 0;position:relative;font-family:Poppins,system-ui,sans-serif;font-weight:700;font-size:clamp(24px,7vw,30px);line-height:1.1;letter-spacing:.16em;padding-left:.16em;color:var(--ink)}
+header h1{--botani-naik:-20px;margin:var(--botani-naik) 0 0;position:relative;font-family:Poppins,system-ui,sans-serif;font-weight:700;font-size:clamp(24px,7vw,30px);line-height:1.1;letter-spacing:.16em;padding-left:.16em;color:var(--ink)}
 .tag{display:block;color:var(--mut);font-size:12px;margin-top:6px}
 header small{display:block;margin-top:8px;color:var(--mut);font-size:11px;letter-spacing:.04em}
 header small span{color:var(--ac2);font-weight:600}
@@ -74,6 +74,8 @@ input.s:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(111,156,132,.15)}
 .in h2{margin:0 0 4px;font:600 21px/1.25 Poppins,sans-serif;color:var(--ink)}
 .kode{font-size:12px;color:var(--mut);letter-spacing:.03em}
 .big{font:700 22px Poppins,sans-serif;color:var(--ac2);margin:12px 0 4px}
+.pr.ask{font-size:12px;font-weight:500;color:var(--mut)}
+.hargaask{display:inline-block;margin:12px 0 4px;padding:8px 14px;border-radius:999px;background:var(--sage);color:var(--ac2);font:600 13px Poppins,sans-serif}
 .badge{display:inline-block;font-size:11px;padding:2px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
 .ok{background:#dcebe1;color:#2f6b52}.low{background:#f7ecd2;color:#8a6a1f}.no{background:#f6dcd3;color:#9a3d2c}
 table{width:100%;border-collapse:collapse;margin:10px 0}
@@ -208,7 +210,7 @@ var DEMO={store:"SCANDIA BOTANI",updated:"demo",
  {k:"MM-003",n:"Meja Makan 4 Orang",c:"Meja",p:1850000,s:5,pj:140,l:80,t:75,m:"MDF veneer, kaki besi",d:"Untuk ruang makan sedang.",e:"meja"},
  {k:"LP-005",n:"Lemari Pakaian 2 Pintu",c:"Lemari",p:2300000,s:2,pj:100,l:55,t:200,m:"Plywood HPL",d:"Rak dalam dan gantungan.",e:"lemari"}]};
 // ===== Catat aktivitas anonim (tanpa nama/nomor): dipakai dashboard admin =====
-var LEAD=true,TRACK=true,PEND=null,cekDone=false;
+var LEAD=true,TRACK=true,HARGA=true,PEND=null,cekDone=false;
 var VID=(function(){try{var v=localStorage.getItem("kat_vid");if(!v){v=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/[^\w-]/g,"").slice(0,36);localStorage.setItem("kat_vid",v)}return v}catch(e){return"anon"+Math.random().toString(16).slice(2,12)}})();
 var Q=[],QT=null,SRC=KODE?"qr":"web";
 function apiUrl(){return(window.KATALOG_CONFIG||{}).API_URL||""}
@@ -234,7 +236,7 @@ $("ldgo").onclick=function(){var nm=$("ldn").value.trim(),hp=$("ldh").value.trim
  if(PEND)kirimLead(nm,hp,PEND.s,PEND.x);tandaiLead(nm,hp);$("ld").classList.remove("on");bukaWA()};
 $("ldskip").onclick=function(){tandaiLead("","");$("ld").classList.remove("on");bukaWA()};
 $("ld").onclick=function(e){if(e.target===this){$("ld").classList.remove("on");PEND=null}};
-function init(r){LEAD=r.lead!==false;TRACK=r.track!==false;STORE=r.store;SALES=r.sales;PRODUCTS=r.items;$("sn").textContent=String(STORE).replace(/^SCANDIA\s*/i,"")||STORE;$("upd").textContent="update "+r.updated;cats();grid();
+function init(r){LEAD=r.lead!==false;TRACK=r.track!==false;HARGA=r.harga!==false;STORE=r.store;SALES=r.sales;PRODUCTS=r.items;$("sn").textContent=String(STORE).replace(/^SCANDIA\s*/i,"")||STORE;$("upd").textContent="update "+r.updated;cats();grid();
  if(KODE&&!cur){var f=PRODUCTS.filter(function(x){return String(x.k).toLowerCase()==KODE.toLowerCase()})[0];if(f){track("qr",f.k);show(PRODUCTS.indexOf(f))}}}
 function getJSON(url,ok,fail){
  var sep=url.indexOf("?")<0?"?":"&",done=false;
@@ -248,7 +250,7 @@ function getJSON(url,ok,fail){
   fetch(url+sep+"api=1&_="+Date.now(),{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})
    .then(function(d){if(!d||!d.items)throw 0;done=true;ok(d)}).catch(function(){clearTimeout(t);viaJsonp()})
  }else viaJsonp()}
-function applyData(r){var sig=JSON.stringify([r.store,r.sales,r.items,r.lead,r.track]);if(sig!==lastSig){lastSig=sig;init(r)}else $("upd").textContent="update "+r.updated}
+function applyData(r){var sig=JSON.stringify([r.store,r.sales,r.items,r.lead,r.track,r.harga]);if(sig!==lastSig){lastSig=sig;init(r)}else $("upd").textContent="update "+r.updated}
 function load(silent){
  if(DEMO_ON){init(DEMO);return}
  var API=(window.KATALOG_CONFIG||{}).API_URL;
@@ -285,13 +287,13 @@ $("bx").addEventListener("scroll",function(e){var g=e.target;if(!g.classList||!g
 function dim(x){return x.pj?x.pj+" × "+x.l+" × "+x.t+" cm":"-"}
 function grid(){var t=$("q").value.toLowerCase();
  $("grid").innerHTML=PRODUCTS.map(function(x,i){return{x:x,i:i}}).filter(function(o){return(cat=="Semua"||o.x.c==cat)&&(o.x.n+" "+o.x.k).toLowerCase().indexOf(t)>=0})
- .map(function(o,j){var x=o.x;return'<div class="p" style="animation-delay:'+Math.min(j,12)*35+'ms" data-i="'+o.i+'">'+pic(x)+'<div class="b"><h3>'+esc(x.n)+'</h3><div class="u">'+esc(dim(x))+'</div><div class="pr">'+rp(x.p)+'</div></div></div>'}).join("")||"<p>Produk tidak ditemukan.</p>";qNoRes(t)}
+ .map(function(o,j){var x=o.x;return'<div class="p" style="animation-delay:'+Math.min(j,12)*35+'ms" data-i="'+o.i+'">'+pic(x)+'<div class="b"><h3>'+esc(x.n)+'</h3><div class="u">'+esc(dim(x))+'</div>'+(HARGA?'<div class="pr">'+rp(x.p)+'</div>':'<div class="pr ask">Tanya sales untuk harga</div>')+'</div></div>'}).join("")||"<p>Produk tidak ditemukan.</p>";qNoRes(t)}
 $("grid").onclick=function(e){var c=e.target.closest(".p");if(c)show(+c.dataset.i)};
 function stok(s){return s<=0?'<span class="badge no">Stok habis</span>':s<=3?'<span class="badge low">Stok terbatas</span>':'<span class="badge ok">Tersedia</span>'}
 function wa(s,x){var m="Halo "+s.n+", saya tertarik dengan produk berikut:\n• "+x.n+" (Kode "+x.k+")\n• Ukuran: "+dim(x)+"\n• Material: "+(x.m||"-")+"\n\nApakah masih tersedia? Mohon info lebih lanjut.";
  return"https://wa.me/"+s.wa+"?text="+encodeURIComponent(m)}
 function show(i){var x=PRODUCTS[i];cur=x;cekDone=false;track("lihat",x.k);
- $("bx").innerHTML=gallery(x)+'<div class="in"><h2>'+esc(x.n)+'</h2><div class="kode">Kode: '+esc(x.k)+stok(x.s)+'</div><div class="big">'+rp(x.p)+'</div>'
+ $("bx").innerHTML=gallery(x)+'<div class="in"><h2>'+esc(x.n)+'</h2><div class="kode">Kode: '+esc(x.k)+stok(x.s)+'</div>'+(HARGA?'<div class="big">'+rp(x.p)+'</div>':'<div class="hargaask">Tanya harga &amp; promo terbaru ke sales kami</div>')
  +(x.glb?'<button class="try" id="ar">LIHAT 3D &amp; AR (UKURAN ASLI)</button>':'')+'<button class="try'+(x.glb?' ar':'')+'" id="try">COBA DI RUANGAN SAYA (FOTO)</button><table><tr><td>Ukuran (P×L×T)</td><td><b>'+esc(dim(x))+'</b></td></tr><tr><td>Material</td><td>'+esc(x.m||"-")+'</td></tr><tr><td>Kategori</td><td>'+esc(x.c)+'</td></tr>'+(x.d?'<tr><td>Keterangan</td><td>'+esc(x.d)+'</td></tr>':'')+'</table>'
  +(x.pj?'<div class="fit"><b>Cek muat di ruangan rumah</b><div class="r"><input id="rw" type="number" inputmode="numeric" placeholder="Lebar area (cm)"><input id="rl" type="number" inputmode="numeric" placeholder="Panjang area (cm)"></div><div class="res" id="res">Isi ukuran area tempat produk akan diletakkan.</div></div>':'')
  +'<h4>Tanya langsung ke sales kami</h4>'+SALES.map(function(s,i){return'<a class="sales" data-si="'+i+'" target="_blank" rel="noopener" href="'+esc(wa(s,x))+'">'+esc(s.n)+'<span>Chat WhatsApp</span></a>'}).join("")+'</div>'
