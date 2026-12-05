@@ -18,15 +18,13 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        html {
-            overscroll-behavior: none;
-        }
         body {
             font-family: 'Inter', sans-serif;
             overscroll-behavior: none;
@@ -60,19 +58,41 @@
         .ai-glow {
             animation: pulseGlow 2.6s infinite;
         }
+        /* Mobile Bottom Sheet transition */
+        @media (max-width: 1023px) {
+            .mobile-sheet {
+                position: fixed !important;
+                left: 0 !important;
+                right: 0 !important;
+                top: auto !important;
+                bottom: 4rem !important;
+                width: 100% !important;
+                max-height: 54vh !important;
+                border-radius: 1.5rem 1.5rem 0 0 !important;
+                border-right: none !important;
+                border-left: none !important;
+                border-top: 1px solid #3f3f46 !important;
+                transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            }
+            .mobile-sheet-closed {
+                transform: translateY(120%) !important;
+                pointer-events: none;
+            }
+            .mobile-sheet-open {
+                transform: translateY(0%) !important;
+                pointer-events: auto;
+            }
+        }
     </style>
 </head>
-<body class="bg-[#121214] text-zinc-100 h-screen h-[100dvh] w-screen overflow-hidden flex flex-col">
+<body class="bg-[#121214] text-zinc-100 h-screen w-screen overflow-hidden flex flex-col">
 
     <!-- =================================================================== -->
-    <!-- TOP NAVBAR (WORKBENCH HEADER — SCANDIA CHARCOAL / WHITE THEME)      -->
+    <!-- TOP NAVBAR (DESKTOP WORKBENCH HEADER — HIDDEN ON MOBILE FOR FULLSCREEN CANVAS) -->
     <!-- =================================================================== -->
-    <header class="h-14 bg-zinc-900 border-b border-zinc-800 px-2.5 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
+    <header class="hidden lg:flex h-14 bg-zinc-900 border-b border-zinc-800 px-4 items-center justify-between gap-2 shrink-0 z-30">
         <!-- Brand & Project Title -->
         <div class="flex items-center gap-2.5 min-w-0">
-            <button onclick="toggleMobileSidebar('left')" class="lg:hidden p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700" title="Menu Alat">
-                <i class="ph ph-list text-lg"></i>
-            </button>
             <div class="flex items-center gap-2.5 shrink-0">
                 <!-- Precise & Proportional SCANDIA Logo Mark -->
                 <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-md shrink-0 p-1.5 border border-zinc-200">
@@ -86,50 +106,47 @@
                 <div class="leading-tight min-w-0">
                     <div class="font-extrabold text-sm tracking-tight text-white flex items-center gap-1.5">
                         <span class="truncate">Ruang Kreasi</span>
-                        <span class="hidden sm:inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 tracking-wider">PWA</span>
+                        <span class="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 tracking-wider">PWA</span>
                     </div>
                     <div class="text-[10px] font-medium text-zinc-400 tracking-wide truncate">SCANDIA Botani Square Bogor</div>
                 </div>
             </div>
-            <div class="h-6 w-px bg-zinc-800 hidden md:block"></div>
-            <input id="projectNameInput" type="text" value="Proyek Desain SCANDIA" onchange="state.projectName = this.value; saveProjectToLocal(false);" class="hidden md:block bg-zinc-800/50 hover:bg-zinc-800 focus:bg-zinc-800 border border-zinc-800 focus:border-zinc-500 rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-100 w-40 lg:w-48 truncate focus:outline-none transition">
+            <div class="h-6 w-px bg-zinc-800"></div>
+            <input id="projectNameInput" type="text" value="Proyek Desain SCANDIA" onchange="state.projectName = this.value; saveProjectToLocal(false);" class="bg-zinc-800/50 hover:bg-zinc-800 focus:bg-zinc-800 border border-zinc-800 focus:border-zinc-500 rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-100 w-40 lg:w-48 truncate focus:outline-none transition">
         </div>
 
         <!-- View Mode Switcher: 2D | Split | 3D -->
         <div class="flex items-center bg-[#121214] p-1 rounded-xl border border-zinc-800 shrink-0">
-            <button id="btnView2D" onclick="setViewMode('2d')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+            <button id="btnView2D" onclick="setViewMode('2d')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
                 <i class="ph ph-blueprint text-sm"></i><span>2D</span>
             </button>
-            <button id="btnViewSplit" onclick="setViewMode('split')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
-                <i class="ph ph-columns text-sm"></i><span class="hidden sm:inline">Split 2D/3D</span><span class="sm:hidden">Split</span>
+            <button id="btnViewSplit" onclick="setViewMode('split')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+                <i class="ph ph-columns text-sm"></i><span>Split 2D/3D</span>
             </button>
-            <button id="btnView3D" onclick="setViewMode('3d')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+            <button id="btnView3D" onclick="setViewMode('3d')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
                 <i class="ph ph-cube-transparent text-sm"></i><span>3D</span>
             </button>
         </div>
 
         <!-- Action Toolbar -->
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="undo()" id="btnUndo" title="Undo (Ctrl+Z)" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white disabled:opacity-35 border border-zinc-700/70 transition">
                 <i class="ph ph-arrow-u-up-left text-base"></i>
             </button>
             <button onclick="redo()" id="btnRedo" title="Redo (Ctrl+Y)" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white disabled:opacity-35 border border-zinc-700/70 transition">
                 <i class="ph ph-arrow-u-up-right text-base"></i>
             </button>
-            <button onclick="toggleGrid()" id="btnGridToggle" title="Tampilkan/Sembunyikan Grid & Ukuran" class="hidden sm:flex p-2 rounded-xl bg-white text-zinc-950 border border-white hover:bg-zinc-200 transition">
+            <button onclick="toggleGrid()" id="btnGridToggle" title="Tampilkan/Sembunyikan Grid & Ukuran" class="flex p-2 rounded-xl bg-white text-zinc-950 border border-white hover:bg-zinc-200 transition">
                 <i class="ph ph-grid-four text-base"></i>
             </button>
-            <button onclick="openApiKeyModal()" id="btnApiKey" title="Pengaturan Gemini API Key (untuk GitHub Pages)" class="hidden sm:flex p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-zinc-700/70 transition">
+            <button onclick="openApiKeyModal()" id="btnApiKey" title="Pengaturan Gemini API Key (untuk GitHub Pages)" class="flex p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white border border-zinc-700/70 transition">
                 <i class="ph ph-key text-base"></i>
             </button>
-            <button onclick="capture3DSnapshot()" title="Ambil Screenshot 3D (PNG)" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-medium text-zinc-100 transition">
-                <i class="ph ph-camera text-base text-white"></i><span class="hidden xl:inline">Render PNG</span>
+            <button onclick="openRenderStudioModal()" title="AI Render Realistis & Video Room Tour" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-white transition">
+                <i class="ph-fill ph-video-camera text-base text-white"></i><span class="hidden xl:inline">Render & Tour</span>
             </button>
             <button onclick="openProjectMenuModal()" title="Simpan / Ekspor / Impor Proyek" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950 shadow-sm transition">
-                <i class="ph-bold ph-floppy-disk text-base"></i><span class="hidden sm:inline">Simpan</span>
-            </button>
-            <button onclick="toggleMobileSidebar('right')" class="lg:hidden p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700" title="Inspector Properti">
-                <i class="ph ph-sliders-horizontal text-lg"></i>
+                <i class="ph-bold ph-floppy-disk text-base"></i><span>Simpan</span>
             </button>
         </div>
     </header>
@@ -137,10 +154,96 @@
     <!-- =================================================================== -->
     <!-- MAIN WORKSPACE BODY (LEFT SIDEBAR + VIEWPORTS + RIGHT INSPECTOR)    -->
     <!-- =================================================================== -->
-    <div class="flex-1 flex overflow-hidden relative">
+    <div class="flex-1 flex overflow-hidden relative pb-16 lg:pb-0">
 
-        <!-- LEFT SIDEBAR: TOOLS, AI VISION, AI LAYOUT & CATALOG -->
-        <aside id="leftSidebar" class="fixed lg:static inset-y-14 left-0 w-80 bg-zinc-900 border-r border-zinc-800 flex flex-col z-20 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-2xl lg:shadow-none">
+        <!-- MOBILE FLOATING TOP-LEFT BRAND PILL -->
+        <div class="lg:hidden fixed top-3 left-3 z-20 flex items-center gap-2 bg-zinc-900/90 backdrop-blur-md border border-zinc-700/80 pl-1.5 pr-3 py-1.5 rounded-2xl shadow-xl">
+            <div class="w-7 h-7 rounded-xl bg-white flex items-center justify-center p-1 shrink-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 88V52L50 28L80 52V88H20Z" stroke="#18181b" stroke-width="8" stroke-linejoin="miter"/>
+                    <path d="M50 84L30.8 42.5A21 21 0 1 1 69.2 42.5L50 84Z" stroke="#18181b" stroke-width="8" stroke-linejoin="miter"/>
+                </svg>
+            </div>
+            <div class="leading-tight">
+                <div class="text-[11px] font-extrabold text-white">Ruang Kreasi</div>
+                <div class="text-[9px] text-zinc-400">SCANDIA Bogor</div>
+            </div>
+        </div>
+
+        <!-- MOBILE FLOATING RIGHT VERTICAL PILL BAR (PLANNER-STYLE COMPACT CONTROLS) -->
+        <div class="lg:hidden fixed top-3 right-3 z-20 flex flex-col items-center gap-2">
+            <div class="bg-white text-zinc-900 rounded-full shadow-2xl border border-zinc-200 flex flex-col items-center py-1 w-11 overflow-hidden">
+                <button id="mobileBtnToggle2D3D" onclick="toggleMobile2D3D()" class="w-full py-2.5 text-xs font-extrabold text-zinc-950 hover:bg-zinc-100 transition" title="Ganti 2D / 3D">
+                    3D
+                </button>
+                <div class="w-6 h-px bg-zinc-200"></div>
+                <button id="mobileBtnCamMenu" onclick="toggleCameraModePopup()" class="w-full py-2.5 flex items-center justify-center text-zinc-800 hover:bg-zinc-100 transition" title="Mode Kamera & Room Tour">
+                    <i class="ph ph-cube text-lg"></i>
+                </button>
+                <button onclick="openRenderStudioModal()" class="w-full py-2.5 flex items-center justify-center text-zinc-800 hover:bg-zinc-100 transition" title="Render AI & Video Tour">
+                    <i class="ph ph-camera text-lg"></i>
+                </button>
+                <button onclick="openMobileSheet('inspector')" class="w-full py-2.5 flex items-center justify-center text-zinc-800 hover:bg-zinc-100 transition" title="Pengaturan & Warna">
+                    <i class="ph ph-gear-six text-lg"></i>
+                </button>
+                <button onclick="openProjectMenuModal()" class="w-full py-2.5 flex items-center justify-center text-zinc-800 hover:bg-zinc-100 transition" title="Simpan & Menu">
+                    <i class="ph-bold ph-dots-three-vertical text-lg"></i>
+                </button>
+            </div>
+            <!-- Separate Circular AI Magic Button -->
+            <button onclick="openMobileSheet('ai')" class="w-11 h-11 rounded-full bg-white text-zinc-950 shadow-2xl border border-zinc-200 flex items-center justify-center ai-glow active:scale-95 transition" title="Tata Letak AI">
+                <i class="ph-fill ph-sparkle text-xl"></i>
+            </button>
+        </div>
+
+        <!-- FLOATING CAMERA & TOUR MODE POPUP MENU (DESKTOP & MOBILE) -->
+        <div id="cameraModePopup" class="hidden fixed top-16 right-16 lg:right-80 z-30 w-56 bg-white text-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 p-1.5 space-y-0.5">
+            <button onclick="selectCameraMode('iso')" class="w-full px-3 py-2.5 rounded-xl hover:bg-zinc-100 flex items-center justify-between text-xs font-semibold transition">
+                <span class="flex items-center gap-2.5"><i class="ph ph-cube text-base text-zinc-700"></i> Flyover (Isometrik)</span>
+                <i id="camCheck_iso" class="ph-bold ph-check text-zinc-950"></i>
+            </button>
+            <button onclick="selectCameraMode('presentation')" class="w-full px-3 py-2.5 rounded-xl hover:bg-zinc-100 flex items-center justify-between text-xs font-semibold transition">
+                <span class="flex items-center gap-2.5"><i class="ph ph-arrows-clockwise text-base text-zinc-700"></i> Presentasi 360°</span>
+                <i id="camCheck_presentation" class="ph-bold ph-check text-zinc-950 hidden"></i>
+            </button>
+            <button onclick="selectCameraMode('eye')" class="w-full px-3 py-2.5 rounded-xl hover:bg-zinc-100 flex items-center justify-between text-xs font-semibold transition">
+                <span class="flex items-center gap-2.5"><i class="ph ph-user-focus text-base text-zinc-700"></i> First Person</span>
+                <i id="camCheck_eye" class="ph-bold ph-check text-zinc-950 hidden"></i>
+            </button>
+            <button onclick="selectCameraMode('tour')" class="w-full px-3 py-2.5 rounded-xl hover:bg-zinc-100 flex items-center justify-between text-xs font-semibold transition">
+                <span class="flex items-center gap-2.5"><i class="ph ph-film-strip text-base text-zinc-700"></i> Video Room Tour</span>
+                <i id="camCheck_tour" class="ph-bold ph-check text-zinc-950 hidden"></i>
+            </button>
+            <div class="h-px bg-zinc-200 my-1"></div>
+            <button onclick="toggleCameraModePopup(false); openRenderStudioModal();" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white flex items-center gap-2.5 text-xs font-bold transition">
+                <i class="ph-fill ph-sparkle text-base"></i> AI Render Realistis
+            </button>
+        </div>
+
+        <!-- MOBILE FLOATING BOTTOM-LEFT UNDO/REDO PILL -->
+        <div class="lg:hidden fixed bottom-20 left-3 z-20 flex items-center bg-white text-zinc-900 rounded-full shadow-xl border border-zinc-200 p-1">
+            <button onclick="undo()" id="mobileBtnUndo" class="px-3 py-1.5 rounded-full hover:bg-zinc-100 disabled:opacity-30 transition" title="Undo">
+                <i class="ph-bold ph-arrow-u-up-left text-base"></i>
+            </button>
+            <div class="w-px h-4 bg-zinc-200"></div>
+            <button onclick="redo()" id="mobileBtnRedo" class="px-3 py-1.5 rounded-full hover:bg-zinc-100 disabled:opacity-30 transition" title="Redo">
+                <i class="ph-bold ph-arrow-u-up-right text-base"></i>
+            </button>
+        </div>
+
+        <!-- MOBILE SHEET BACKDROP -->
+        <div id="mobileSheetBackdrop" onclick="closeMobileSheets()" class="hidden lg:hidden fixed inset-0 bg-black/40 z-20"></div>
+
+        <!-- LEFT SIDEBAR (DESKTOP) / BOTTOM SHEET (MOBILE): TOOLS, AI VISION, AI LAYOUT & CATALOG -->
+        <aside id="leftSidebar" class="mobile-sheet mobile-sheet-closed lg:static lg:inset-y-14 lg:left-0 lg:w-80 bg-zinc-900 lg:border-r border-zinc-800 flex flex-col z-30 lg:z-20 lg:transform-none shadow-2xl lg:shadow-none">
+            <!-- Mobile Sheet Handle -->
+            <div class="lg:hidden flex items-center justify-between px-4 pt-2.5 pb-1 shrink-0">
+                <div class="w-8"></div>
+                <div class="w-10 h-1 rounded-full bg-zinc-600"></div>
+                <button onclick="closeMobileSheets()" class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-300 flex items-center justify-center">
+                    <i class="ph ph-x text-sm"></i>
+                </button>
+            </div>
             <!-- Sidebar Tabs -->
             <div class="grid grid-cols-3 border-b border-zinc-800 bg-[#141416] p-1.5 gap-1 shrink-0">
                 <button id="tabBtnFloorplan" onclick="switchLeftTab('floorplan')" class="py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition">
@@ -394,21 +497,21 @@
         <!-- CENTER VIEWPORT: 2D EDITOR & 3D WEBGL PREVIEW -->
         <main class="flex-1 flex flex-col md:flex-row overflow-hidden relative bg-[#121214]">
             <!-- 2D FLOORPLAN PANE -->
-            <section id="pane2D" class="relative flex-1 min-h-0 min-w-0 overflow-hidden border-b md:border-b-0 md:border-r border-zinc-800 canvas-bg-2d">
+            <section id="pane2D" class="relative flex-1 h-full overflow-hidden border-b md:border-b-0 md:border-r border-zinc-800 canvas-bg-2d">
                 <canvas id="canvas2D" class="w-full h-full block"></canvas>
 
-                <!-- 2D Floating Badge & Hint -->
-                <div class="absolute top-3 left-3 pointer-events-none flex items-center gap-2">
+                <!-- 2D Floating Badge & Hint (Desktop only so mobile stays clean) -->
+                <div class="hidden lg:flex absolute top-3 left-3 pointer-events-none items-center gap-2">
                     <span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-zinc-700 text-[11px] font-bold text-white backdrop-blur-sm">
                         DENAH 2D (Meter)
                     </span>
-                    <span id="toolHintBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-zinc-900/85 border border-zinc-800 text-[11px] text-zinc-300 backdrop-blur-sm">
+                    <span id="toolHintBadge" class="inline-block px-2.5 py-1 rounded-lg bg-zinc-900/85 border border-zinc-800 text-[11px] text-zinc-300 backdrop-blur-sm">
                         Klik objek untuk memilih • Tarik titik A/B untuk edit panjang dinding
                     </span>
                 </div>
 
                 <!-- 2D Zoom & Center Controls -->
-                <div class="absolute bottom-3 left-3 flex items-center gap-1.5 bg-zinc-900/95 border border-zinc-700 p-1 rounded-xl backdrop-blur-sm shadow-lg">
+                <div class="absolute bottom-4 right-3 lg:bottom-3 lg:left-3 lg:right-auto flex items-center gap-1.5 bg-zinc-900/95 border border-zinc-700 p-1 rounded-xl backdrop-blur-sm shadow-lg">
                     <button onclick="zoom2D(1.2)" class="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-200 hover:text-white" title="Perbesar">
                         <i class="ph ph-plus text-sm"></i>
                     </button>
@@ -421,27 +524,65 @@
                 </div>
 
                 <!-- Wall Drawing Cancel Floating Button -->
-                <button id="btnCancelWallDraw" onclick="cancelWallDrawing()" class="hidden absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold shadow-lg flex items-center gap-1.5">
-                    <i class="ph-bold ph-x-circle"></i><span>Selesai Gambar Dinding (Esc)</span>
+                <button id="btnCancelWallDraw" onclick="cancelWallDrawing()" class="hidden absolute bottom-16 right-3 lg:bottom-3 lg:right-3 px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold shadow-lg flex items-center gap-1.5">
+                    <i class="ph-bold ph-x-circle"></i><span>Selesai Gambar Dinding</span>
                 </button>
             </section>
 
             <!-- 3D WEBGL PANE -->
-            <section id="pane3D" class="relative flex-1 min-h-0 min-w-0 overflow-hidden canvas-bg-3d">
+            <section id="pane3D" class="relative flex-1 h-full overflow-hidden canvas-bg-3d">
                 <div id="container3D" class="w-full h-full"></div>
 
-                <!-- 3D Badge -->
-                <div class="absolute top-3 left-3 z-10 pointer-events-none flex items-center gap-2">
+                <!-- 3D Badge (Desktop) -->
+                <div class="hidden lg:flex absolute top-3 left-3 pointer-events-none items-center gap-2">
                     <span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-zinc-700 text-[11px] font-bold text-white backdrop-blur-sm">
                         PRATINJAU 3D REAL-TIME
                     </span>
+                    <span class="inline-block px-2.5 py-1 rounded-lg bg-zinc-900/85 border border-zinc-800 text-[11px] text-zinc-300 backdrop-blur-sm">
+                        Klik & geser furnitur di 3D • Drag area kosong untuk orbit
+                    </span>
                 </div>
 
-                <!-- 3D Camera Presets -->
-                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 max-w-[calc(100%-1rem)] flex flex-wrap justify-center items-center gap-1 bg-zinc-900/95 border border-zinc-700 p-1 rounded-xl backdrop-blur-sm shadow-xl">
-                    <button onclick="setCameraPreset('iso')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Isometrik</button>
-                    <button onclick="setCameraPreset('top')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Atas 3D</button>
-                    <button onclick="setCameraPreset('eye')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Eye-Level</button>
+                <!-- 3D Selected Furniture Quick Action Pill (Planner-Style Floating White Pill) -->
+                <div id="toolbar3DSelection" class="hidden absolute top-16 lg:top-12 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 bg-white text-zinc-900 border border-zinc-200 px-2 py-1.5 rounded-2xl shadow-2xl">
+                    <button onclick="openMobileSheet('inspector')" title="Edit Ukuran & Warna" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-800 transition">
+                        <i class="ph-bold ph-wrench text-base"></i>
+                    </button>
+                    <button onclick="duplicateSelected()" title="Duplikat" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-800 transition">
+                        <i class="ph-bold ph-copy text-base"></i>
+                    </button>
+                    <button onclick="rotateSelectedFurnitureBy(-45)" title="Putar -45°" class="px-2 py-1.5 rounded-xl hover:bg-zinc-100 text-[11px] font-bold text-zinc-800 transition">-45°</button>
+                    <button onclick="rotateSelectedFurniture90()" title="Putar +90°" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-800 transition">
+                        <i class="ph-bold ph-arrow-clockwise text-base"></i>
+                    </button>
+                    <button onclick="rotateSelectedFurnitureBy(180)" title="Balik Arah 180°" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-800 transition">
+                        <i class="ph-bold ph-arrows-horizontal text-base"></i>
+                    </button>
+                    <div class="w-px h-5 bg-zinc-200 mx-0.5"></div>
+                    <button onclick="deleteSelected()" title="Hapus" class="p-2 rounded-xl hover:bg-rose-50 text-rose-600 transition">
+                        <i class="ph-fill ph-trash text-base"></i>
+                    </button>
+                    <span id="toolbar3DName" class="hidden"></span>
+                </div>
+
+                <!-- ROOM TOUR / VIDEO RECORDING FLOATING HUD -->
+                <div id="roomTourHud" class="hidden absolute top-16 lg:top-14 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-zinc-900/95 border border-zinc-600 px-3 py-2 rounded-2xl shadow-2xl backdrop-blur-md">
+                    <span id="tourRecIndicator" class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+                    <span id="tourStatusLabel" class="text-xs font-bold text-white whitespace-nowrap">Mode Room Tour</span>
+                    <button id="btnRecordTourVideo" onclick="toggleRecordRoomTourVideo()" class="px-2.5 py-1 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-bold flex items-center gap-1 transition">
+                        <i class="ph-fill ph-record text-rose-600"></i><span>Rekam Video</span>
+                    </button>
+                    <button onclick="stopCameraTour()" class="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-semibold transition">
+                        Stop
+                    </button>
+                </div>
+
+                <!-- 3D Camera Presets (Desktop Bottom Center) -->
+                <div class="hidden lg:flex absolute bottom-3 left-1/2 -translate-x-1/2 items-center gap-1 bg-zinc-900/95 border border-zinc-700 p-1 rounded-xl backdrop-blur-sm shadow-xl">
+                    <button onclick="selectCameraMode('iso')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Isometrik</button>
+                    <button onclick="selectCameraMode('presentation')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Putar 360°</button>
+                    <button onclick="selectCameraMode('eye')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Eye-Level</button>
+                    <button onclick="selectCameraMode('tour')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition flex items-center gap-1"><i class="ph-fill ph-film-strip"></i> Room Tour</button>
                     <div class="w-px h-4 bg-zinc-700 mx-0.5"></div>
                     <button id="btnCutaway3D" onclick="toggleCutawayWalls()" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-200 transition" title="Potong tinggi dinding agar interior lebih jelas">
                         Potong Dinding
@@ -450,28 +591,86 @@
             </section>
         </main>
 
-        <!-- RIGHT SIDEBAR: PROPERTY INSPECTOR -->
-        <aside id="rightSidebar" class="fixed lg:static inset-y-14 right-0 w-72 bg-zinc-900 border-l border-zinc-800 flex flex-col z-20 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-2xl lg:shadow-none">
-            <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between shrink-0">
+        <!-- RIGHT SIDEBAR (DESKTOP) / BOTTOM SHEET (MOBILE): PROPERTY INSPECTOR -->
+        <aside id="rightSidebar" class="mobile-sheet mobile-sheet-closed lg:static lg:inset-y-14 lg:right-0 lg:w-72 bg-zinc-900 lg:border-l border-zinc-800 flex flex-col z-30 lg:z-20 lg:transform-none shadow-2xl lg:shadow-none">
+            <!-- Mobile Sheet Handle -->
+            <div class="lg:hidden flex items-center justify-between px-4 pt-2.5 pb-1 shrink-0">
+                <div class="w-8"></div>
+                <div class="w-10 h-1 rounded-full bg-zinc-600"></div>
+                <button onclick="closeMobileSheets()" class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-300 flex items-center justify-center">
+                    <i class="ph ph-x text-sm"></i>
+                </button>
+            </div>
+            <div class="px-4 py-2.5 lg:py-3 border-b border-zinc-800 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
                     <i class="ph ph-sliders-horizontal text-white"></i>
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-100">Inspector Properti</h2>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-100">Inspector & Warna</h2>
                 </div>
-                <button onclick="toggleMobileSidebar('right')" class="lg:hidden text-zinc-400 hover:text-white">
-                    <i class="ph ph-x text-base"></i>
+                <button onclick="closeMobileSheets()" class="lg:hidden text-zinc-400 hover:text-white text-xs font-semibold">
+                    Selesai
                 </button>
             </div>
 
             <div class="flex-1 overflow-y-auto p-4 space-y-4">
                 <!-- GLOBAL ROOM SETTINGS (Shown when nothing selected) -->
                 <div id="globalInspector" class="space-y-4">
-                    <div class="p-3 rounded-xl bg-zinc-800/60 border border-zinc-700/80 text-[11px] text-zinc-300">
-                        Klik dinding, pintu, jendela, atau furnitur di 2D untuk mengubah ukuran & propertinya.
+                    <!-- 1-Click Pastel & SCANDIA Room Themes -->
+                    <div class="space-y-2">
+                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Tema Ruangan Pastel (1-Klik)</h3>
+                        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                            <button onclick="applyRoomColorTheme('scandia_cream')" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 flex items-center gap-2 text-left transition">
+                                <span class="w-4 h-4 rounded-full border border-zinc-400 shrink-0" style="background:linear-gradient(135deg,#fdf6ec 50%,#d6b99c 50%)"></span>
+                                <span class="font-semibold text-zinc-100 truncate">Warm Cream</span>
+                            </button>
+                            <button onclick="applyRoomColorTheme('sage_japandi')" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 flex items-center gap-2 text-left transition">
+                                <span class="w-4 h-4 rounded-full border border-zinc-400 shrink-0" style="background:linear-gradient(135deg,#d8e2dc 50%,#c8a27c 50%)"></span>
+                                <span class="font-semibold text-zinc-100 truncate">Sage Japandi</span>
+                            </button>
+                            <button onclick="applyRoomColorTheme('blush_pastel')" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 flex items-center gap-2 text-left transition">
+                                <span class="w-4 h-4 rounded-full border border-zinc-400 shrink-0" style="background:linear-gradient(135deg,#f4dcd6 50%,#e2e8f0 50%)"></span>
+                                <span class="font-semibold text-zinc-100 truncate">Blush Pastel</span>
+                            </button>
+                            <button onclick="applyRoomColorTheme('sky_nordic')" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 flex items-center gap-2 text-left transition">
+                                <span class="w-4 h-4 rounded-full border border-zinc-400 shrink-0" style="background:linear-gradient(135deg,#dbeafe 50%,#e5d3b3 50%)"></span>
+                                <span class="font-semibold text-zinc-100 truncate">Nordic Sky</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="space-y-3">
-                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Pengaturan Ruangan</h3>
-                        <div class="grid grid-cols-2 gap-2.5">
+                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Palet Warna Dinding (Pastel & Netral)</h3>
+                        <div class="grid grid-cols-5 gap-2">
+                            <button onclick="applyGlobalWallSwatch('#f8fafc')" title="Putih Bersih" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#f8fafc"></button>
+                            <button onclick="applyGlobalWallSwatch('#fdf6ec')" title="Warm Cream" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#fdf6ec"></button>
+                            <button onclick="applyGlobalWallSwatch('#ede0d4')" title="Soft Beige" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#ede0d4"></button>
+                            <button onclick="applyGlobalWallSwatch('#d8e2dc')" title="Sage Pastel" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#d8e2dc"></button>
+                            <button onclick="applyGlobalWallSwatch('#f4dcd6')" title="Dusty Rose" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#f4dcd6"></button>
+                            <button onclick="applyGlobalWallSwatch('#dbeafe')" title="Pastel Sky" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#dbeafe"></button>
+                            <button onclick="applyGlobalWallSwatch('#e9e5f5')" title="Lavender Mist" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#e9e5f5"></button>
+                            <button onclick="applyGlobalWallSwatch('#fef3c7')" title="Butter Pastel" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#fef3c7"></button>
+                            <button onclick="applyGlobalWallSwatch('#d6d3d1')" title="Warm Greige" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#d6d3d1"></button>
+                            <button onclick="applyGlobalWallSwatch('#3f3f46')" title="SCANDIA Charcoal" class="h-7 rounded-lg border border-zinc-500 hover:scale-105 transition" style="background:#3f3f46"></button>
+                        </div>
+                        <div class="flex items-center justify-between pt-0.5">
+                            <span class="text-xs text-zinc-300">Pilih Warna Kustom</span>
+                            <input id="globalWallColor" type="color" value="#f1f5f9" oninput="updateGlobalSetting('wallColor', this.value, true)" onchange="pushHistory()" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] text-zinc-400 block mb-1.5 font-bold uppercase tracking-wider">Material & Motif Lantai 3D</label>
+                            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                <button onclick="updateGlobalSetting('floorMaterial', 'wood')" id="floorBtn_wood" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">🪵 Oak Hangat</button>
+                                <button onclick="updateGlobalSetting('floorMaterial', 'wood_light')" id="floorBtn_wood_light" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">🌾 Birch Cerah</button>
+                                <button onclick="updateGlobalSetting('floorMaterial', 'wood_dark')" id="floorBtn_wood_dark" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">🌰 Walnut</button>
+                                <button onclick="updateGlobalSetting('floorMaterial', 'herringbone')" id="floorBtn_herringbone" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">📐 Herringbone</button>
+                                <button onclick="updateGlobalSetting('floorMaterial', 'marble')" id="floorBtn_marble" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">⬜ Marmer</button>
+                                <button onclick="updateGlobalSetting('floorMaterial', 'terrazzo')" id="floorBtn_terrazzo" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">🎨 Terrazzo</button>
+                                <button onclick="updateGlobalSetting('floorMaterial', 'tile')" id="floorBtn_tile" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">🟦 Keramik</button>
+                                <button onclick="updateGlobalSetting('floorMaterial', 'concrete')" id="floorBtn_concrete" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">⬛ Beton</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
                             <div>
                                 <label class="text-[10px] text-zinc-400 block mb-1">Tinggi Dinding (m)</label>
                                 <input id="globalWallHeight" type="number" step="0.1" min="1.8" max="4.5" value="2.8" onchange="updateGlobalSetting('wallHeight', parseFloat(this.value))" class="w-full bg-zinc-800 border border-zinc-700 focus:border-white rounded-lg px-2.5 py-1.5 text-xs text-white">
@@ -480,21 +679,6 @@
                                 <label class="text-[10px] text-zinc-400 block mb-1">Tebal Dinding (m)</label>
                                 <input id="globalWallThickness" type="number" step="0.01" min="0.08" max="0.35" value="0.15" onchange="updateGlobalSetting('wallThickness', parseFloat(this.value))" class="w-full bg-zinc-800 border border-zinc-700 focus:border-white rounded-lg px-2.5 py-1.5 text-xs text-white">
                             </div>
-                        </div>
-
-                        <div>
-                            <label class="text-[10px] text-zinc-400 block mb-1.5">Material Lantai 3D</label>
-                            <div class="grid grid-cols-2 gap-1.5 text-xs">
-                                <button onclick="updateGlobalSetting('floorMaterial', 'wood')" id="floorBtn_wood" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">🪵 Kayu</button>
-                                <button onclick="updateGlobalSetting('floorMaterial', 'marble')" id="floorBtn_marble" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">⬜ Marmer</button>
-                                <button onclick="updateGlobalSetting('floorMaterial', 'tile')" id="floorBtn_tile" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">🟦 Keramik</button>
-                                <button onclick="updateGlobalSetting('floorMaterial', 'concrete')" id="floorBtn_concrete" class="py-1.5 px-2 rounded-lg border text-left flex items-center gap-1.5 transition">⬛ Beton</button>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-1">
-                            <span class="text-xs text-zinc-200">Warna Dinding Default</span>
-                            <input id="globalWallColor" type="color" value="#f1f5f9" oninput="updateGlobalSetting('wallColor', this.value, true)" onchange="pushHistory()" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0">
                         </div>
 
                         <div>
@@ -548,6 +732,32 @@
             </div>
         </aside>
     </div>
+
+    <!-- =================================================================== -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (PLANNER-STYLE 5-TAB BAR)              -->
+    <!-- =================================================================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-zinc-900/95 backdrop-blur-md border-t border-zinc-800 grid grid-cols-5 z-30 px-1">
+        <button id="mobNav_floorplan" onclick="openMobileSheet('floorplan')" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+            <i class="ph ph-wall text-xl"></i>
+            <span class="text-[10px] font-semibold">Denah</span>
+        </button>
+        <button id="mobNav_catalog" onclick="openMobileSheet('catalog')" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+            <i class="ph ph-armchair text-xl"></i>
+            <span class="text-[10px] font-semibold">Furnitur</span>
+        </button>
+        <button id="mobNav_ai" onclick="openMobileSheet('ai')" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+            <i class="ph-fill ph-sparkle text-xl"></i>
+            <span class="text-[10px] font-semibold">AI Layout</span>
+        </button>
+        <button id="mobNav_render" onclick="closeMobileSheets(); openRenderStudioModal();" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+            <i class="ph ph-video-camera text-xl"></i>
+            <span class="text-[10px] font-semibold">Tour/Render</span>
+        </button>
+        <button id="mobNav_inspector" onclick="openMobileSheet('inspector')" class="flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+            <i class="ph ph-palette text-xl"></i>
+            <span class="text-[10px] font-semibold">Warna</span>
+        </button>
+    </nav>
 
     <!-- =================================================================== -->
     <!-- CUSTOM MODAL DIALOG & TOAST NOTIFICATION                            -->
@@ -658,6 +868,136 @@
             return getAllCatalogItems().find(c => c.type === type) || null;
         }
 
+        // IndexedDB helper for persistent 3D model binaries (.glb/.gltf/.obj)
+        const MODEL_DB_NAME = 'RuangKreasi3DModelsDB';
+        const MODEL_STORE_NAME = 'models';
+
+        function openModelDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return resolve(null);
+                const req = indexedDB.open(MODEL_DB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(MODEL_STORE_NAME)) {
+                        db.createObjectStore(MODEL_STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        async function saveModelBinaryToDB(typeId, ext, arrayBuffer) {
+            try {
+                const db = await openModelDB();
+                if (!db) return;
+                const tx = db.transaction(MODEL_STORE_NAME, 'readwrite');
+                tx.objectStore(MODEL_STORE_NAME).put({ ext, buffer: arrayBuffer }, typeId);
+            } catch (e) {}
+        }
+
+        async function getModelBinaryFromDB(typeId) {
+            try {
+                const db = await openModelDB();
+                if (!db) return null;
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(MODEL_STORE_NAME, 'readonly');
+                    const req = tx.objectStore(MODEL_STORE_NAME).get(typeId);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function deleteModelBinaryFromDB(typeId) {
+            try {
+                const db = await openModelDB();
+                if (!db) return;
+                const tx = db.transaction(MODEL_STORE_NAME, 'readwrite');
+                tx.objectStore(MODEL_STORE_NAME).delete(typeId);
+            } catch (e) {}
+        }
+
+        async function clearModelDB() {
+            try {
+                const db = await openModelDB();
+                if (!db) return;
+                const tx = db.transaction(MODEL_STORE_NAME, 'readwrite');
+                tx.objectStore(MODEL_STORE_NAME).clear();
+            } catch (e) {}
+        }
+
+        function parse3DModelBuffer(arrayBuffer, ext) {
+            return new Promise((resolve) => {
+                const finalizeObject3D = (rootObj) => {
+                    try {
+                        rootObj.updateMatrixWorld(true);
+                        const box = new THREE.Box3().setFromObject(rootObj);
+                        const size = new THREE.Vector3();
+                        const center = new THREE.Vector3();
+                        box.getSize(size);
+                        box.getCenter(center);
+
+                        if (!isFinite(size.x) || !isFinite(size.y) || !isFinite(size.z) ||
+                            (size.x <= 0.00001 && size.y <= 0.00001 && size.z <= 0.00001)) {
+                            resolve(null);
+                            return;
+                        }
+
+                        const safeX = Math.max(0.0001, size.x);
+                        const safeY = Math.max(0.0001, size.y);
+                        const safeZ = Math.max(0.0001, size.z);
+
+                        let unitScale = 1.0;
+                        const maxDim = Math.max(safeX, safeY, safeZ);
+                        if (maxDim > 250) unitScale = 0.001;
+                        else if (maxDim > 12) unitScale = 0.01;
+
+                        const realW = Number(Math.max(0.2, Math.min(4.5, safeX * unitScale)).toFixed(2));
+                        const realH = Number(Math.max(0.05, Math.min(3.5, safeY * unitScale)).toFixed(2));
+                        const realD = Number(Math.max(0.2, Math.min(4.5, safeZ * unitScale)).toFixed(2));
+
+                        const pivotWrapper = new THREE.Group();
+                        rootObj.position.set(-center.x, -box.min.y, -center.z);
+                        pivotWrapper.add(rootObj);
+
+                        const unitWrapper = new THREE.Group();
+                        pivotWrapper.scale.set(1 / safeX, 1 / safeY, 1 / safeZ);
+                        unitWrapper.add(pivotWrapper);
+
+                        resolve({ unitWrapper, realW, realH, realD });
+                    } catch (err) {
+                        resolve(null);
+                    }
+                };
+
+                try {
+                    if (ext === 'obj' && THREE.OBJLoader) {
+                        const text = new TextDecoder().decode(arrayBuffer);
+                        const objLoader = new THREE.OBJLoader();
+                        const obj = objLoader.parse(text);
+                        finalizeObject3D(obj);
+                    } else if ((ext === 'glb' || ext === 'gltf') && THREE.GLTFLoader) {
+                        const gltfLoader = new THREE.GLTFLoader();
+                        if (THREE.DRACOLoader) {
+                            const dracoLoader = new THREE.DRACOLoader();
+                            dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');
+                            gltfLoader.setDRACOLoader(dracoLoader);
+                        }
+                        gltfLoader.parse(arrayBuffer, '', (gltf) => {
+                            finalizeObject3D(gltf.scene || (gltf.scenes && gltf.scenes[0]));
+                        }, () => resolve(null));
+                    } else {
+                        resolve(null);
+                    }
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
         function hydrateCustomCatalogAssets() {
             if (!Array.isArray(state.customCatalog)) state.customCatalog = [];
             state.customCatalog.forEach(item => {
@@ -672,6 +1012,16 @@
                         if (renderer3D && scene3D && camera3D) renderer3D.render(scene3D, camera3D);
                     });
                     customTextureCache.set(item.type, tex);
+                }
+                if (item.has3DModel && !custom3DModelsMap.has(item.type) && typeof THREE !== 'undefined') {
+                    getModelBinaryFromDB(item.type).then(async (record) => {
+                        if (!record || !record.buffer) return;
+                        const parsed = await parse3DModelBuffer(record.buffer.slice(0), record.ext);
+                        if (parsed && parsed.unitWrapper) {
+                            custom3DModelsMap.set(item.type, parsed.unitWrapper);
+                            rebuild3DScene();
+                        }
+                    });
                 }
             });
         }
@@ -742,8 +1092,16 @@
         }
 
         function updateUndoRedoButtons() {
-            document.getElementById('btnUndo').disabled = historyIndex <= 0;
-            document.getElementById('btnRedo').disabled = historyIndex >= historyStack.length - 1;
+            const canUndo = historyIndex > 0;
+            const canRedo = historyIndex < historyStack.length - 1;
+            const bU = document.getElementById('btnUndo');
+            const bR = document.getElementById('btnRedo');
+            const mU = document.getElementById('mobileBtnUndo');
+            const mR = document.getElementById('mobileBtnRedo');
+            if (bU) bU.disabled = !canUndo;
+            if (bR) bR.disabled = !canRedo;
+            if (mU) mU.disabled = !canUndo;
+            if (mR) mR.disabled = !canRedo;
         }
 
         // =========================================================================
@@ -849,7 +1207,7 @@
             let sx = Math.round(wx * 10) / 10; // 0.1m grid
             let sy = Math.round(wy * 10) / 10;
 
-            // Snap to existing wall endpoints
+            // Snap to existing wall endpoints first (exact corner join)
             const snapDist = 14 / cam2D.ppm;
             for (const wall of state.walls) {
                 if (Math.hypot(wx - wall.x1, wy - wall.y1) < snapDist) {
@@ -857,6 +1215,14 @@
                 }
                 if (Math.hypot(wx - wall.x2, wy - wall.y2) < snapDist) {
                     return { x: wall.x2, y: wall.y2, snapped: true };
+                }
+            }
+
+            // Snap to existing wall segments (clean T-junction join)
+            for (const wall of state.walls) {
+                const proj = projectPointToSegment(wx, wy, wall.x1, wall.y1, wall.x2, wall.y2);
+                if (proj.dist < snapDist * 0.75) {
+                    return { x: Number(proj.x.toFixed(2)), y: Number(proj.y.toFixed(2)), snapped: true };
                 }
             }
 
@@ -922,8 +1288,12 @@
                 const p2 = worldToScreen(bounds.maxX, bounds.maxY);
                 const floorTintMap = {
                     wood: 'rgba(176, 125, 79, 0.14)',
-                    marble: 'rgba(226, 232, 240, 0.10)',
-                    tile: 'rgba(186, 230, 253, 0.09)',
+                    wood_light: 'rgba(214, 185, 156, 0.16)',
+                    wood_dark: 'rgba(92, 61, 46, 0.22)',
+                    herringbone: 'rgba(186, 140, 99, 0.16)',
+                    marble: 'rgba(226, 232, 240, 0.12)',
+                    terrazzo: 'rgba(244, 220, 214, 0.14)',
+                    tile: 'rgba(186, 230, 253, 0.10)',
                     concrete: 'rgba(100, 116, 139, 0.14)'
                 };
                 ctx2d.fillStyle = floorTintMap[state.settings.floorMaterial] || 'rgba(148,163,184,0.1)';
@@ -1529,7 +1899,7 @@
                     f.rotation = Math.round(angleDeg / 5) * 5;
                     updateInspectorUI();
                     draw2D();
-                    scheduleRebuild3DScene();
+                    rebuild3DScene();
                 }
                 return;
             }
@@ -1559,7 +1929,7 @@
                             pointer2D.draggingObj.moved = true;
                             updateInspectorUI();
                             draw2D();
-                            scheduleRebuild3DScene();
+                            rebuild3DScene();
                         }
                     }
                 } else if (pointer2D.draggingObj.kind === 'wall_slide') {
@@ -1588,7 +1958,7 @@
                         pointer2D.draggingObj.moved = true;
                         updateInspectorUI();
                         draw2D();
-                        scheduleRebuild3DScene();
+                        rebuild3DScene();
                     }
                 } else if (pointer2D.draggingObj.kind === 'furniture') {
                     const f = state.furniture.find(it => it.id === pointer2D.draggingObj.id);
@@ -1597,7 +1967,7 @@
                         f.y = Number((Math.round((world.y - pointer2D.draggingObj.offsetY) * 20) / 20).toFixed(2));
                         pointer2D.draggingObj.moved = true;
                         draw2D();
-                        scheduleRebuild3DScene();
+                        rebuild3DScene();
                     }
                 } else if (pointer2D.draggingObj.kind === 'opening') {
                     const op = state.openings.find(o => o.id === pointer2D.draggingObj.id);
@@ -1611,7 +1981,7 @@
                             pointer2D.draggingObj.moved = true;
                             updateInspectorUI();
                             draw2D();
-                            scheduleRebuild3DScene();
+                            rebuild3DScene();
                         }
                     }
                 }
@@ -1667,34 +2037,42 @@
         let scene3D, camera3D, renderer3D, controls3D, archGroup3D;
         let ambientLight3D, dirLight3D, hemiLight3D;
         const floorTexturesCache = {};
+        const raycaster3D = new THREE.Raycaster();
+        const dragPlane3D = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        let activeCameraMode = 'iso'; // 'iso' | 'presentation' | 'eye' | 'tour'
+        let tourAngle = 0;
+        let tourMediaRecorder = null;
+        let tourRecordedChunks = [];
+        let isRecordingTour = false;
+        const drag3DState = {
+            active: false,
+            furnitureId: null,
+            targetGroup: null,
+            offsetX: 0,
+            offsetZ: 0,
+            moved: false,
+            downX: 0,
+            downY: 0,
+            pointerDownOnEmpty: false
+        };
 
-        let _rebuild3DRaf = null;
-        function scheduleRebuild3DScene() {
-            if (_rebuild3DRaf !== null) return;
-            _rebuild3DRaf = requestAnimationFrame(() => {
-                _rebuild3DRaf = null;
-                rebuild3DScene();
-            });
+        function getFurnitureRootFrom3DObject(obj) {
+            let cur = obj;
+            while (cur) {
+                if (cur.userData && cur.userData.furnitureId) return cur;
+                cur = cur.parent;
+            }
+            return null;
         }
 
-        function disposeObject3D(obj) {
-            if (!obj) return;
-            obj.traverse((child) => {
-                if (child.isMesh) {
-                    if (child.geometry) child.geometry.dispose();
-                    const mats = Array.isArray(child.material) ? child.material : [child.material];
-                    mats.forEach((m) => {
-                        if (m && typeof m.dispose === 'function') m.dispose();
-                    });
-                }
-            });
+        function setRaycasterFrom3DEvent(e) {
+            const rect = renderer3D.domElement.getBoundingClientRect();
+            const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster3D.setFromCamera({ x: ndcX, y: ndcY }, camera3D);
         }
 
         function init3DEngine() {
-            if (typeof THREE === 'undefined') {
-                showToast("Library 3D gagal dimuat. Periksa koneksi internet.", "error");
-                return;
-            }
             const container = document.getElementById('container3D');
             scene3D = new THREE.Scene();
             scene3D.background = new THREE.Color('#18181b');
@@ -1709,14 +2087,6 @@
             renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
             container.innerHTML = '';
             container.appendChild(renderer3D.domElement);
-
-            renderer3D.domElement.addEventListener('webglcontextlost', (e) => {
-                e.preventDefault();
-            }, false);
-            renderer3D.domElement.addEventListener('webglcontextrestored', () => {
-                rebuild3DScene();
-                resize3DCanvas();
-            }, false);
 
             controls3D = new THREE.OrbitControls(camera3D, renderer3D.domElement);
             controls3D.enableDamping = true;
@@ -1755,11 +2125,146 @@
             archGroup3D = new THREE.Group();
             scene3D.add(archGroup3D);
 
+            // Interactive 3D Furniture Selection & Dragging
+            const dom3D = renderer3D.domElement;
+            dom3D.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0) return;
+                drag3DState.downX = e.clientX;
+                drag3DState.downY = e.clientY;
+                drag3DState.moved = false;
+                drag3DState.pointerDownOnEmpty = false;
+
+                setRaycasterFrom3DEvent(e);
+                const furnGroups = archGroup3D.children.filter(ch => ch.userData && ch.userData.furnitureId);
+                const hits = raycaster3D.intersectObjects(furnGroups, true);
+
+                if (hits.length > 0) {
+                    // Prioritize non-rug furniture if both rug and sofa are hit
+                    let chosenRoot = null;
+                    for (const h of hits) {
+                        const root = getFurnitureRootFrom3DObject(h.object);
+                        if (!root) continue;
+                        const item = state.furniture.find(f => f.id === root.userData.furnitureId);
+                        if (item && item.type !== 'rug' && item.baseShape !== 'rug') {
+                            chosenRoot = root;
+                            break;
+                        }
+                        if (!chosenRoot) chosenRoot = root;
+                    }
+
+                    if (chosenRoot) {
+                        const fId = chosenRoot.userData.furnitureId;
+                        const item = state.furniture.find(f => f.id === fId);
+                        if (item) {
+                            const hitPt = new THREE.Vector3();
+                            raycaster3D.ray.intersectPlane(dragPlane3D, hitPt);
+
+                            drag3DState.active = true;
+                            drag3DState.furnitureId = fId;
+                            drag3DState.targetGroup = chosenRoot;
+                            drag3DState.offsetX = item.x - hitPt.x;
+                            drag3DState.offsetZ = item.y - hitPt.z;
+
+                            controls3D.enabled = false;
+                            dom3D.style.cursor = 'grabbing';
+
+                            const changedSelection = !selectedEntity || selectedEntity.kind !== 'furniture' || selectedEntity.id !== fId;
+                            selectedEntity = { kind: 'furniture', id: fId };
+                            updateInspectorUI();
+                            draw2D();
+                            if (changedSelection) {
+                                rebuild3DScene();
+                                drag3DState.targetGroup = archGroup3D.children.find(ch => ch.userData && ch.userData.furnitureId === fId) || null;
+                            }
+                            return;
+                        }
+                    }
+                }
+                drag3DState.pointerDownOnEmpty = true;
+            });
+
+            dom3D.addEventListener('pointermove', (e) => {
+                if (!drag3DState.active) {
+                    setRaycasterFrom3DEvent(e);
+                    const furnGroups = archGroup3D.children.filter(ch => ch.userData && ch.userData.furnitureId);
+                    const hits = raycaster3D.intersectObjects(furnGroups, true);
+                    dom3D.style.cursor = hits.length > 0 ? 'grab' : 'default';
+                    return;
+                }
+
+                const item = state.furniture.find(f => f.id === drag3DState.furnitureId);
+                if (!item || !drag3DState.targetGroup) return;
+
+                setRaycasterFrom3DEvent(e);
+                const hitPt = new THREE.Vector3();
+                if (raycaster3D.ray.intersectPlane(dragPlane3D, hitPt)) {
+                    const nx = Number((Math.round((hitPt.x + drag3DState.offsetX) * 20) / 20).toFixed(2));
+                    const nz = Number((Math.round((hitPt.z + drag3DState.offsetZ) * 20) / 20).toFixed(2));
+                    if (nx !== item.x || nz !== item.y) {
+                        item.x = nx;
+                        item.y = nz;
+                        drag3DState.targetGroup.position.set(nx, 0, nz);
+                        drag3DState.moved = true;
+                        draw2D();
+                    }
+                }
+            });
+
+            const finish3DDrag = (e) => {
+                if (drag3DState.active) {
+                    drag3DState.active = false;
+                    drag3DState.targetGroup = null;
+                    controls3D.enabled = true;
+                    dom3D.style.cursor = 'default';
+                    if (drag3DState.moved) {
+                        pushHistory();
+                        updateInspectorUI();
+                    }
+                } else if (drag3DState.pointerDownOnEmpty && e) {
+                    const moveDist = Math.hypot(e.clientX - drag3DState.downX, e.clientY - drag3DState.downY);
+                    if (moveDist < 5 && selectedEntity && selectedEntity.kind === 'furniture') {
+                        deselectEntity();
+                    }
+                }
+                drag3DState.pointerDownOnEmpty = false;
+            };
+
+            dom3D.addEventListener('pointerup', finish3DDrag);
+            dom3D.addEventListener('pointercancel', finish3DDrag);
+
             animate3D();
         }
 
         function animate3D() {
             requestAnimationFrame(animate3D);
+            if (activeCameraMode === 'presentation' || activeCameraMode === 'tour') {
+                const b = getFloorBoundingPolygon() || { cx: 0, cy: 0, width: 6, depth: 5 };
+                const span = Math.max(4.5, b.width, b.depth);
+                tourAngle += activeCameraMode === 'tour' ? 0.0065 : 0.005;
+
+                if (activeCameraMode === 'presentation') {
+                    camera3D.position.set(
+                        b.cx + Math.cos(tourAngle) * span * 1.12,
+                        span * 0.82,
+                        b.cy + Math.sin(tourAngle) * span * 1.12
+                    );
+                    controls3D.target.set(b.cx, 0.7, b.cy);
+                } else if (activeCameraMode === 'tour') {
+                    // Cinematic Room Tour: smooth orbital fly-in & interior height sweep
+                    const radius = span * (0.58 + 0.24 * Math.sin(tourAngle * 1.5));
+                    const camY = 1.65 + 1.45 * (0.5 + 0.5 * Math.cos(tourAngle * 1.2));
+                    camera3D.position.set(
+                        b.cx + Math.cos(tourAngle) * radius,
+                        camY,
+                        b.cy + Math.sin(tourAngle) * radius
+                    );
+                    controls3D.target.set(
+                        b.cx + Math.sin(tourAngle * 0.7) * (b.width * 0.14),
+                        0.95,
+                        b.cy + Math.cos(tourAngle * 0.7) * (b.depth * 0.14)
+                    );
+                }
+            }
             if (controls3D) controls3D.update();
             if (renderer3D && scene3D && camera3D) {
                 renderer3D.render(scene3D, camera3D);
@@ -1790,8 +2295,40 @@
                 for (let y = 0; y < 256; y += 32) {
                     ctx.fillStyle = (y / 32) % 2 === 0 ? '#a67c52' : '#bc936b';
                     ctx.fillRect(0, y, 256, 31);
-                    ctx.strokeStyle = 'rgba(67,40,24,0.3)';
+                    ctx.strokeStyle = 'rgba(67,40,24,0.28)';
                     ctx.strokeRect(0, y, 256, 32);
+                }
+            } else if (materialType === 'wood_light') {
+                ctx.fillStyle = '#e6d3bd';
+                ctx.fillRect(0, 0, 256, 256);
+                for (let y = 0; y < 256; y += 32) {
+                    ctx.fillStyle = (y / 32) % 2 === 0 ? '#dfc9b0' : '#ebd9c5';
+                    ctx.fillRect(0, y, 256, 31);
+                    ctx.strokeStyle = 'rgba(130,100,72,0.22)';
+                    ctx.strokeRect(0, y, 256, 32);
+                }
+            } else if (materialType === 'wood_dark') {
+                ctx.fillStyle = '#5c3d2e';
+                ctx.fillRect(0, 0, 256, 256);
+                for (let y = 0; y < 256; y += 32) {
+                    ctx.fillStyle = (y / 32) % 2 === 0 ? '#523628' : '#684534';
+                    ctx.fillRect(0, y, 256, 31);
+                    ctx.strokeStyle = 'rgba(20,10,5,0.45)';
+                    ctx.strokeRect(0, y, 256, 32);
+                }
+            } else if (materialType === 'herringbone') {
+                ctx.fillStyle = '#c9a682';
+                ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = 'rgba(90,60,35,0.3)';
+                ctx.lineWidth = 1.5;
+                for (let x = -64; x < 320; x += 32) {
+                    for (let y = -64; y < 320; y += 32) {
+                        ctx.fillStyle = ((x + y) / 32) % 2 === 0 ? '#d4b38f' : '#bc9670';
+                        ctx.beginPath();
+                        ctx.moveTo(x, y); ctx.lineTo(x + 32, y + 16);
+                        ctx.lineTo(x + 32, y + 32); ctx.lineTo(x, y + 16);
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                    }
                 }
             } else if (materialType === 'marble') {
                 ctx.fillStyle = '#f1f5f9';
@@ -1805,6 +2342,22 @@
                 ctx.moveTo(10, 40); ctx.bezierCurveTo(90, 80, 150, 20, 240, 110);
                 ctx.moveTo(20, 200); ctx.bezierCurveTo(100, 140, 180, 220, 250, 170);
                 ctx.stroke();
+            } else if (materialType === 'terrazzo') {
+                ctx.fillStyle = '#f5f0eb';
+                ctx.fillRect(0, 0, 256, 256);
+                const chips = ['#d8e2dc', '#f4dcd6', '#cbd5e1', '#d6b99c', '#94a3b8', '#fde68a'];
+                for (let i = 0; i < 140; i++) {
+                    ctx.fillStyle = chips[i % chips.length];
+                    const cx = (i * 53) % 248 + 4;
+                    const cy = (i * 97) % 248 + 4;
+                    const r = 3 + (i % 6);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - r);
+                    ctx.lineTo(cx + r, cy + r * 0.6);
+                    ctx.lineTo(cx - r * 0.8, cy + r * 0.8);
+                    ctx.closePath();
+                    ctx.fill();
+                }
             } else if (materialType === 'tile') {
                 ctx.fillStyle = '#e2e8f0';
                 ctx.fillRect(0, 0, 256, 256);
@@ -1851,9 +2404,7 @@
         function rebuild3DScene() {
             if (!archGroup3D) return;
             while (archGroup3D.children.length > 0) {
-                const child = archGroup3D.children[0];
-                archGroup3D.remove(child);
-                disposeObject3D(child);
+                archGroup3D.remove(archGroup3D.children[0]);
             }
 
             applyLighting3D();
@@ -1978,11 +2529,69 @@
                 archGroup3D.add(wallGroup);
             });
 
-            // 3. Furniture 3D Models
+            // 2B. Seamless Wall Corner Joint Caps (fixes 3D corner notches & mismatched wall joints)
+            const cornerMap = new Map();
+            state.walls.forEach(wall => {
+                const dx = wall.x2 - wall.x1;
+                const dz = wall.y2 - wall.y1;
+                const len = Math.hypot(dx, dz);
+                if (len < 0.05) return;
+
+                const isOrtho = Math.abs(dx) < 0.02 || Math.abs(dz) < 0.02;
+                const fullH = wall.height || state.settings.wallHeight;
+                const wallH = state.settings.cutawayWalls ? Math.min(1.15, fullH) : fullH;
+                const thick = wall.thickness || state.settings.wallThickness;
+                const col = wall.color || state.settings.wallColor;
+
+                [[wall.x1, wall.y1], [wall.x2, wall.y2]].forEach(([vx, vz]) => {
+                    const key = `${Math.round(vx * 33)},${Math.round(vz * 33)}`;
+                    if (!cornerMap.has(key)) {
+                        cornerMap.set(key, {
+                            x: vx,
+                            z: vz,
+                            thick,
+                            height: wallH,
+                            color: col,
+                            allOrtho: isOrtho,
+                            count: 1
+                        });
+                    } else {
+                        const c = cornerMap.get(key);
+                        c.thick = Math.max(c.thick, thick);
+                        c.height = Math.max(c.height, wallH);
+                        c.allOrtho = c.allOrtho && isOrtho;
+                        c.count++;
+                    }
+                });
+            });
+
+            cornerMap.forEach(c => {
+                const jointMat = new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.82 });
+                const jointGeo = c.allOrtho
+                    ? new THREE.BoxGeometry(c.thick, c.height + 0.002, c.thick)
+                    : new THREE.CylinderGeometry(c.thick / 2, c.thick / 2, c.height + 0.002, 16);
+                const jointMesh = new THREE.Mesh(jointGeo, jointMat);
+                jointMesh.position.set(c.x, (c.height + 0.002) / 2, c.z);
+                jointMesh.castShadow = true;
+                jointMesh.receiveShadow = true;
+                archGroup3D.add(jointMesh);
+            });
+
+            // 3. Furniture 3D Models (Interactive & Highlightable in 3D)
             state.furniture.forEach(item => {
                 const model = buildFurniture3DModel(item);
                 model.position.set(item.x, 0, item.y);
                 model.rotation.y = -(item.rotation || 0) * Math.PI / 180;
+                model.userData = { furnitureId: item.id };
+
+                if (selectedEntity && selectedEntity.kind === 'furniture' && selectedEntity.id === item.id) {
+                    const ringGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(item.w + 0.08, Math.max(0.08, item.h + 0.04), item.d + 0.08));
+                    const ringMat = new THREE.LineBasicMaterial({ color: 0xffffff });
+                    const highlightBox = new THREE.LineSegments(ringGeo, ringMat);
+                    highlightBox.position.y = Math.max(0.08, item.h + 0.04) / 2;
+                    model.add(highlightBox);
+                }
+
                 archGroup3D.add(model);
             });
         }
@@ -2189,22 +2798,611 @@
         function toggleCutawayWalls() {
             state.settings.cutawayWalls = !state.settings.cutawayWalls;
             const btn = document.getElementById('btnCutaway3D');
-            if (state.settings.cutawayWalls) {
-                btn.classList.add('bg-white', 'text-zinc-950');
-                btn.classList.remove('text-zinc-200');
-            } else {
-                btn.classList.remove('bg-white', 'text-zinc-950');
-                btn.classList.add('text-zinc-200');
+            if (btn) {
+                btn.className = state.settings.cutawayWalls
+                    ? "px-2.5 py-1.5 rounded-lg bg-white text-zinc-950 text-[11px] font-bold transition"
+                    : "px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-200 transition";
             }
             rebuild3DScene();
         }
 
-        // =========================================================================
-        // 6. GEMINI API INTEGRATION (VISION 2D->3D + AI AUTO-LAYOUT)
-        // =========================================================================
+        function toggleCameraModePopup(forceState) {
+            const pop = document.getElementById('cameraModePopup');
+            if (!pop) return;
+            const shouldShow = typeof forceState === 'boolean' ? forceState : pop.classList.contains('hidden');
+            pop.classList.toggle('hidden', !shouldShow);
+        }
+
+        function selectCameraMode(mode) {
+            toggleCameraModePopup(false);
+            if (viewMode === '2d') setViewMode('3d');
+            activeCameraMode = mode;
+
+            ['iso', 'presentation', 'eye', 'tour'].forEach(m => {
+                const chk = document.getElementById('camCheck_' + m);
+                if (chk) chk.classList.toggle('hidden', m !== mode);
+            });
+
+            const hud = document.getElementById('roomTourHud');
+            if (mode === 'presentation' || mode === 'tour') {
+                if (hud) hud.classList.remove('hidden');
+                const lbl = document.getElementById('tourStatusLabel');
+                if (lbl) lbl.textContent = mode === 'tour' ? 'Video Room Tour 3D' : 'Presentasi 360°';
+                if (mode === 'tour') {
+                    state.settings.cutawayWalls = false;
+                    rebuild3DScene();
+                }
+            } else {
+                stopCameraTour(false);
+                setCameraPreset(mode === 'eye' ? 'eye' : 'iso');
+            }
+        }
+
+        function stopCameraTour(resetToIso = true) {
+            if (isRecordingTour) stopRoomTourRecording();
+            activeCameraMode = 'iso';
+            const hud = document.getElementById('roomTourHud');
+            if (hud) hud.classList.add('hidden');
+            ['iso', 'presentation', 'eye', 'tour'].forEach(m => {
+                const chk = document.getElementById('camCheck_' + m);
+                if (chk) chk.classList.toggle('hidden', m !== 'iso');
+            });
+            if (resetToIso) setCameraPreset('iso');
+        }
+
+        function toggleRecordRoomTourVideo() {
+            if (isRecordingTour) stopRoomTourRecording();
+            else startRoomTourRecording();
+        }
+
+        function startRoomTourRecording() {
+            if (!renderer3D || !renderer3D.domElement) return;
+            if (typeof MediaRecorder === 'undefined' || !renderer3D.domElement.captureStream) {
+                showToast("Browser ini belum mendukung perekaman video kanvas langsung.", "error");
+                return;
+            }
+            try {
+                if (viewMode === '2d') setViewMode('3d');
+                if (activeCameraMode !== 'tour' && activeCameraMode !== 'presentation') {
+                    selectCameraMode('tour');
+                }
+                const stream = renderer3D.domElement.captureStream(30);
+                const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+                    ? 'video/webm;codecs=vp9'
+                    : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+                tourRecordedChunks = [];
+                tourMediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+                tourMediaRecorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) tourRecordedChunks.push(ev.data);
+                };
+                tourMediaRecorder.onstop = () => {
+                    const blob = new Blob(tourRecordedChunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${(state.projectName || 'room-tour-scandia').replace(/\s+/g, '_').toLowerCase()}_tour.webm`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast("Video Room Tour (.webm) berhasil disimpan!", "success");
+                };
+                tourMediaRecorder.start();
+                isRecordingTour = true;
+
+                const ind = document.getElementById('tourRecIndicator');
+                const btn = document.getElementById('btnRecordTourVideo');
+                if (ind) ind.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+                if (btn) btn.innerHTML = `<i class="ph-fill ph-stop text-rose-600"></i><span>Stop & Unduh</span>`;
+                showToast("Merekam Video Room Tour... Klik 'Stop & Unduh' kapan saja.", "info");
+            } catch (e) {
+                showToast("Gagal memulai perekaman video Room Tour.", "error");
+            }
+        }
+
+        function stopRoomTourRecording() {
+            isRecordingTour = false;
+            if (tourMediaRecorder && tourMediaRecorder.state !== 'inactive') {
+                tourMediaRecorder.stop();
+            }
+            const ind = document.getElementById('tourRecIndicator');
+            const btn = document.getElementById('btnRecordTourVideo');
+            if (ind) ind.className = "w-2.5 h-2.5 rounded-full bg-white animate-pulse";
+            if (btn) btn.innerHTML = `<i class="ph-fill ph-record text-rose-600"></i><span>Rekam Video</span>`;
+        }
+
+        let selectedTourRenderMode = 'realtime'; // 'realtime' | 'realistic'
+        let showcaseCancelled = false;
+
+        function setTourModeOption(mode) {
+            selectedTourRenderMode = mode;
+            const btnRt = document.getElementById('optTourRealtime');
+            const btnAi = document.getElementById('optTourRealistic');
+            const desc = document.getElementById('tourModeDescText');
+            if (btnRt && btnAi) {
+                if (mode === 'realtime') {
+                    btnRt.className = "p-2.5 rounded-xl border border-white bg-white text-zinc-950 text-left transition";
+                    btnAi.className = "p-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-left transition";
+                } else {
+                    btnAi.className = "p-2.5 rounded-xl border border-white bg-white text-zinc-950 text-left transition";
+                    btnRt.className = "p-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-left transition";
+                }
+            }
+            if (desc) {
+                desc.innerHTML = mode === 'realtime'
+                    ? `Merekam pergerakan kamera <b>3D Real-Time</b> secara instan dan mulus langsung dari model 3D Anda.`
+                    : `AI otomatis merender <b>3 sudut ruangan menjadi foto interior fotorealistis & elegan</b> bergaya SCANDIA, lalu menggabungkannya menjadi <b>Video Room Tour sinematik (.WebM)</b> dengan transisi halus.`;
+            }
+        }
+
+        function openRenderStudioModal() {
+            showModal(
+                "Studio Render AI & Video Room Tour",
+                `<div class="space-y-3">
+                    <!-- VIDEO ROOM TOUR WITH OPTIONAL REAL-TIME / REALISTIC MODE -->
+                    <div class="p-3 rounded-xl bg-zinc-800/80 border border-zinc-700 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-white font-bold text-xs">
+                                <i class="ph-fill ph-film-strip text-base"></i>
+                                <span>Video Room Tour (.WebM)</span>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-700">Pilih Mode</span>
+                        </div>
+
+                        <!-- Optional Mode Switcher -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="optTourRealtime" onclick="setTourModeOption('realtime')" class="p-2.5 rounded-xl border border-white bg-white text-zinc-950 text-left transition">
+                                <div class="text-xs font-extrabold flex items-center gap-1.5">
+                                    <i class="ph-fill ph-cube"></i> Real-Time 3D
+                                </div>
+                                <div class="text-[10px] opacity-75 mt-0.5">Cepat • Orbit 3D langsung</div>
+                            </button>
+                            <button id="optTourRealistic" onclick="setTourModeOption('realistic')" class="p-2.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-left transition">
+                                <div class="text-xs font-extrabold flex items-center gap-1.5">
+                                    <i class="ph-fill ph-sparkle"></i> Realistis & Elegan
+                                </div>
+                                <div class="text-[10px] opacity-75 mt-0.5">AI Render 3 Sudut → Video</div>
+                            </button>
+                        </div>
+
+                        <p id="tourModeDescText" class="text-[11px] text-zinc-300 leading-relaxed">
+                            Merekam pergerakan kamera <b>3D Real-Time</b> secara instan dan mulus langsung dari model 3D Anda.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                            <button onclick="runSelectedRoomTour(false)" class="py-2.5 px-3 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
+                                <i class="ph-fill ph-play-circle text-sm"></i><span>Mulai Room Tour</span>
+                            </button>
+                            <button onclick="runSelectedRoomTour(true)" class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-700 border border-zinc-600 text-white font-semibold text-[11px] flex items-center justify-center gap-1.5 transition">
+                                <i class="ph-fill ph-magic-wand text-sm"></i><span>Isi AI + Room Tour</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SINGLE SHOT AI PHOTOREALISTIC RENDER -->
+                    <div class="p-3 rounded-xl bg-zinc-800/60 border border-zinc-700/80 space-y-2">
+                        <div class="flex items-center gap-2 text-white font-bold text-xs">
+                            <i class="ph-fill ph-image text-base"></i>
+                            <span>Foto Render AI (1 Sudut Kamera Saat Ini)</span>
+                        </div>
+                        <p class="text-[11px] text-zinc-400 leading-relaxed">
+                            Ubah sudut kamera 3D saat ini menjadi 1 foto interior fotorealistis HD (.PNG).
+                        </p>
+                        <button onclick="generateAIPhotorealisticRender()" class="w-full py-2 rounded-xl bg-zinc-900 hover:bg-zinc-700 border border-zinc-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
+                            <i class="ph-fill ph-sparkle"></i><span>Buat 1 Foto Render AI Sekarang</span>
+                        </button>
+                    </div>
+
+                    <button onclick="closeCustomModal(); capture3DSnapshot();" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                        <i class="ph ph-camera"></i><span>Unduh Screenshot 3D Cepat (.PNG)</span>
+                    </button>
+                </div>`,
+                `<button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Tutup</button>`
+            );
+            setTourModeOption(selectedTourRenderMode);
+        }
+
+        async function runSelectedRoomTour(withAutoFurnish = false) {
+            if (selectedTourRenderMode === 'realistic') {
+                await generateAIVideoShowcase(withAutoFurnish);
+            } else {
+                if (withAutoFurnish) {
+                    await autoFurnishThenRoomTour();
+                } else {
+                    closeCustomModal();
+                    selectCameraMode('tour');
+                    startRoomTourRecording();
+                }
+            }
+        }
+
+        async function autoFurnishThenRoomTour() {
+            closeCustomModal();
+            if (state.walls.length < 3) {
+                showToast("Buat atau unggah denah bangunan terlebih dahulu.", "error");
+                return;
+            }
+            showToast("AI sedang mengisi furnitur elegan ke dalam bangunan Anda...", "info");
+            await generateAILayout();
+            setViewMode('3d');
+            setTimeout(() => {
+                selectCameraMode('tour');
+                startRoomTourRecording();
+            }, 350);
+        }
+
+        function cancelAIVideoShowcase() {
+            showcaseCancelled = true;
+            closeCustomModal();
+            showToast("Proses pembuatan Video Showcase dibatalkan.", "info");
+        }
+
+        async function renderSingleAngleWithAI(base64Img, angleTitle, styleName) {
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        {
+                            text: `Transform this 3D architectural interior model screenshot (${angleTitle}) into a photorealistic, high-end architectural interior photograph in ${styleName} style. Keep the exact room layout, wall positions, doors, windows, and furniture placement from the image, but upgrade all materials into realistic warm wood/marble flooring, smooth matte walls, plush fabric upholstery, warm natural sunlight streaming through windows, subtle ambient occlusion shadows, and refined minimalist SCANDIA decor. Consistent lighting and cohesive luxury interior design.`
+                        },
+                        {
+                            inlineData: {
+                                mimeType: "image/png",
+                                data: base64Img
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseModalities: ['TEXT', 'IMAGE']
+                }
+            };
+
+            const result = await callGeminiWithBackoff(payload, "gemini-3.1-flash-image");
+            const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!imgPart || !imgPart.inlineData?.data) {
+                throw new Error("Gambar render tidak dikembalikan");
+            }
+            const outMime = imgPart.inlineData.mimeType || 'image/png';
+            return `data:${outMime};base64,${imgPart.inlineData.data}`;
+        }
+
+        function loadImageElement(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        async function compileImagesToShowcaseVideo(renderedFrames, onProgress) {
+            if (typeof MediaRecorder === 'undefined') return null;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1280;
+            canvas.height = 720;
+            if (!canvas.captureStream) return null;
+
+            const ctx = canvas.getContext('2d');
+            const loadedImgs = await Promise.all(renderedFrames.map(f => loadImageElement(f.url)));
+
+            const fps = 30;
+            const holdSec = 3.2;
+            const fadeSec = 0.7;
+            const holdFrames = Math.round(holdSec * fps);
+            const fadeFrames = Math.round(fadeSec * fps);
+            const totalFrames = loadedImgs.length * holdFrames;
+
+            const stream = canvas.captureStream(fps);
+            const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+                ? 'video/webm;codecs=vp9'
+                : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+            const chunks = [];
+            const recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000 }) : new MediaRecorder(stream);
+
+            recorder.ondataavailable = (ev) => {
+                if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+            };
+
+            const drawCoverKenBurns = (img, progress, alpha, panDir) => {
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                const scaleBase = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+                const zoom = 1.0 + 0.08 * progress;
+                const drawW = img.naturalWidth * scaleBase * zoom;
+                const drawH = img.naturalHeight * scaleBase * zoom;
+                const maxPanX = (drawW - canvas.width) * 0.45;
+                const offsetX = (canvas.width - drawW) / 2 + panDir * (progress - 0.5) * maxPanX;
+                const offsetY = (canvas.height - drawH) / 2;
+                ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+                ctx.restore();
+            };
+
+            return new Promise((resolve) => {
+                recorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    resolve(URL.createObjectURL(blob));
+                };
+
+                recorder.start();
+                let frameIdx = 0;
+                const intervalMs = 1000 / fps;
+
+                const step = () => {
+                    if (showcaseCancelled) {
+                        if (recorder.state !== 'inactive') recorder.stop();
+                        resolve(null);
+                        return;
+                    }
+
+                    const slideIdx = Math.min(loadedImgs.length - 1, Math.floor(frameIdx / holdFrames));
+                    const localFrame = frameIdx - slideIdx * holdFrames;
+                    const progress = localFrame / holdFrames;
+
+                    ctx.fillStyle = '#121214';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    const panDir = slideIdx % 2 === 0 ? 1 : -1;
+                    drawCoverKenBurns(loadedImgs[slideIdx], progress, 1.0, panDir);
+
+                    // Crossfade to next slide near end of hold
+                    if (slideIdx < loadedImgs.length - 1 && localFrame > holdFrames - fadeFrames) {
+                        const fadeAlpha = (localFrame - (holdFrames - fadeFrames)) / fadeFrames;
+                        drawCoverKenBurns(loadedImgs[slideIdx + 1], 0, fadeAlpha, -panDir);
+                    }
+
+                    // Subtle luxury caption bar
+                    const grad = ctx.createLinearGradient(0, canvas.height - 96, 0, canvas.height);
+                    grad.addColorStop(0, 'rgba(18,18,20,0)');
+                    grad.addColorStop(1, 'rgba(18,18,20,0.78)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, canvas.height - 96, canvas.width, 96);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 22px Inter, sans-serif';
+                    ctx.fillText(state.projectName || 'Ruang Kreasi', 36, canvas.height - 46);
+                    ctx.fillStyle = '#d4d4d8';
+                    ctx.font = '500 14px Inter, sans-serif';
+                    ctx.fillText(`SCANDIA Botani Square Bogor  •  ${renderedFrames[slideIdx].label}`, 36, canvas.height - 22);
+
+                    frameIdx++;
+                    if (onProgress && frameIdx % 8 === 0) {
+                        onProgress(Math.min(99, Math.round((frameIdx / totalFrames) * 100)));
+                    }
+
+                    if (frameIdx < totalFrames) {
+                        setTimeout(step, intervalMs);
+                    } else {
+                        if (onProgress) onProgress(100);
+                        recorder.stop();
+                    }
+                };
+
+                step();
+            });
+        }
+
+        async function generateAIVideoShowcase(autoFurnishFirst = false) {
+            if (!renderer3D || !scene3D || !camera3D) return;
+            if (state.walls.length < 3) {
+                showToast("Buat atau unggah denah bangunan terlebih dahulu.", "error");
+                return;
+            }
+
+            showcaseCancelled = false;
+            const updateShowcaseProgress = (titleText, subText, pct) => {
+                showModal(
+                    "AI Video Showcase (Realistis & Elegan)",
+                    `<div class="py-5 flex flex-col items-center justify-center gap-3 text-center">
+                        <i class="ph ph-spinner animate-spin text-3xl text-white"></i>
+                        <div class="text-xs font-bold text-white">${titleText}</div>
+                        <p class="text-[11px] text-zinc-400">${subText}</p>
+                        <div class="w-full bg-zinc-800 rounded-full h-2 overflow-hidden border border-zinc-700 mt-1">
+                            <div class="bg-white h-full transition-all duration-300" style="width:${pct}%"></div>
+                        </div>
+                        <div class="text-[10px] font-mono text-zinc-400">${pct}%</div>
+                    </div>`,
+                    `<button onclick="cancelAIVideoShowcase()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Batalkan</button>`
+                );
+            };
+
+            const prevCamPos = camera3D.position.clone();
+            const prevTarget = controls3D.target.clone();
+            const prevCutaway = state.settings.cutawayWalls;
+
+            try {
+                if (autoFurnishFirst) {
+                    updateShowcaseProgress("Tahap 1/3: Mengisi Furnitur AI...", "Menata furnitur elegan sesuai denah ruangan Anda.", 10);
+                    await generateAILayout();
+                    if (showcaseCancelled) return;
+                }
+
+                if (viewMode === '2d') setViewMode('3d');
+                if (state.settings.cutawayWalls) {
+                    state.settings.cutawayWalls = false;
+                    rebuild3DScene();
+                }
+                await new Promise(r => setTimeout(r, 150));
+
+                const b = getFloorBoundingPolygon() || { cx: 0, cy: 0, width: 6, depth: 5 };
+                const span = Math.max(4.5, b.width, b.depth);
+                const styleName = document.getElementById('aiDesignStyle')?.value || 'Skandinavia Cerah (SCANDIA Style)';
+
+                const angles = [
+                    {
+                        label: "Sudut Perspektif Utama",
+                        pos: [b.cx + span * 0.72, 2.35, b.cy + span * 0.72],
+                        target: [b.cx, 0.9, b.cy]
+                    },
+                    {
+                        label: "Sudut Pandang Mata (Eye-Level)",
+                        pos: [b.cx - b.width * 0.25, 1.55, b.cy + Math.max(1.5, b.depth * 0.36)],
+                        target: [b.cx + b.width * 0.12, 1.2, b.cy - b.depth * 0.28]
+                    },
+                    {
+                        label: "Sudut Diagonal Alternatif",
+                        pos: [b.cx - span * 0.68, 2.15, b.cy - span * 0.65],
+                        target: [b.cx, 0.95, b.cy]
+                    }
+                ];
+
+                const renderedFrames = [];
+                for (let i = 0; i < angles.length; i++) {
+                    if (showcaseCancelled) return;
+                    const ag = angles[i];
+                    const basePct = 18 + Math.round((i / angles.length) * 58);
+                    updateShowcaseProgress(
+                        `Tahap 2/3: Merender Sudut ${i + 1} dari ${angles.length}...`,
+                        `Mengubah "${ag.label}" menjadi tampilan interior fotorealistis bergaya ${styleName}.`,
+                        basePct
+                    );
+
+                    camera3D.position.set(ag.pos[0], ag.pos[1], ag.pos[2]);
+                    controls3D.target.set(ag.target[0], ag.target[1], ag.target[2]);
+                    controls3D.update();
+                    renderer3D.render(scene3D, camera3D);
+
+                    const rawShot = renderer3D.domElement.toDataURL('image/png').split(',')[1];
+                    const hdUrl = await renderSingleAngleWithAI(rawShot, ag.label, styleName);
+                    if (showcaseCancelled) return;
+                    renderedFrames.push({ label: ag.label, url: hdUrl });
+                }
+
+                // Restore camera & cutaway
+                camera3D.position.copy(prevCamPos);
+                controls3D.target.copy(prevTarget);
+                controls3D.update();
+                state.settings.cutawayWalls = prevCutaway;
+                rebuild3DScene();
+
+                updateShowcaseProgress("Tahap 3/3: Merangkai Video Room Tour HD...", "Menambahkan animasi zoom halus & transisi sinematik antar sudut.", 82);
+                const videoUrl = await compileImagesToShowcaseVideo(renderedFrames, (pct) => {
+                    if (!showcaseCancelled) {
+                        const mapped = 82 + Math.round(pct * 0.18);
+                        const bar = document.querySelector('#modalBody .bg-white.h-full');
+                        if (bar) bar.style.width = `${mapped}%`;
+                    }
+                });
+                if (showcaseCancelled) return;
+
+                const thumbsHtml = renderedFrames.map((f, idx) => `
+                    <a href="${f.url}" download="render_sudut_${idx + 1}_scandia.png" class="group relative rounded-lg overflow-hidden border border-zinc-700 hover:border-white transition block">
+                        <img src="${f.url}" alt="${f.label}" class="w-full h-16 object-cover">
+                        <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-white px-1.5 py-0.5 truncate">${idx + 1}. ${f.label}</span>
+                    </a>
+                `).join('');
+
+                const filename = `${(state.projectName || 'room-tour-ai-scandia').replace(/\s+/g, '_').toLowerCase()}_showcase.webm`;
+
+                showModal(
+                    "Video Room Tour AI (Realistis & Elegan)",
+                    `<div class="space-y-3">
+                        ${videoUrl ? `
+                        <div class="rounded-xl overflow-hidden border border-zinc-700 bg-black">
+                            <video src="${videoUrl}" controls autoplay loop playsinline class="w-full max-h-[42vh] object-contain mx-auto"></video>
+                        </div>` : `
+                        <div class="p-2.5 rounded-xl bg-zinc-800 text-[11px] text-zinc-300">
+                            Browser ini tidak mendukung ekspor video otomatis, namun ketiga foto render HD di bawah siap Anda unduh.
+                        </div>`}
+                        <div>
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">3 Sudut Foto Render HD (Klik untuk Unduh .PNG)</div>
+                            <div class="grid grid-cols-3 gap-2">${thumbsHtml}</div>
+                        </div>
+                    </div>`,
+                    `<button onclick="closeCustomModal()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Tutup</button>
+                     ${videoUrl ? `<a href="${videoUrl}" download="${filename}" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950 flex items-center gap-1.5"><i class="ph-bold ph-download-simple"></i> Unduh Video (.WebM)</a>` : ''}`
+                );
+                showToast("AI Video Showcase realistis selesai dibuat!", "success");
+            } catch (err) {
+                camera3D.position.copy(prevCamPos);
+                controls3D.target.copy(prevTarget);
+                controls3D.update();
+                state.settings.cutawayWalls = prevCutaway;
+                rebuild3DScene();
+
+                if (!showcaseCancelled) {
+                    showModal(
+                        "Gagal Membuat Video Showcase AI",
+                        `<p class="text-zinc-300">Terjadi kendala saat merender sudut realistis AI. Pastikan koneksi internet stabil atau periksa <b>Gemini API Key</b> Anda, atau gunakan mode <b>Real-Time 3D</b>.</p>`,
+                        `<button onclick="closeCustomModal()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Tutup</button>
+                         <button onclick="closeCustomModal(); selectCameraMode('tour'); startRoomTourRecording();" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950">Coba Mode Real-Time 3D</button>`
+                    );
+                }
+            }
+        }
+
+        async function generateAIPhotorealisticRender() {
+            if (!renderer3D || !scene3D || !camera3D) return;
+            if (viewMode === '2d') setViewMode('3d');
+
+            showModal(
+                "AI Photorealistic Render",
+                `<div class="py-8 flex flex-col items-center justify-center gap-3 text-center">
+                    <i class="ph ph-spinner animate-spin text-3xl text-white"></i>
+                    <div class="text-xs font-semibold text-white">Sedang merender interior realistis bergaya SCANDIA...</div>
+                    <p class="text-[11px] text-zinc-400">Menambahkan pencahayaan matahari lembut, material kayu & kain nyata, serta atmosfer elegan.</p>
+                </div>`,
+                `<button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-xs text-zinc-300">Tutup</button>`
+            );
+
+            try {
+                await new Promise(r => setTimeout(r, 120));
+                renderer3D.render(scene3D, camera3D);
+                const dataUrl = renderer3D.domElement.toDataURL('image/png');
+                const base64Img = dataUrl.split(',')[1];
+                const styleName = document.getElementById('aiDesignStyle')?.value || 'Skandinavia Cerah (SCANDIA Style)';
+
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            {
+                                text: `Transform this 3D architectural interior model screenshot into a photorealistic, high-end architectural interior photograph in ${styleName} style. Keep the exact room layout, wall positions, doors, windows, and furniture placement from the image, but upgrade all materials into realistic warm wood/marble flooring, smooth matte pastel/neutral walls, plush fabric upholstery, soft natural sunlight streaming through windows, subtle ambient shadows, and refined minimalist decor. Magazine-quality interior design render.`
+                            },
+                            {
+                                inlineData: {
+                                    mimeType: "image/png",
+                                    data: base64Img
+                                }
+                            }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseModalities: ['TEXT', 'IMAGE']
+                    }
+                };
+
+                const result = await callGeminiWithBackoff(payload, "gemini-3.1-flash-image");
+                const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (!imgPart || !imgPart.inlineData?.data) {
+                    throw new Error("Gambar render tidak dikembalikan");
+                }
+                const outMime = imgPart.inlineData.mimeType || 'image/png';
+                const renderedUrl = `data:${outMime};base64,${imgPart.inlineData.data}`;
+
+                showModal(
+                    "Hasil Render Interior AI (HD)",
+                    `<div class="space-y-3">
+                        <div class="rounded-xl overflow-hidden border border-zinc-700 bg-black">
+                            <img src="${renderedUrl}" alt="Hasil Render AI" class="w-full h-auto max-h-[55vh] object-contain mx-auto">
+                        </div>
+                        <p class="text-[11px] text-zinc-400">Tip: Putar kamera 3D ke sudut Eye-Level atau sudut ruangan lain untuk menghasilkan foto render dari berbagai sudut pandang.</p>
+                    </div>`,
+                    `<button onclick="closeCustomModal()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Tutup</button>
+                     <a href="${renderedUrl}" download="render_ai_scandia.png" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950 flex items-center gap-1.5"><i class="ph-bold ph-download-simple"></i> Unduh HD</a>`
+                );
+            } catch (err) {
+                showModal(
+                    "Gagal Membuat Render AI",
+                    `<p class="text-zinc-300">Terjadi kendala saat membuat foto render AI. Pastikan koneksi internet aktif atau periksa <b>Gemini API Key</b> Anda di menu Pengaturan.</p>`,
+                    `<button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Tutup</button>
+                     <button onclick="closeCustomModal(); capture3DSnapshot();" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950">Unduh Screenshot 3D</button>`
+                );
+            }
+        }
+
         function getSavedGeminiApiKey() {
             try {
-                return (localStorage.getItem('ruang_kreasi_gemini_api_key') || '').trim();
+                return localStorage.getItem('ruang_kreasi_gemini_api_key') || '';
             } catch (e) {
                 return '';
             }
@@ -2829,7 +4027,7 @@ ATURAN SPASIAL WAJIB:
                     state.settings.wallColor = plan.suggestedWallColor;
                     state.walls.forEach(w => w.color = plan.suggestedWallColor);
                 }
-                if (['wood', 'marble', 'tile', 'concrete'].includes(plan.suggestedFloorMaterial)) {
+                if (['wood', 'wood_light', 'wood_dark', 'herringbone', 'marble', 'terrazzo', 'tile', 'concrete'].includes(plan.suggestedFloorMaterial)) {
                     state.settings.floorMaterial = plan.suggestedFloorMaterial;
                 }
 
@@ -3048,74 +4246,35 @@ ATURAN SPASIAL WAJIB:
         function import3DModelCatalogFile(file, ext) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
-                reader.onload = () => {
+                reader.onload = async () => {
                     const defaults = inferCatalogDefaultsFromFilename(file.name);
                     const typeId = uid('cat_3d');
+                    const rawBuffer = reader.result;
 
-                    const finalizeObject3D = (rootObj) => {
-                        const box = new THREE.Box3().setFromObject(rootObj);
-                        const size = new THREE.Vector3();
-                        const center = new THREE.Vector3();
-                        box.getSize(size);
-                        box.getCenter(center);
-
-                        if (size.x <= 0.0001 || size.y <= 0.0001 || size.z <= 0.0001) {
-                            resolve(null);
-                            return;
-                        }
-
-                        let unitScale = 1.0;
-                        const maxDim = Math.max(size.x, size.y, size.z);
-                        if (maxDim > 250) unitScale = 0.001;
-                        else if (maxDim > 12) unitScale = 0.01;
-
-                        const realW = Number(Math.max(0.25, Math.min(4.0, size.x * unitScale)).toFixed(2));
-                        const realH = Number(Math.max(0.05, Math.min(3.5, size.y * unitScale)).toFixed(2));
-                        const realD = Number(Math.max(0.25, Math.min(4.0, size.z * unitScale)).toFixed(2));
-
-                        const pivotWrapper = new THREE.Group();
-                        rootObj.position.set(-center.x, -box.min.y, -center.z);
-                        pivotWrapper.add(rootObj);
-
-                        const unitWrapper = new THREE.Group();
-                        pivotWrapper.scale.set(1 / size.x, 1 / size.y, 1 / size.z);
-                        unitWrapper.add(pivotWrapper);
-
-                        custom3DModelsMap.set(typeId, unitWrapper);
-
-                        resolve({
-                            type: typeId,
-                            name: defaults.name + ' (3D)',
-                            category: defaults.category,
-                            w: realW,
-                            d: realD,
-                            h: realH,
-                            color: defaults.color,
-                            icon: '🧊',
-                            baseShape: 'custom_3d',
-                            thumbUrl: null,
-                            isCustom: true,
-                            has3DModel: true
-                        });
-                    };
-
-                    try {
-                        if (ext === 'obj' && THREE.OBJLoader) {
-                            const text = new TextDecoder().decode(reader.result);
-                            const objLoader = new THREE.OBJLoader();
-                            const obj = objLoader.parse(text);
-                            finalizeObject3D(obj);
-                        } else if ((ext === 'glb' || ext === 'gltf') && THREE.GLTFLoader) {
-                            const gltfLoader = new THREE.GLTFLoader();
-                            gltfLoader.parse(reader.result, '', (gltf) => {
-                                finalizeObject3D(gltf.scene);
-                            }, () => resolve(null));
-                        } else {
-                            resolve(null);
-                        }
-                    } catch (e) {
+                    const parsed = await parse3DModelBuffer(rawBuffer.slice(0), ext);
+                    if (!parsed || !parsed.unitWrapper) {
+                        showToast(`Gagal membaca model 3D "${file.name}". Pastikan file .glb/.gltf/.obj tidak rusak.`, "error");
                         resolve(null);
+                        return;
                     }
+
+                    custom3DModelsMap.set(typeId, parsed.unitWrapper);
+                    await saveModelBinaryToDB(typeId, ext, rawBuffer);
+
+                    resolve({
+                        type: typeId,
+                        name: defaults.name + ' (3D)',
+                        category: defaults.category,
+                        w: parsed.realW,
+                        d: parsed.realD,
+                        h: parsed.realH,
+                        color: defaults.color,
+                        icon: '🧊',
+                        baseShape: 'custom_3d',
+                        thumbUrl: null,
+                        isCustom: true,
+                        has3DModel: true
+                    });
                 };
                 reader.onerror = () => resolve(null);
                 reader.readAsArrayBuffer(file);
@@ -3201,6 +4360,7 @@ ATURAN SPASIAL WAJIB:
             customImageCache.delete(typeId);
             customTextureCache.delete(typeId);
             custom3DModelsMap.delete(typeId);
+            deleteModelBinaryFromDB(typeId);
             renderCatalogList();
             pushHistory();
             showToast("Item dihapus dari katalog kustom", "info");
@@ -3251,6 +4411,7 @@ ATURAN SPASIAL WAJIB:
                 customImageCache.delete(removed.type);
                 customTextureCache.delete(removed.type);
                 custom3DModelsMap.delete(removed.type);
+                deleteModelBinaryFromDB(removed.type);
             }
             renderCatalogList();
             pushHistory();
@@ -3263,6 +4424,7 @@ ATURAN SPASIAL WAJIB:
             customImageCache.clear();
             customTextureCache.clear();
             custom3DModelsMap.clear();
+            clearModelDB();
             closeCustomModal();
             setCatalogFilter('all');
             pushHistory();
@@ -3370,7 +4532,7 @@ ATURAN SPASIAL WAJIB:
             document.getElementById('globalWallThickness').value = state.settings.wallThickness;
             document.getElementById('globalWallColor').value = state.settings.wallColor;
 
-            ['wood', 'marble', 'tile', 'concrete'].forEach(m => {
+            ['wood', 'wood_light', 'wood_dark', 'herringbone', 'marble', 'terrazzo', 'tile', 'concrete'].forEach(m => {
                 const btn = document.getElementById('floorBtn_' + m);
                 if (btn) {
                     btn.className = state.settings.floorMaterial === m
@@ -3378,14 +4540,31 @@ ATURAN SPASIAL WAJIB:
                         : "py-1.5 px-2 rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700 text-left flex items-center gap-1.5 transition";
                 }
             });
+
             ['day', 'night'].forEach(l => {
                 const btn = document.getElementById('lightBtn_' + l);
                 if (btn) {
                     btn.className = state.settings.lighting === l
                         ? "py-1.5 rounded-lg border border-white bg-white text-zinc-950 font-bold flex items-center justify-center gap-1.5 transition"
-                        : "py-1.5 rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 transition";
+                        : "py-1.5 rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700 font-medium flex items-center justify-center gap-1.5 transition";
                 }
             });
+
+            // Sync 3D Floating Furniture Toolbar
+            const tb3d = document.getElementById('toolbar3DSelection');
+            if (tb3d) {
+                if (selectedEntity && selectedEntity.kind === 'furniture') {
+                    const selF = state.furniture.find(it => it.id === selectedEntity.id);
+                    if (selF) {
+                        document.getElementById('toolbar3DName').textContent = selF.name;
+                        tb3d.classList.remove('hidden');
+                    } else {
+                        tb3d.classList.add('hidden');
+                    }
+                } else {
+                    tb3d.classList.add('hidden');
+                }
+            }
 
             if (!selectedEntity) {
                 globalEl.classList.remove('hidden');
@@ -3499,43 +4678,71 @@ ATURAN SPASIAL WAJIB:
                             <span class="text-[10px] text-zinc-400">A → B</span>
                         </div>
                         <div class="flex gap-1.5">
-                            <input type="number" id="inpWallExactLength" step="0.01" min="0.15" max="60" value="${len}" onkeydown="if(event.key==='Enter') applySelectedWallLength()" class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-white rounded-lg px-2.5 py-1.5 text-xs font-mono text-white">
-                            <button onclick="applySelectedWallLength()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold transition">Terapkan</button>
+                            <input type="number" id="inpWallExactLength" step="0.01" min="0.15" max="80" value="${len}" onkeydown="if(event.key==='Enter') applySelectedWallLength()" class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-white rounded-lg px-2.5 py-1.5 text-xs font-mono text-white">
+                            <button onclick="applySelectedWallLength()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-bold transition">Terapkan</button>
                         </div>
                         <div class="grid grid-cols-3 gap-1 text-[10px]">
-                            <button onclick="setWallAnchorMode('p1')" class="py-1 rounded border ${wallEditAnchorMode === 'p1' ? 'border-white bg-white text-zinc-950 font-bold' : 'border-zinc-700 bg-zinc-900 text-zinc-300'}">Ujung A Tetap</button>
-                            <button onclick="setWallAnchorMode('p2')" class="py-1 rounded border ${wallEditAnchorMode === 'p2' ? 'border-white bg-white text-zinc-950 font-bold' : 'border-zinc-700 bg-zinc-900 text-zinc-300'}">Ujung B Tetap</button>
-                            <button onclick="setWallAnchorMode('center')" class="py-1 rounded border ${wallEditAnchorMode === 'center' ? 'border-white bg-white text-zinc-950 font-bold' : 'border-zinc-700 bg-zinc-900 text-zinc-300'}">Dari Tengah</button>
+                            <button onclick="setWallAnchorMode('p1')" class="py-1 rounded-lg border ${wallEditAnchorMode === 'p1' ? 'border-white bg-white text-zinc-950 font-bold' : 'border-zinc-700 bg-zinc-900 text-zinc-300'}">Tahan A</button>
+                            <button onclick="setWallAnchorMode('center')" class="py-1 rounded-lg border ${wallEditAnchorMode === 'center' ? 'border-white bg-white text-zinc-950 font-bold' : 'border-zinc-700 bg-zinc-900 text-zinc-300'}">Tengah</button>
+                            <button onclick="setWallAnchorMode('p2')" class="py-1 rounded-lg border ${wallEditAnchorMode === 'p2' ? 'border-white bg-white text-zinc-950 font-bold' : 'border-zinc-700 bg-zinc-900 text-zinc-300'}">Tahan B</button>
                         </div>
-                        <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer pt-0.5">
+                        <label class="flex items-center gap-1.5 text-[10px] text-zinc-300 cursor-pointer">
                             <input type="checkbox" ${wallEditMoveConnected ? 'checked' : ''} onchange="wallEditMoveConnected = this.checked" class="rounded bg-zinc-900 border-zinc-600 accent-white">
-                            <span>Ikut geser dinding yang tersambung</span>
+                            <span>Ikut geser dinding siku yang tersambung</span>
                         </label>
                     </div>
                 `;
 
                 fieldsEl.innerHTML = `
                     ${hasOverlay ? calibrateBlockHtml + singleWallEditHtml : singleWallEditHtml + calibrateBlockHtml}
-
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="text-[10px] text-zinc-400 block mb-1">Tinggi Dinding (m)</label>
-                            <input type="number" step="0.1" min="1.5" max="4.5" value="${w.height || state.settings.wallHeight}" onchange="updateSelectedProp('height', this.value)" class="w-full bg-zinc-800 border border-zinc-700 focus:border-white rounded-lg px-2 py-1.5 text-xs text-white">
+                            <label class="text-[10px] text-zinc-400 block mb-1">Tebal (m)</label>
+                            <input type="number" step="0.01" min="0.08" max="0.4" value="${w.thickness || state.settings.wallThickness}" onchange="updateSelectedProp('thickness', this.value)" class="w-full bg-zinc-800 border border-zinc-700 focus:border-white rounded-lg px-2.5 py-1.5 text-xs text-white">
                         </div>
                         <div>
-                            <label class="text-[10px] text-zinc-400 block mb-1">Tebal (m)</label>
-                            <input type="number" step="0.01" min="0.08" max="0.4" value="${w.thickness || state.settings.wallThickness}" onchange="updateSelectedProp('thickness', this.value)" class="w-full bg-zinc-800 border border-zinc-700 focus:border-white rounded-lg px-2 py-1.5 text-xs text-white">
+                            <label class="text-[10px] text-zinc-400 block mb-1">Tinggi (m)</label>
+                            <input type="number" step="0.1" min="1.5" max="5" value="${w.height || state.settings.wallHeight}" onchange="updateSelectedProp('height', this.value)" class="w-full bg-zinc-800 border border-zinc-700 focus:border-white rounded-lg px-2.5 py-1.5 text-xs text-white">
                         </div>
                     </div>
-                    <div class="flex items-center justify-between pt-1">
-                        <span class="text-xs text-zinc-200">Warna Dinding Ini</span>
-                        <input type="color" value="${w.color || state.settings.wallColor}" oninput="updateSelectedProp('color', this.value, true)" onchange="pushHistory()" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0">
+                    <div class="space-y-1.5 pt-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-zinc-200">Warna Dinding Ini</span>
+                            <input type="color" value="${w.color || state.settings.wallColor}" oninput="updateSelectedProp('color', this.value, true)" onchange="pushHistory()" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            ${['#f8fafc','#fdf6ec','#ede0d4','#d8e2dc','#f4dcd6','#dbeafe','#e9e5f5','#fef3c7','#d6d3d1','#3f3f46'].map(hex => `
+                                <button onclick="updateSelectedProp('color', '${hex}')" class="h-5 rounded border border-zinc-500 hover:scale-105 transition" style="background:${hex}" title="${hex}"></button>
+                            `).join('')}
+                        </div>
                     </div>
                     <p class="text-[10px] text-zinc-400 leading-relaxed">
                         💡 Tip: Di kanvas 2D, tarik bulatan <b class="text-zinc-200">A / B</b> untuk mengubah panjang sudut, atau kotak putih tengah untuk menggeser dinding sejajar.
                     </p>
                 `;
             }
+        }
+
+        function applyGlobalWallSwatch(hex) {
+            updateGlobalSetting('wallColor', hex);
+            showToast("Warna dinding diperbarui", "info");
+        }
+
+        function applyRoomColorTheme(themeId) {
+            const themes = {
+                scandia_cream: { wall: '#fdf6ec', floor: 'wood_light', label: 'Warm Cream SCANDIA' },
+                sage_japandi: { wall: '#d8e2dc', floor: 'wood', label: 'Sage Japandi' },
+                blush_pastel: { wall: '#f4dcd6', floor: 'terrazzo', label: 'Blush Pastel' },
+                sky_nordic: { wall: '#dbeafe', floor: 'herringbone', label: 'Nordic Sky' }
+            };
+            const t = themes[themeId];
+            if (!t) return;
+            state.settings.wallColor = t.wall;
+            state.walls.forEach(w => w.color = t.wall);
+            state.settings.floorMaterial = t.floor;
+            pushHistory();
+            syncAllViews();
+            showToast(`Tema ${t.label} diterapkan!`, "success");
         }
 
         function setWallAnchorMode(mode) {
@@ -3701,11 +4908,16 @@ ATURAN SPASIAL WAJIB:
         }
 
         function rotateSelectedFurniture90() {
+            rotateSelectedFurnitureBy(90);
+        }
+
+        function rotateSelectedFurnitureBy(deltaDeg) {
             if (!selectedEntity || selectedEntity.kind !== 'furniture') return;
             const f = state.furniture.find(it => it.id === selectedEntity.id);
             if (!f) return;
-            f.rotation = ((f.rotation || 0) + 90) % 360;
+            f.rotation = ((f.rotation || 0) + deltaDeg) % 360;
             if (f.rotation > 180) f.rotation -= 360;
+            if (f.rotation <= -180) f.rotation += 360;
             pushHistory();
             syncAllViews();
         }
@@ -3751,21 +4963,13 @@ ATURAN SPASIAL WAJIB:
             selectedEntity = null;
             updateInspectorUI();
             draw2D();
+            rebuild3DScene();
         }
 
         // =========================================================================
         // 9. TEMPLATES, QUICK ROOM, VIEW MODES & PROJECT SAVE/EXPORT
         // =========================================================================
         function loadTemplate(name, silent = false) {
-            if (!silent && (state.walls.length > 0 || state.furniture.length > 0 || state.openings.length > 0)) {
-                showModal(
-                    "Ganti Denah dengan Template?",
-                    `<p class="text-zinc-300">Memuat template baru akan mengganti dinding dan furnitur yang ada di kanvas saat ini.</p>`,
-                    `<button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Batal</button>
-                     <button onclick="closeCustomModal(); loadTemplate('${name}', true);" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950">Ya, Muat Template</button>`
-                );
-                return;
-            }
             removeFloorplanOverlay();
             state.walls = [];
             state.openings = [];
@@ -3901,11 +5105,8 @@ ATURAN SPASIAL WAJIB:
             );
         }
 
-        function setViewMode(mode, persist = true) {
+        function setViewMode(mode) {
             viewMode = mode;
-            if (persist) {
-                try { localStorage.setItem('ruangai_view_mode_v1', mode); } catch (e) {}
-            }
             const p2d = document.getElementById('pane2D');
             const p3d = document.getElementById('pane3D');
 
@@ -3922,32 +5123,80 @@ ATURAN SPASIAL WAJIB:
 
             ['2D', 'Split', '3D'].forEach(k => {
                 const btn = document.getElementById('btnView' + k);
+                if (!btn) return;
                 const isActive = k.toLowerCase() === mode;
                 btn.className = isActive
                     ? "px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-white text-zinc-950 shadow transition"
                     : "px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-zinc-400 hover:text-white transition";
             });
 
-            requestAnimationFrame(() => {
-                resize2DCanvas();
-                resize3DCanvas();
-            });
+            const mobToggle = document.getElementById('mobileBtnToggle2D3D');
+            if (mobToggle) {
+                mobToggle.textContent = mode === '3d' ? '2D' : '3D';
+            }
+
             setTimeout(() => {
                 resize2DCanvas();
                 resize3DCanvas();
-            }, 60);
+            }, 30);
         }
 
-        function switchLeftTab(tab) {
-            const map = { floorplan: 'Floorplan', ai: 'AI', catalog: 'Catalog' };
-            Object.entries(map).forEach(([key, suffix]) => {
-                const btn = document.getElementById('tabBtn' + suffix);
-                const panel = document.getElementById('tabContent' + suffix);
-                const isActive = key === tab;
-                panel.classList.toggle('hidden', !isActive);
-                btn.className = isActive
-                    ? "py-2 rounded-xl text-xs font-bold flex flex-col items-center gap-1 bg-white text-zinc-950 shadow-sm transition"
-                    : "py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 text-zinc-400 hover:text-white transition";
+        function toggleMobile2D3D() {
+            setViewMode(viewMode === '3d' ? '2d' : '3d');
+        }
+
+        let activeMobileSheet = null; // 'floorplan' | 'catalog' | 'ai' | 'inspector' | null
+
+        function openMobileSheet(sheetKey) {
+            if (window.innerWidth >= 1024) {
+                if (sheetKey !== 'inspector') switchLeftTab(sheetKey);
+                return;
+            }
+            if (activeMobileSheet === sheetKey) {
+                closeMobileSheets();
+                return;
+            }
+            activeMobileSheet = sheetKey;
+            const left = document.getElementById('leftSidebar');
+            const right = document.getElementById('rightSidebar');
+            const backdrop = document.getElementById('mobileSheetBackdrop');
+
+            if (sheetKey === 'inspector') {
+                left.classList.add('mobile-sheet-closed');
+                left.classList.remove('mobile-sheet-open');
+                right.classList.remove('mobile-sheet-closed');
+                right.classList.add('mobile-sheet-open');
+            } else {
+                switchLeftTab(sheetKey);
+                right.classList.add('mobile-sheet-closed');
+                right.classList.remove('mobile-sheet-open');
+                left.classList.remove('mobile-sheet-closed');
+                left.classList.add('mobile-sheet-open');
+            }
+            if (backdrop) backdrop.classList.remove('hidden');
+            updateMobileNavHighlight();
+        }
+
+        function closeMobileSheets() {
+            activeMobileSheet = null;
+            const left = document.getElementById('leftSidebar');
+            const right = document.getElementById('rightSidebar');
+            const backdrop = document.getElementById('mobileSheetBackdrop');
+            if (left) { left.classList.add('mobile-sheet-closed'); left.classList.remove('mobile-sheet-open'); }
+            if (right) { right.classList.add('mobile-sheet-closed'); right.classList.remove('mobile-sheet-open'); }
+            if (backdrop) backdrop.classList.add('hidden');
+            updateMobileNavHighlight();
+        }
+
+        function updateMobileNavHighlight() {
+            ['floorplan', 'catalog', 'ai', 'inspector'].forEach(k => {
+                const btn = document.getElementById('mobNav_' + k);
+                if (!btn) return;
+                if (activeMobileSheet === k) {
+                    btn.className = "flex flex-col items-center justify-center gap-1 text-white transition";
+                } else {
+                    btn.className = "flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition";
+                }
             });
         }
 
@@ -3983,15 +5232,28 @@ ATURAN SPASIAL WAJIB:
             draw2D();
         }
 
+        function switchLeftTab(tab) {
+            const tabs = [
+                { key: 'floorplan', btn: 'tabBtnFloorplan', content: 'tabContentFloorplan' },
+                { key: 'ai', btn: 'tabBtnAI', content: 'tabContentAI' },
+                { key: 'catalog', btn: 'tabBtnCatalog', content: 'tabContentCatalog' }
+            ];
+            tabs.forEach(t => {
+                const btnEl = document.getElementById(t.btn);
+                const contentEl = document.getElementById(t.content);
+                if (!btnEl || !contentEl) return;
+                if (t.key === tab) {
+                    btnEl.className = "py-2 rounded-xl text-xs font-bold flex flex-col items-center gap-1 bg-white text-zinc-950 shadow-sm transition";
+                    contentEl.classList.remove('hidden');
+                } else {
+                    btnEl.className = "py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition";
+                    contentEl.classList.add('hidden');
+                }
+            });
+        }
+
         function toggleMobileSidebar(side) {
-            const el = document.getElementById(side === 'left' ? 'leftSidebar' : 'rightSidebar');
-            if (side === 'left') {
-                el.classList.toggle('-translate-x-full');
-                document.getElementById('rightSidebar').classList.add('translate-x-full');
-            } else {
-                el.classList.toggle('translate-x-full');
-                document.getElementById('leftSidebar').classList.add('-translate-x-full');
-            }
+            openMobileSheet(side === 'left' ? 'floorplan' : 'inspector');
         }
 
         function syncAllViews() {
@@ -4000,83 +5262,13 @@ ATURAN SPASIAL WAJIB:
             updateInspectorUI();
         }
 
-        // Save / Export / Import / Snapshot (IndexedDB + LocalStorage Dual Persistence)
-        const IDB_NAME = 'ruang_kreasi_db';
-        const IDB_STORE = 'projects';
-        const IDB_KEY = 'current_project';
-
-        function openProjectIDB() {
-            return new Promise((resolve, reject) => {
-                if (!window.indexedDB) return reject(new Error('No IndexedDB'));
-                const req = indexedDB.open(IDB_NAME, 1);
-                req.onupgradeneeded = () => {
-                    const db = req.result;
-                    if (!db.objectStoreNames.contains(IDB_STORE)) {
-                        db.createObjectStore(IDB_STORE);
-                    }
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        async function saveProjectToIDB(payload) {
-            try {
-                const db = await openProjectIDB();
-                const tx = db.transaction(IDB_STORE, 'readwrite');
-                tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
-                await new Promise((res, rej) => {
-                    tx.oncomplete = res;
-                    tx.onerror = () => rej(tx.error);
-                });
-                db.close();
-                return true;
-            } catch (e) {
-                return false;
-            }
-        }
-
-        async function loadProjectFromIDB() {
-            try {
-                const db = await openProjectIDB();
-                const tx = db.transaction(IDB_STORE, 'readonly');
-                const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
-                const result = await new Promise((res, rej) => {
-                    req.onsuccess = () => res(req.result);
-                    req.onerror = () => rej(req.error);
-                });
-                db.close();
-                return result || null;
-            } catch (e) {
-                return null;
-            }
-        }
-
+        // Save / Export / Import / Snapshot
         function saveProjectToLocal(notify = true) {
-            const payload = {
-                ...state,
-                _savedAt: Date.now(),
-                _viewMode: viewMode
-            };
-            // Always persist full data (including large customCatalog images) to IndexedDB
-            saveProjectToIDB(payload);
-
             try {
-                localStorage.setItem('ruangai_workbench_project_v1', JSON.stringify(payload));
+                localStorage.setItem('ruangai_workbench_project_v1', JSON.stringify(state));
                 if (notify) showToast("Proyek tersimpan otomatis di browser (PWA)", "success");
             } catch (e) {
-                // QuotaExceededError fallback: strip heavy thumbUrl blobs from localStorage copy while keeping full data in IndexedDB
-                try {
-                    const compactPayload = {
-                        ...payload,
-                        customCatalog: (payload.customCatalog || []).map(c => ({ ...c, thumbUrl: null })),
-                        furniture: (payload.furniture || []).map(f => ({ ...f, thumbUrl: null }))
-                    };
-                    localStorage.setItem('ruangai_workbench_project_v1', JSON.stringify(compactPayload));
-                    if (notify) showToast("Proyek tersimpan di browser (PWA)", "success");
-                } catch (e2) {
-                    if (notify) showToast("Penyimpanan LocalStorage penuh, data disimpan di IndexedDB.", "info");
-                }
+                if (notify) showToast("Penyimpanan browser penuh, gunakan Ekspor JSON.", "error");
             }
         }
 
@@ -4157,8 +5349,6 @@ ATURAN SPASIAL WAJIB:
                 `<button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950">Mengerti</button>`
             );
         }
-
-
 
         async function triggerNativePWAInstall() {
             if (!deferredInstallPrompt) return;
@@ -4269,9 +5459,8 @@ ATURAN SPASIAL WAJIB:
             if (e.key === 'Escape') {
                 cancelWallDrawing();
                 deselectEntity();
-            } else if (e.key === 'Delete' || e.key === 'Backspace') {
-                if (e.key === 'Backspace') e.preventDefault();
-                if (selectedEntity) deleteSelected();
+            } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedEntity) {
+                deleteSelected();
             } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
                 e.preventDefault();
                 if (e.shiftKey) redo(); else undo();
@@ -4312,45 +5501,18 @@ ATURAN SPASIAL WAJIB:
 
             init3DEngine();
 
-            // Observe pane size changes so 2D/3D canvases & menus never collapse or desync
-            if (typeof ResizeObserver !== 'undefined') {
-                const paneObs = new ResizeObserver(() => {
-                    resize2DCanvas();
-                    resize3DCanvas();
-                });
-                const p2d = document.getElementById('pane2D');
-                const p3d = document.getElementById('pane3D');
-                if (p2d) paneObs.observe(p2d);
-                if (p3d) paneObs.observe(p3d);
-            }
-
-            // Flush state before refresh / tab hide
-            window.addEventListener('pagehide', () => saveProjectToLocal(false));
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'hidden') saveProjectToLocal(false);
-            });
-
-            const applyLoadedProject = (parsed) => {
-                state = {
-                    projectName: parsed.projectName || "Proyek Desain SCANDIA",
-                    settings: { ...state.settings, ...(parsed.settings || {}) },
-                    walls: Array.isArray(parsed.walls) ? parsed.walls : [],
-                    openings: Array.isArray(parsed.openings) ? parsed.openings : [],
-                    furniture: Array.isArray(parsed.furniture) ? parsed.furniture : [],
-                    customCatalog: Array.isArray(parsed.customCatalog) ? parsed.customCatalog : []
-                };
-                document.getElementById('projectNameInput').value = state.projectName;
-            };
-
             let loadedSaved = false;
-            let savedTimestamp = 0;
             try {
                 const rawSaved = localStorage.getItem('ruangai_workbench_project_v1');
                 if (rawSaved) {
                     const parsed = JSON.parse(rawSaved);
-                    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.walls)) {
-                        applyLoadedProject(parsed);
-                        savedTimestamp = parsed._savedAt || 0;
+                    if (parsed && Array.isArray(parsed.walls) && parsed.walls.length > 0) {
+                        state = {
+                            ...state,
+                            ...parsed,
+                            customCatalog: parsed.customCatalog || []
+                        };
+                        document.getElementById('projectNameInput').value = state.projectName || "Proyek Desain SCANDIA";
                         loadedSaved = true;
                     }
                 }
@@ -4363,55 +5525,17 @@ ATURAN SPASIAL WAJIB:
 
             switchLeftTab('floorplan');
             setActiveTool('select');
-
-            let initialViewMode = window.innerWidth < 768 ? '2d' : 'split';
-            try {
-                const savedVM = localStorage.getItem('ruangai_view_mode_v1');
-                if (['2d', 'split', '3d'].includes(savedVM)) initialViewMode = savedVM;
-            } catch (e) {}
-            setViewMode(initialViewMode, false);
+            setViewMode(window.innerWidth < 768 ? '2d' : 'split');
 
             if (!loadedSaved) {
-                // Check IndexedDB before falling back to default template
-                loadProjectFromIDB().then((idbData) => {
-                    if (idbData && typeof idbData === 'object' && Array.isArray(idbData.walls)) {
-                        applyLoadedProject(idbData);
-                        hydrateCustomCatalogAssets();
-                        renderCatalogList();
-                        if (['2d', 'split', '3d'].includes(idbData._viewMode)) {
-                            setViewMode(idbData._viewMode, false);
-                        }
-                        historyStack = [];
-                        historyIndex = -1;
-                        pushHistory();
-                        center2DView();
-                        syncAllViews();
-                        setCameraPreset('iso');
-                    } else {
-                        loadTemplate('living_dining', true);
-                    }
-                });
+                loadTemplate('living_dining', true);
             } else {
                 pushHistory();
                 center2DView();
                 syncAllViews();
                 setCameraPreset('iso');
-
-                // Also hydrate from IndexedDB if it holds fuller/newer data (e.g. customCatalog thumbUrls)
-                loadProjectFromIDB().then((idbData) => {
-                    if (idbData && typeof idbData === 'object' && Array.isArray(idbData.walls) && (idbData._savedAt || 0) >= savedTimestamp) {
-                        const hadMissingThumbs = (state.customCatalog || []).some(c => !c.thumbUrl) && (idbData.customCatalog || []).some(c => c.thumbUrl);
-                        if ((idbData._savedAt || 0) > savedTimestamp || hadMissingThumbs) {
-                            applyLoadedProject(idbData);
-                            hydrateCustomCatalogAssets();
-                            renderCatalogList();
-                            syncAllViews();
-                        }
-                    }
-                });
             }
         };
     </script>
 </body>
 </html>
-```
