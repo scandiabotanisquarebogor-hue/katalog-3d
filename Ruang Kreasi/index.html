@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
@@ -24,6 +25,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        html {
+            overscroll-behavior: none;
+        }
         body {
             font-family: 'Inter', sans-serif;
             overscroll-behavior: none;
@@ -59,7 +63,7 @@
         }
     </style>
 </head>
-<body class="bg-[#121214] text-zinc-100 h-screen w-screen overflow-hidden flex flex-col">
+<body class="bg-[#121214] text-zinc-100 h-screen h-[100dvh] w-screen overflow-hidden flex flex-col">
 
     <!-- =================================================================== -->
     <!-- TOP NAVBAR (WORKBENCH HEADER — SCANDIA CHARCOAL / WHITE THEME)      -->
@@ -391,7 +395,7 @@
         <!-- CENTER VIEWPORT: 2D EDITOR & 3D WEBGL PREVIEW -->
         <main class="flex-1 flex flex-col md:flex-row overflow-hidden relative bg-[#121214]">
             <!-- 2D FLOORPLAN PANE -->
-            <section id="pane2D" class="relative flex-1 h-full overflow-hidden border-b md:border-b-0 md:border-r border-zinc-800 canvas-bg-2d">
+            <section id="pane2D" class="relative flex-1 min-h-0 min-w-0 overflow-hidden border-b md:border-b-0 md:border-r border-zinc-800 canvas-bg-2d">
                 <canvas id="canvas2D" class="w-full h-full block"></canvas>
 
                 <!-- 2D Floating Badge & Hint -->
@@ -424,18 +428,18 @@
             </section>
 
             <!-- 3D WEBGL PANE -->
-            <section id="pane3D" class="relative flex-1 h-full overflow-hidden canvas-bg-3d">
+            <section id="pane3D" class="relative flex-1 min-h-0 min-w-0 overflow-hidden canvas-bg-3d">
                 <div id="container3D" class="w-full h-full"></div>
 
                 <!-- 3D Badge -->
-                <div class="absolute top-3 left-3 pointer-events-none flex items-center gap-2">
+                <div class="absolute top-3 left-3 z-10 pointer-events-none flex items-center gap-2">
                     <span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 border border-zinc-700 text-[11px] font-bold text-white backdrop-blur-sm">
                         PRATINJAU 3D REAL-TIME
                     </span>
                 </div>
 
                 <!-- 3D Camera Presets -->
-                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-zinc-900/95 border border-zinc-700 p-1 rounded-xl backdrop-blur-sm shadow-xl">
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 max-w-[calc(100%-1rem)] flex flex-wrap justify-center items-center gap-1 bg-zinc-900/95 border border-zinc-700 p-1 rounded-xl backdrop-blur-sm shadow-xl">
                     <button onclick="setCameraPreset('iso')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Isometrik</button>
                     <button onclick="setCameraPreset('top')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Atas 3D</button>
                     <button onclick="setCameraPreset('eye')" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-800 text-[11px] font-semibold text-zinc-100 transition">Eye-Level</button>
@@ -1526,7 +1530,7 @@
                     f.rotation = Math.round(angleDeg / 5) * 5;
                     updateInspectorUI();
                     draw2D();
-                    rebuild3DScene();
+                    scheduleRebuild3DScene();
                 }
                 return;
             }
@@ -1556,7 +1560,7 @@
                             pointer2D.draggingObj.moved = true;
                             updateInspectorUI();
                             draw2D();
-                            rebuild3DScene();
+                            scheduleRebuild3DScene();
                         }
                     }
                 } else if (pointer2D.draggingObj.kind === 'wall_slide') {
@@ -1585,7 +1589,7 @@
                         pointer2D.draggingObj.moved = true;
                         updateInspectorUI();
                         draw2D();
-                        rebuild3DScene();
+                        scheduleRebuild3DScene();
                     }
                 } else if (pointer2D.draggingObj.kind === 'furniture') {
                     const f = state.furniture.find(it => it.id === pointer2D.draggingObj.id);
@@ -1594,7 +1598,7 @@
                         f.y = Number((Math.round((world.y - pointer2D.draggingObj.offsetY) * 20) / 20).toFixed(2));
                         pointer2D.draggingObj.moved = true;
                         draw2D();
-                        rebuild3DScene();
+                        scheduleRebuild3DScene();
                     }
                 } else if (pointer2D.draggingObj.kind === 'opening') {
                     const op = state.openings.find(o => o.id === pointer2D.draggingObj.id);
@@ -1608,7 +1612,7 @@
                             pointer2D.draggingObj.moved = true;
                             updateInspectorUI();
                             draw2D();
-                            rebuild3DScene();
+                            scheduleRebuild3DScene();
                         }
                     }
                 }
@@ -1665,7 +1669,33 @@
         let ambientLight3D, dirLight3D, hemiLight3D;
         const floorTexturesCache = {};
 
+        let _rebuild3DRaf = null;
+        function scheduleRebuild3DScene() {
+            if (_rebuild3DRaf !== null) return;
+            _rebuild3DRaf = requestAnimationFrame(() => {
+                _rebuild3DRaf = null;
+                rebuild3DScene();
+            });
+        }
+
+        function disposeObject3D(obj) {
+            if (!obj) return;
+            obj.traverse((child) => {
+                if (child.isMesh) {
+                    if (child.geometry) child.geometry.dispose();
+                    const mats = Array.isArray(child.material) ? child.material : [child.material];
+                    mats.forEach((m) => {
+                        if (m && typeof m.dispose === 'function') m.dispose();
+                    });
+                }
+            });
+        }
+
         function init3DEngine() {
+            if (typeof THREE === 'undefined') {
+                showToast("Library 3D gagal dimuat. Periksa koneksi internet.", "error");
+                return;
+            }
             const container = document.getElementById('container3D');
             scene3D = new THREE.Scene();
             scene3D.background = new THREE.Color('#18181b');
@@ -1680,6 +1710,14 @@
             renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
             container.innerHTML = '';
             container.appendChild(renderer3D.domElement);
+
+            renderer3D.domElement.addEventListener('webglcontextlost', (e) => {
+                e.preventDefault();
+            }, false);
+            renderer3D.domElement.addEventListener('webglcontextrestored', () => {
+                rebuild3DScene();
+                resize3DCanvas();
+            }, false);
 
             controls3D = new THREE.OrbitControls(camera3D, renderer3D.domElement);
             controls3D.enableDamping = true;
@@ -1814,7 +1852,9 @@
         function rebuild3DScene() {
             if (!archGroup3D) return;
             while (archGroup3D.children.length > 0) {
-                archGroup3D.remove(archGroup3D.children[0]);
+                const child = archGroup3D.children[0];
+                archGroup3D.remove(child);
+                disposeObject3D(child);
             }
 
             applyLighting3D();
@@ -3347,14 +3387,6 @@ ATURAN SPASIAL WAJIB:
                         : "py-1.5 rounded-lg border border-zinc-700 bg-zinc-800/80 text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 transition";
                 }
             });
-            ['day', 'night'].forEach(l => {
-                const btn = document.getElementById('lightBtn_' + l);
-                if (btn) {
-                    btn.className = state.settings.lighting === l
-                        ? "py-1.5 rounded-lg border border-blue-500 bg-blue-600/20 text-white font-semibold flex items-center justify-center gap-1.5 transition"
-                        : "py-1.5 rounded-lg border border-slate-700 bg-slate-800/70 text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition";
-                }
-            });
 
             if (!selectedEntity) {
                 globalEl.classList.remove('hidden');
@@ -3726,6 +3758,15 @@ ATURAN SPASIAL WAJIB:
         // 9. TEMPLATES, QUICK ROOM, VIEW MODES & PROJECT SAVE/EXPORT
         // =========================================================================
         function loadTemplate(name, silent = false) {
+            if (!silent && (state.walls.length > 0 || state.furniture.length > 0 || state.openings.length > 0)) {
+                showModal(
+                    "Ganti Denah dengan Template?",
+                    `<p class="text-zinc-300">Memuat template baru akan mengganti dinding dan furnitur yang ada di kanvas saat ini.</p>`,
+                    `<button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Batal</button>
+                     <button onclick="closeCustomModal(); loadTemplate('${name}', true);" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950">Ya, Muat Template</button>`
+                );
+                return;
+            }
             removeFloorplanOverlay();
             state.walls = [];
             state.openings = [];
@@ -3861,8 +3902,11 @@ ATURAN SPASIAL WAJIB:
             );
         }
 
-        function setViewMode(mode) {
+        function setViewMode(mode, persist = true) {
             viewMode = mode;
+            if (persist) {
+                try { localStorage.setItem('ruangai_view_mode_v1', mode); } catch (e) {}
+            }
             const p2d = document.getElementById('pane2D');
             const p3d = document.getElementById('pane3D');
 
@@ -3885,10 +3929,14 @@ ATURAN SPASIAL WAJIB:
                     : "px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-zinc-400 hover:text-white transition";
             });
 
+            requestAnimationFrame(() => {
+                resize2DCanvas();
+                resize3DCanvas();
+            });
             setTimeout(() => {
                 resize2DCanvas();
                 resize3DCanvas();
-            }, 30);
+            }, 60);
         }
 
         function switchLeftTab(tab) {
@@ -3953,13 +4001,83 @@ ATURAN SPASIAL WAJIB:
             updateInspectorUI();
         }
 
-        // Save / Export / Import / Snapshot
-        function saveProjectToLocal(notify = true) {
+        // Save / Export / Import / Snapshot (IndexedDB + LocalStorage Dual Persistence)
+        const IDB_NAME = 'ruang_kreasi_db';
+        const IDB_STORE = 'projects';
+        const IDB_KEY = 'current_project';
+
+        function openProjectIDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveProjectToIDB(payload) {
             try {
-                localStorage.setItem('ruangai_workbench_project_v1', JSON.stringify(state));
+                const db = await openProjectIDB();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
+                await new Promise((res, rej) => {
+                    tx.oncomplete = res;
+                    tx.onerror = () => rej(tx.error);
+                });
+                db.close();
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function loadProjectFromIDB() {
+            try {
+                const db = await openProjectIDB();
+                const tx = db.transaction(IDB_STORE, 'readonly');
+                const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+                const result = await new Promise((res, rej) => {
+                    req.onsuccess = () => res(req.result);
+                    req.onerror = () => rej(req.error);
+                });
+                db.close();
+                return result || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveProjectToLocal(notify = true) {
+            const payload = {
+                ...state,
+                _savedAt: Date.now(),
+                _viewMode: viewMode
+            };
+            // Always persist full data (including large customCatalog images) to IndexedDB
+            saveProjectToIDB(payload);
+
+            try {
+                localStorage.setItem('ruangai_workbench_project_v1', JSON.stringify(payload));
                 if (notify) showToast("Proyek tersimpan otomatis di browser (PWA)", "success");
             } catch (e) {
-                if (notify) showToast("Penyimpanan browser penuh, gunakan Ekspor JSON.", "error");
+                // QuotaExceededError fallback: strip heavy thumbUrl blobs from localStorage copy while keeping full data in IndexedDB
+                try {
+                    const compactPayload = {
+                        ...payload,
+                        customCatalog: (payload.customCatalog || []).map(c => ({ ...c, thumbUrl: null })),
+                        furniture: (payload.furniture || []).map(f => ({ ...f, thumbUrl: null }))
+                    };
+                    localStorage.setItem('ruangai_workbench_project_v1', JSON.stringify(compactPayload));
+                    if (notify) showToast("Proyek tersimpan di browser (PWA)", "success");
+                } catch (e2) {
+                    if (notify) showToast("Penyimpanan LocalStorage penuh, data disimpan di IndexedDB.", "info");
+                }
             }
         }
 
@@ -4041,32 +4159,7 @@ ATURAN SPASIAL WAJIB:
             );
         }
 
-        function openMobilePWAGuideModal() {
-            const installBtnHtml = deferredInstallPrompt
-                ? `<button onclick="triggerNativePWAInstall()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-2 mb-2"><i class="ph-bold ph-download"></i> Install Aplikasi Sekarang</button>`
-                : '';
 
-            showModal(
-                "Cara Menjalankan di HP (Android / iPhone)",
-                `${installBtnHtml}
-                <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
-                    <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 space-y-1">
-                        <div class="font-bold text-white">1. Buka di Browser HP</div>
-                        <p class="text-[11px] text-slate-300">Karena aplikasi ini 1 file HTML, Anda bisa langsung membukanya lewat link pratinjau/hosting gratis (misal <b>Netlify Drop</b>, <b>Vercel</b>, atau <b>GitHub Pages</b>) menggunakan Chrome (Android) atau Safari (iPhone).</p>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 space-y-1">
-                        <div class="font-bold text-emerald-300">2. Install jadi Aplikasi PWA (Android Chrome)</div>
-                        <p class="text-[11px] text-slate-300">Ketuk ikon titik tiga (<b>⋮</b>) di kanan atas Chrome → pilih <b>Tambahkan ke layar utama / Install App</b>. Ikon <b>RuangAI</b> akan muncul seperti aplikasi biasa.</p>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 space-y-1">
-                        <div class="font-bold text-blue-300">3. Install di iPhone (Safari)</div>
-                        <p class="text-[11px] text-slate-300">Ketuk tombol <b>Share</b> (kotak panah ke atas di bawah) → pilih <b>Add to Home Screen (Tambah ke Layar Utama)</b>.</p>
-                    </div>
-                    <p class="text-[10px] text-slate-400">💡 Di HP, gunakan <b>2 jari (cubit)</b> untuk zoom in/out kanvas 2D, dan <b>1 jari</b> untuk menggeser kanvas atau furnitur.</p>
-                </div>`,
-                `<button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">Mengerti</button>`
-            );
-        }
 
         async function triggerNativePWAInstall() {
             if (!deferredInstallPrompt) return;
@@ -4177,8 +4270,9 @@ ATURAN SPASIAL WAJIB:
             if (e.key === 'Escape') {
                 cancelWallDrawing();
                 deselectEntity();
-            } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedEntity) {
-                deleteSelected();
+            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                if (e.key === 'Backspace') e.preventDefault();
+                if (selectedEntity) deleteSelected();
             } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
                 e.preventDefault();
                 if (e.shiftKey) redo(); else undo();
@@ -4219,18 +4313,45 @@ ATURAN SPASIAL WAJIB:
 
             init3DEngine();
 
+            // Observe pane size changes so 2D/3D canvases & menus never collapse or desync
+            if (typeof ResizeObserver !== 'undefined') {
+                const paneObs = new ResizeObserver(() => {
+                    resize2DCanvas();
+                    resize3DCanvas();
+                });
+                const p2d = document.getElementById('pane2D');
+                const p3d = document.getElementById('pane3D');
+                if (p2d) paneObs.observe(p2d);
+                if (p3d) paneObs.observe(p3d);
+            }
+
+            // Flush state before refresh / tab hide
+            window.addEventListener('pagehide', () => saveProjectToLocal(false));
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') saveProjectToLocal(false);
+            });
+
+            const applyLoadedProject = (parsed) => {
+                state = {
+                    projectName: parsed.projectName || "Proyek Desain SCANDIA",
+                    settings: { ...state.settings, ...(parsed.settings || {}) },
+                    walls: Array.isArray(parsed.walls) ? parsed.walls : [],
+                    openings: Array.isArray(parsed.openings) ? parsed.openings : [],
+                    furniture: Array.isArray(parsed.furniture) ? parsed.furniture : [],
+                    customCatalog: Array.isArray(parsed.customCatalog) ? parsed.customCatalog : []
+                };
+                document.getElementById('projectNameInput').value = state.projectName;
+            };
+
             let loadedSaved = false;
+            let savedTimestamp = 0;
             try {
                 const rawSaved = localStorage.getItem('ruangai_workbench_project_v1');
                 if (rawSaved) {
                     const parsed = JSON.parse(rawSaved);
-                    if (parsed && Array.isArray(parsed.walls) && parsed.walls.length > 0) {
-                        state = {
-                            ...state,
-                            ...parsed,
-                            customCatalog: parsed.customCatalog || []
-                        };
-                        document.getElementById('projectNameInput').value = state.projectName || "Proyek Desain SCANDIA";
+                    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.walls)) {
+                        applyLoadedProject(parsed);
+                        savedTimestamp = parsed._savedAt || 0;
                         loadedSaved = true;
                     }
                 }
@@ -4243,17 +4364,55 @@ ATURAN SPASIAL WAJIB:
 
             switchLeftTab('floorplan');
             setActiveTool('select');
-            setViewMode(window.innerWidth < 768 ? '2d' : 'split');
+
+            let initialViewMode = window.innerWidth < 768 ? '2d' : 'split';
+            try {
+                const savedVM = localStorage.getItem('ruangai_view_mode_v1');
+                if (['2d', 'split', '3d'].includes(savedVM)) initialViewMode = savedVM;
+            } catch (e) {}
+            setViewMode(initialViewMode, false);
 
             if (!loadedSaved) {
-                loadTemplate('living_dining', true);
+                // Check IndexedDB before falling back to default template
+                loadProjectFromIDB().then((idbData) => {
+                    if (idbData && typeof idbData === 'object' && Array.isArray(idbData.walls)) {
+                        applyLoadedProject(idbData);
+                        hydrateCustomCatalogAssets();
+                        renderCatalogList();
+                        if (['2d', 'split', '3d'].includes(idbData._viewMode)) {
+                            setViewMode(idbData._viewMode, false);
+                        }
+                        historyStack = [];
+                        historyIndex = -1;
+                        pushHistory();
+                        center2DView();
+                        syncAllViews();
+                        setCameraPreset('iso');
+                    } else {
+                        loadTemplate('living_dining', true);
+                    }
+                });
             } else {
                 pushHistory();
                 center2DView();
                 syncAllViews();
                 setCameraPreset('iso');
+
+                // Also hydrate from IndexedDB if it holds fuller/newer data (e.g. customCatalog thumbUrls)
+                loadProjectFromIDB().then((idbData) => {
+                    if (idbData && typeof idbData === 'object' && Array.isArray(idbData.walls) && (idbData._savedAt || 0) >= savedTimestamp) {
+                        const hadMissingThumbs = (state.customCatalog || []).some(c => !c.thumbUrl) && (idbData.customCatalog || []).some(c => c.thumbUrl);
+                        if ((idbData._savedAt || 0) > savedTimestamp || hadMissingThumbs) {
+                            applyLoadedProject(idbData);
+                            hydrateCustomCatalogAssets();
+                            renderCatalogList();
+                            syncAllViews();
+                        }
+                    }
+                });
             }
         };
     </script>
 </body>
 </html>
+```
