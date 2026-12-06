@@ -393,7 +393,7 @@
                 <!-- 2D Top Info Pill -->
                 <div class="hidden md:flex absolute top-3 left-3 items-center gap-2 pointer-events-none">
                     <span class="px-2.5 py-1 rounded-lg glass-panel text-[11px] font-semibold text-white">DENAH 2D (Meter)</span>
-                    <span id="hint2D" class="px-2.5 py-1 rounded-lg glass-panel text-[11px] text-zinc-300">Seret badan dinding untuk geser • Tarik A/B untuk ubah panjang</span>
+                    <span id="hint2D" class="px-2.5 py-1 rounded-lg glass-panel text-[11px] text-zinc-300">Seret atau pakai Panah Keyboard (Shift: cepat, Alt: 1cm) • Del: Hapus</span>
                 </div>
 
                 <!-- 2D Zoom Controls -->
@@ -558,7 +558,11 @@
                     <option value="Cozy Evening Warm Indirect Lighting, Architectural Digest Interior">Malam Hangat & Elegan</option>
                     <option value="Ultra-Clean Minimalist White Studio Daylight, 8k Unreal Engine 5">Minimalis Studio Cerah</option>
                 </select>
-                <button onclick="runAIRealisticRender()" id="btnRunAIRender" class="btn-pill w-full py-2 text-xs font-semibold bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white"><i data-lucide="wand-2" class="w-4 h-4"></i> Buat Foto Render AI HD</button>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <button onclick="runAIRealisticRender()" id="btnRunAIRender" class="btn-pill w-full py-2 text-xs font-semibold bg-white hover:bg-zinc-200 text-charcoal-950"><i data-lucide="wand-2" class="w-4 h-4"></i> Buat Foto Render AI HD</button>
+                    <button onclick="copyPromptAndDownload3D()" class="btn-pill w-full py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-300"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Unduh 3D + Salin Prompt</button>
+                </div>
+                <p class="text-[10px] text-zinc-500 leading-relaxed">AI mengubah bentuk 3D balok menjadi foto ruangan realistis (tekstur kayu, kain, kaca & cahaya alami). Jika akun Free Tier (limit 0), pakai tombol "Unduh 3D + Salin Prompt" lalu tempel di Gemini Web gratis.</p>
                 <div id="aiRenderResultBox" class="hidden space-y-2 pt-2">
                     <img id="aiRenderImg" class="w-full rounded-xl border border-zinc-700" alt="Hasil Render HD">
                     <a id="aiRenderDownload" download="SCANDIA-Render-HD.png" class="btn-pill w-full py-2 text-xs font-semibold bg-emerald-500 text-charcoal-950"><i data-lucide="download" class="w-4 h-4"></i> Unduh Foto HD</a>
@@ -2983,6 +2987,7 @@ function deleteSelected() {
     }
     state.selected = null;
     pushHistory(); syncAllViews();
+    showToast('Objek berhasil dihapus.');
 }
 
 function updateSelectedProp(prop, val, isNum = false) {
@@ -3579,15 +3584,11 @@ function renderStudioHD2K() {
         c.fillRect(0, 0, outW, outH);
 
         // Clean SCANDIA showroom badge
-        const pad = Math.round(outW * 0.025);
         c.fillStyle = 'rgba(11,11,13,0.78)';
-        c.fillRect(pad, outH - pad - 54, 340, 54);
+        c.fillRect(28, outH - 68, 330, 42);
         c.fillStyle = '#ffffff';
-        c.font = '700 18px Inter, sans-serif';
-        c.fillText('RUANG KREASI — SCANDIA', pad + 16, outH - pad - 30);
-        c.fillStyle = '#a1a1aa';
-        c.font = '500 12px Inter, sans-serif';
-        c.fillText('Botani Square Bogor • Studio 3D Showcase', pad + 16, outH - pad - 12);
+        c.font = '700 15px Inter, sans-serif';
+        c.fillText('RUANG KREASI — SCANDIA Botani Square', 44, outH - 42);
 
         const outUrl = off.toDataURL('image/png');
         document.getElementById('aiRenderImg').src = outUrl;
@@ -3595,16 +3596,45 @@ function renderStudioHD2K() {
         document.getElementById('aiRenderDownload').download = 'SCANDIA-Studio-HD-2K.png';
         document.getElementById('aiRenderResultBox').classList.remove('hidden');
 
-        // Restore viewport size
+        // Restore viewport renderer dimensions
         camera.aspect = prevAspect;
         camera.updateProjectionMatrix();
-        renderer.setSize(prevW, prevH, false);
+        renderer.setSize(prevW, prevH);
         if (was2D) state.viewMode = '2d';
         else renderer.render(scene, camera);
-        showToast('Render Studio HD 2K selesai (Gratis)!', 'success');
+
+        showToast('Render Studio HD 2K selesai!', 'success');
     } catch (err) {
-        showToast('Gagal membuat Render Studio HD: ' + err.message, 'error');
+        showToast('Gagal membuat Render Studio HD.', 'error');
     }
+}
+
+function buildRealisticRenderPrompt(style) {
+    return `Convert this blocky 3D CAD room preview into an ultra-photorealistic interior architectural photograph. Preserve the exact wall layout, room proportions, door/window openings, camera angle, and furniture placement. Replace all simple blocky shapes with highly detailed real-world materials: woven Scandinavian fabric upholstery with soft creases on sofas/beds, natural oak wood grain on tables/floors, smooth matte plastered walls with subtle baseboards, realistic glass reflections, soft natural shadows, and global illumination. Style: ${style}. Shot on 24mm architectural lens, 8k realism, clean showroom finish.`;
+}
+
+function copyPromptAndDownload3D() {
+    if (!renderer) return;
+    const was2D = state.viewMode === '2d';
+    if (was2D) { state.viewMode = '3d'; rebuild3DScene(); }
+    renderer.render(scene, camera);
+    const a = document.createElement('a');
+    a.href = renderer.domElement.toDataURL('image/png');
+    a.download = 'SCANDIA-3D-Untuk-Render-AI.png';
+    a.click();
+    if (was2D) state.viewMode = '2d';
+
+    const style = document.getElementById('renderStyleSel')?.value || 'Architectural Photography, Warm Scandinavian Natural Sunlight';
+    const promptText = buildRealisticRenderPrompt(style);
+    const ta = document.createElement('textarea');
+    ta.value = promptText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast('Foto 3D diunduh & Prompt AI disalin! Tinggal unggah ke Gemini Web.', 'success');
 }
 
 async function runAIRealisticRender() {
@@ -3625,7 +3655,7 @@ async function runAIRealisticRender() {
         const style = document.getElementById('renderStyleSel').value;
         const data = await requestGeminiPayload('gemini-3.1-flash-image', {
             contents: [{ parts: [
-                { text: `Transform this 3D interior room layout into a photorealistic architectural render. Keep the exact wall layout, openings, and furniture positions. Style: ${style}. High realism, clean lighting, crisp materials.` },
+                { text: buildRealisticRenderPrompt(style) },
                 { inlineData: { mimeType: 'image/jpeg', data: snap } }
             ]}],
             generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
@@ -3641,7 +3671,7 @@ async function runAIRealisticRender() {
     } catch (err) {
         const msg = String(err.message || err);
         if (/quota|limit:\s*0|billing|429/i.test(msg)) {
-            showToast('Render AI butuh Billing aktif di Google AI Studio (Free Tier limit: 0). Gunakan "Render Studio HD 2K" yang gratis!', 'error');
+            showToast('Render AI langsung butuh Billing di AI Studio (Free Tier limit: 0). Gunakan "Unduh 3D + Salin Prompt" untuk render gratis!', 'error');
         } else {
             showToast('Render AI gagal: ' + msg.slice(0, 110), 'error');
         }
@@ -3806,24 +3836,38 @@ function loadTemplate(name) {
     removeBgOverlay(true);
     const addW = (x1, y1, x2, y2) => f.walls.push({ id: uid('w'), x1, y1, x2, y2, thickness: 0.15, height: 2.8, color: '#e4e4e7', colorMode: 'single', color2: '#27272a', splitH: 1.1, locked: false });
 
-    if (name === 'studio') {
-        addW(0, 0, 6, 0); addW(6, 0, 6, 5); addW(6, 5, 0, 5); addW(0, 5, 0, 0);
-        addW(4, 0, 4, 2); addW(4, 2, 6, 2);
-        f.floorZones.push({ id: uid('fz'), name: 'Living Studio', x: 0, y: 0, w: 4, d: 5, material: 'oak', locked: false });
-        f.floorZones.push({ id: uid('fz'), name: 'Kamar Mandi', x: 4, y: 0, w: 2, d: 2, material: 'marble', locked: false });
-        f.openings.push({ id: uid('op'), wallId: f.walls[2].id, type: 'door', style: 'single', t: 0.7, w: 0.9, h: 2.1, sill: 0, hinge: 1, swing: -1, openAngle: 35, color: '#78350f', locked: false });
-        f.furniture.push({ id: uid('f'), catId: 'sofa3', name: 'Sofa 3-Seater SCANDIA', kind: 'sofa', x: 1.8, y: 1.2, w: 2.1, d: 0.9, h: 0.85, elev: 0, rot: 0, color: '#71717a', price: 4999000, locked: false });
-        f.furniture.push({ id: uid('f'), catId: 'coffeetable', name: 'Coffee Table Oak', kind: 'table', x: 1.8, y: 2.3, w: 1.1, d: 0.6, h: 0.42, elev: 0, rot: 0, color: '#b08968', price: 1299000, locked: false });
-        f.furniture.push({ id: uid('f'), catId: 'toilet', name: 'Kloset Duduk', kind: 'toilet', x: 5.4, y: 0.6, w: 0.42, d: 0.68, h: 0.78, elev: 0, rot: 0, color: '#f4f4f5', price: 1850000, locked: false });
+    if (name === 'house') {
+        addW(0, 0, 8, 0); addW(8, 0, 8, 6); addW(8, 6, 0, 6); addW(0, 6, 0, 0);
+        addW(4.5, 0, 4.5, 3.5); addW(4.5, 3.5, 8, 3.5);
+        f.openings.push({ id: uid('op'), wallId: f.walls[2].id, type: 'door', style: 'double', t: 0.3, w: 1.5, h: 2.1, sill: 0, hinge: 1, swing: 1, openAngle: 35, color: '#78350f', locked: false });
+        f.floorZones.push(
+            { id: uid('fz'), name: 'Living Room', x: 0, y: 0, w: 4.5, d: 6, material: 'oak', customColor: '', locked: false },
+            { id: uid('fz'), name: 'Kamar Mandi', x: 4.5, y: 0, w: 3.5, d: 3.5, material: 'marble', customColor: '', locked: false },
+            { id: uid('fz'), name: 'Carport', x: 0, y: 6.1, w: 3.6, d: 5, material: 'concrete', customColor: '', locked: false },
+            { id: uid('fz'), name: 'Taman', x: 3.6, y: 6.1, w: 4.4, d: 5, material: 'grass', customColor: '', locked: false }
+        );
+        f.furniture.push(
+            { id: uid('f'), catId: 'sofa3', name: 'Sofa 3-Seater SCANDIA', kind: 'sofa', x: 2.2, y: 2.0, w: 2.1, d: 0.9, h: 0.85, elev: 0, rot: 0, color: '#71717a', price: 4999000, isLight: false, locked: false },
+            { id: uid('f'), catId: 'carport_gate', name: 'Pagar Gerbang Carport', kind: 'gate', gateStyle: 'sliding_minimal', x: 1.8, y: 11.1, w: 3.4, d: 0.14, h: 1.75, elev: 0, rot: 0, color: '#27272a', price: 4800000, isLight: false, locked: false },
+            { id: uid('f'), catId: 'car', name: 'Mobil Carport', kind: 'car', x: 1.8, y: 8.6, w: 1.85, d: 4.3, h: 1.48, elev: 0, rot: 0, color: '#52525b', price: 0, isLight: false, locked: false }
+        );
     } else {
-        addW(0, 0, 8, 0); addW(8, 0, 8, 6); addW(8, 6, 3.5, 6); addW(3.5, 6, 3.5, 10); addW(0, 0, 0, 6); addW(0, 6, 3.5, 6);
-        f.floorZones.push({ id: uid('fz'), name: 'Carport', x: 0, y: 6, w: 3.5, d: 4.5, material: 'concrete', locked: false });
-        f.floorZones.push({ id: uid('fz'), name: 'Taman', x: 3.5, y: 6, w: 4.5, d: 4.5, material: 'grass', locked: false });
-        f.floorZones.push({ id: uid('fz'), name: 'Living Room', x: 0, y: 0, w: 8, d: 6, material: 'oak', locked: false });
-        f.furniture.push({ id: uid('f'), catId: 'carport_gate', name: 'Pagar Gerbang Carport', kind: 'gate', gateStyle: 'sliding_minimal', x: 1.75, y: 10.4, w: 3.4, d: 0.14, h: 1.75, elev: 0, rot: 0, color: '#27272a', price: 4800000, locked: false });
-        f.furniture.push({ id: uid('f'), catId: 'car', name: 'Mobil Carport', kind: 'car', x: 1.75, y: 8.2, w: 1.85, d: 4.3, h: 1.48, elev: 0, rot: 0, color: '#52525b', price: 0, locked: false });
+        addW(0, 0, 6.5, 0); addW(6.5, 0, 6.5, 5); addW(6.5, 5, 0, 5); addW(0, 5, 0, 0);
+        f.openings.push(
+            { id: uid('op'), wallId: f.walls[2].id, type: 'door', style: 'single', t: 0.25, w: 0.9, h: 2.1, sill: 0, hinge: 1, swing: 1, openAngle: 35, color: '#78350f', locked: false },
+            { id: uid('op'), wallId: f.walls[0].id, type: 'window', style: 'window', t: 0.5, w: 1.8, h: 1.3, sill: 0.9, hinge: 1, swing: 1, openAngle: 0, color: '#93c5fd', locked: false }
+        );
+        f.floorZones.push({ id: uid('fz'), name: 'Studio SCANDIA', x: 0, y: 0, w: 6.5, d: 5, material: 'oak', customColor: '', locked: false });
+        f.furniture.push(
+            { id: uid('f'), catId: 'sofa3', name: 'Sofa 3-Seater SCANDIA', kind: 'sofa', x: 3.2, y: 1.6, w: 2.1, d: 0.9, h: 0.85, elev: 0, rot: 0, color: '#71717a', price: 4999000, isLight: false, locked: false },
+            { id: uid('f'), catId: 'coffeetable', name: 'Coffee Table Oak', kind: 'table', x: 3.2, y: 2.8, w: 1.1, d: 0.6, h: 0.42, elev: 0, rot: 0, color: '#b08968', price: 1299000, isLight: false, locked: false },
+            { id: uid('f'), catId: 'tvconsole', name: 'TV Console + TV 55"', kind: 'tv', x: 3.2, y: 4.5, w: 1.8, d: 0.45, h: 1.35, elev: 0, rot: 180, color: '#3f3f46', price: 2899000, isLight: false, locked: false }
+        );
     }
-    pushHistory(); syncAllViews(); fit2DView();
+    pushHistory();
+    syncAllViews();
+    fit2DView();
+    showToast(`Template ${name === 'house' ? 'Rumah + Carport' : 'Studio SCANDIA'} dimuat!`, 'success');
 }
 
 function syncAllViews() {
@@ -3834,12 +3878,10 @@ function syncAllViews() {
     updateQuickBar();
 }
 
-// PWA Install Prompt
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    const b = document.getElementById('btnInstallPWA');
-    if (b) b.classList.remove('hidden');
+    document.getElementById('btnInstallPWA')?.classList.remove('hidden');
 });
 
 async function installPWA() {
@@ -3850,13 +3892,58 @@ async function installPWA() {
     document.getElementById('btnInstallPWA')?.classList.add('hidden');
 }
 
-// Keyboard Shortcuts
+// Keyboard Shortcuts (Move with Arrow Keys, Rotate with R, Delete, Undo/Redo)
+let keyMoveHistoryTimer = null;
+function nudgeSelectedByKeyboard(e) {
+    const obj = getSelectedObject();
+    if (!obj || !state.selected) return false;
+    if (obj.locked) {
+        showToast('Objek terkunci. Buka kunci dulu untuk menggeser.');
+        return true;
+    }
+    const step = e.altKey ? 0.01 : (e.shiftKey ? 0.25 : 0.05);
+    const dx = (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0) * step;
+    const dy = (e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0) * step;
+    const k = state.selected.kind;
+
+    if (k === 'furniture' || k === 'zone') {
+        obj.x = +(obj.x + dx).toFixed(2);
+        obj.y = +(obj.y + dy).toFixed(2);
+    } else if (k === 'wall') {
+        obj.x1 = +(obj.x1 + dx).toFixed(2);
+        obj.y1 = +(obj.y1 + dy).toFixed(2);
+        obj.x2 = +(obj.x2 + dx).toFixed(2);
+        obj.y2 = +(obj.y2 + dy).toFixed(2);
+    } else if (k === 'opening') {
+        const dt = ((e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1) * (e.shiftKey ? 0.05 : 0.015);
+        obj.t = Math.max(0.06, Math.min(0.94, +(obj.t + dt).toFixed(3)));
+    }
+    draw2D();
+    schedule3DRebuild();
+    updateInspector();
+    clearTimeout(keyMoveHistoryTimer);
+    keyMoveHistoryTimer = setTimeout(() => pushHistory(), 350);
+    return true;
+}
+
 window.addEventListener('keydown', (e) => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
-    else if (e.key === 'Delete' || e.key === 'Backspace') { deleteSelected(); }
-    else if (e.key === 'Escape') { drawWallStart = null; setTool('select'); deselectAll(); }
+    else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        if (state.selected) {
+            e.preventDefault();
+            nudgeSelectedByKeyboard(e);
+        }
+    } else if (e.key.toLowerCase() === 'r' && state.selected?.kind === 'furniture') {
+        e.preventDefault();
+        rotateSelected(e.shiftKey ? 90 : 15);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (state.selected) {
+            e.preventDefault();
+            deleteSelected();
+        }
+    } else if (e.key === 'Escape') { drawWallStart = null; setTool('select'); deselectAll(); }
 });
 
 window.addEventListener('resize', () => {
