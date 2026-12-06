@@ -546,18 +546,18 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button onclick="renderStudioHD2K()" class="btn-pill py-2.5 text-xs font-semibold bg-white hover:bg-zinc-200 text-charcoal-950"><i data-lucide="sparkles" class="w-4 h-4"></i> Render Studio HD 2K (Gratis)</button>
                 <button onclick="record360Video()" id="btnRecordVideo" class="btn-pill py-2.5 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white"><i data-lucide="video" class="w-4 h-4"></i> Rekam Video 360° (WebM)</button>
-            </div>
-            <button onclick="download3DSnapshot()" class="btn-pill w-full py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200"><i data-lucide="camera" class="w-4 h-4"></i> Foto 3D Instant Polos (PNG)</button>
-            <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="wand-2" class="w-4 h-4"></i> Render AI Fotorealistis</div>
-                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">Butuh Billing AI Studio</span>
-                </div>
-                <select id="renderStyleSel" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-white">
+                <select id="renderStyleSel" onchange="refreshAutoPromptBox()" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-white">
                     <option value="Architectural Photography, Warm Scandinavian Natural Sunlight, SCANDIA showroom quality">Skandinavia Natural Sunlight</option>
                     <option value="Cozy Evening Warm Indirect Lighting, Architectural Digest Interior">Malam Hangat & Elegan</option>
                     <option value="Ultra-Clean Minimalist White Studio Daylight, 8k Unreal Engine 5">Minimalis Studio Cerah</option>
                 </select>
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between text-[10px]">
+                        <span class="text-zinc-300 font-semibold">Prompt AI Otomatis (Siap Salin)</span>
+                        <button onclick="copyAutoPromptOnly()" class="text-emerald-400 hover:text-emerald-300 font-semibold underline">Salin Prompt</button>
+                    </div>
+                    <textarea id="aiAutoPromptBox" rows="3" readonly class="w-full p-2 rounded-lg bg-charcoal-900 border border-zinc-700 text-[10px] text-zinc-200 leading-relaxed focus:outline-none select-text custom-scroll"></textarea>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     <button onclick="runAIRealisticRender()" id="btnRunAIRender" class="btn-pill w-full py-2 text-xs font-semibold bg-white hover:bg-zinc-200 text-charcoal-950"><i data-lucide="wand-2" class="w-4 h-4"></i> Buat Foto Render AI HD</button>
                     <button onclick="copyPromptAndDownload3D()" class="btn-pill w-full py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-300"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Unduh 3D + Salin Prompt</button>
@@ -780,6 +780,7 @@ function openProjectModal() {
 
 function openRenderModal() {
     document.getElementById('renderModal').classList.remove('hidden');
+    refreshAutoPromptBox();
 }
 
 // ============================================================
@@ -2639,12 +2640,18 @@ function rebuild3DScene() {
                 fg.rotation.y = -(safeNum(it.rot, 0) * Math.PI / 180);
                 fg.userData = { kind: 'furniture', id: it.id, floorIdx: fi };
 
-                if (it.glbUrl && glbCache.has(it.glbUrl)) {
-                    const cloned = glbCache.get(it.glbUrl).clone();
+                const cachedGlb = it.glbUrl ? glbCache.get(it.glbUrl) : null;
+                if (cachedGlb && cachedGlb.scene) {
+                    const cloned = cachedGlb.scene.clone();
+                    cloned.scale.set(
+                        safeNum(it.w, 1, 0.05, 30),
+                        safeNum(it.h, 1, 0.02, 15),
+                        safeNum(it.d, 1, 0.05, 30)
+                    );
                     fg.add(cloned);
                 } else {
                     fg.add(buildProceduralFurniture(it));
-                    if (it.glbUrl && window.THREE?.GLTFLoader) loadGlbAsync(it.glbUrl);
+                    if (it.glbUrl && !glbCache.has(it.glbUrl) && window.THREE?.GLTFLoader) loadGlbAsync(it.glbUrl);
                 }
                 rootGroup.add(fg);
                 if (fi === state.currentFloorIdx) {
@@ -2658,19 +2665,51 @@ function rebuild3DScene() {
 
 function loadGlbAsync(url) {
     if (glbCache.has(url) || !window.THREE?.GLTFLoader) return;
-    glbCache.set(url, null);
+    glbCache.set(url, { loading: true, scene: null });
     const loader = new THREE.GLTFLoader();
     loader.load(url, (gltf) => {
-        const model = gltf.scene;
-        const box = new THREE.Box3().setFromObject(model);
-        const size = new THREE.Vector3(); box.getSize(size);
-        const maxD = Math.max(size.x, size.y, size.z, 0.01);
-        model.scale.setScalar(1.2 / maxD);
-        const box2 = new THREE.Box3().setFromObject(model);
-        model.position.y -= box2.min.y;
-        model.traverse((c) => { if (c.isMesh) c.userData.isSharedGlb = true; });
-        glbCache.set(url, model);
+        const raw = gltf.scene;
+        const box = new THREE.Box3().setFromObject(raw);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        const sx = Math.max(size.x, 0.001);
+        const sy = Math.max(size.y, 0.001);
+        const sz = Math.max(size.z, 0.001);
+
+        // Normalisasi model ke kotak 1x1x1m (pusat X/Z di 0, dasar Y di 0)
+        // agar langsung mengikuti ukuran Lebar (w), Tinggi (h), Dalam (d) & Skala!
+        const unitWrapper = new THREE.Group();
+        raw.position.set(-center.x, -box.min.y, -center.z);
+        const inner = new THREE.Group();
+        inner.add(raw);
+        inner.scale.set(1 / sx, 1 / sy, 1 / sz);
+        unitWrapper.add(inner);
+        unitWrapper.traverse((c) => { if (c.isMesh) c.userData.isSharedGlb = true; });
+
+        // Hitung proporsi default realistis (dimensi terbesar 1.2m jika ukuran masih default)
+        const maxDim = Math.max(sx, sy, sz);
+        const autoW = +(Math.max(0.15, (sx / maxDim) * 1.2)).toFixed(2);
+        const autoH = +(Math.max(0.15, (sy / maxDim) * 1.2)).toFixed(2);
+        const autoD = +(Math.max(0.15, (sz / maxDim) * 1.2)).toFixed(2);
+
+        glbCache.set(url, { loading: false, scene: unitWrapper, ratio: { w: autoW, h: autoH, d: autoD } });
+
+        // Sesuaikan proporsi awal furnitur .glb yang masih pakai ukuran default (1.2x0.9x0.9)
+        state.floors.forEach(fl => {
+            fl.furniture.forEach(it => {
+                if (it.glbUrl === url && !it._glbSized && it.w === 1.2 && it.d === 0.9 && it.h === 0.9) {
+                    it.w = autoW; it.h = autoH; it.d = autoD;
+                    it._glbSized = true;
+                }
+            });
+        });
+
+        draw2D();
         rebuild3DScene();
+        updateInspector();
     }, undefined, () => { glbCache.delete(url); });
 }
 
@@ -3006,7 +3045,22 @@ function scaleFurnitureProportional(factor) {
     obj.w = +Math.max(0.15, obj.w * factor).toFixed(2);
     obj.d = +Math.max(0.15, obj.d * factor).toFixed(2);
     obj.h = +Math.max(0.05, obj.h * factor).toFixed(2);
+    obj._glbSized = true;
     pushHistory(); syncAllViews();
+}
+
+function setFurnitureScalePercent(pct) {
+    const obj = getSelectedObject();
+    if (state.selected?.kind !== 'furniture' || !obj || obj.locked) return;
+    const p = safeNum(pct, 100, 20, 300) / 100;
+    if (!obj._baseDims) obj._baseDims = { w: obj.w, d: obj.d, h: obj.h };
+    obj.w = +Math.max(0.15, obj._baseDims.w * p).toFixed(2);
+    obj.d = +Math.max(0.15, obj._baseDims.d * p).toFixed(2);
+    obj.h = +Math.max(0.05, obj._baseDims.h * p).toFixed(2);
+    obj._glbSized = true;
+    const lbl = document.getElementById('furnScalePctLbl');
+    if (lbl) lbl.textContent = Math.round(p * 100) + '%';
+    draw2D(); schedule3DRebuild();
 }
 
 function updateGlobalWallDims(prop, val) {
@@ -3237,9 +3291,15 @@ function updateInspector() {
                 <div><label class="text-[10px] text-zinc-400">Dalam (m)</label><input type="number" step="0.05" value="${obj.d}" onchange="updateSelectedProp('d', this.value, true)" class="w-full px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
                 <div><label class="text-[10px] text-zinc-400">Tinggi (m)</label><input type="number" step="0.05" value="${obj.h}" onchange="updateSelectedProp('h', this.value, true)" class="w-full px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="scaleFurnitureProportional(0.9)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala -10%</button>
-                <button onclick="scaleFurnitureProportional(1.1)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala +10%</button>
+            <div class="p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="scaleFurnitureProportional(0.9)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala -10%</button>
+                    <button onclick="scaleFurnitureProportional(1.1)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala +10%</button>
+                </div>
+                <div>
+                    <label class="text-[10px] text-zinc-400 flex justify-between"><span>Slider Skala Cepat (.glb & 3D)</span><span id="furnScalePctLbl">100%</span></label>
+                    <input type="range" min="25" max="250" step="5" value="100" oninput="setFurnitureScalePercent(this.value)" onchange="pushHistory(); updateInspector();" class="w-full">
+                </div>
             </div>
             <div>
                 <label class="text-[10px] text-zinc-400 flex justify-between"><span>Rotasi</span><span>${Math.round(obj.rot || 0)}°</span></label>
@@ -3610,7 +3670,37 @@ function renderStudioHD2K() {
 }
 
 function buildRealisticRenderPrompt(style) {
-    return `Convert this blocky 3D CAD room preview into an ultra-photorealistic interior architectural photograph. Preserve the exact wall layout, room proportions, door/window openings, camera angle, and furniture placement. Replace all simple blocky shapes with highly detailed real-world materials: woven Scandinavian fabric upholstery with soft creases on sofas/beds, natural oak wood grain on tables/floors, smooth matte plastered walls with subtle baseboards, realistic glass reflections, soft natural shadows, and global illumination. Style: ${style}. Shot on 24mm architectural lens, 8k realism, clean showroom finish.`;
+    const f = curFloor();
+    const furnNames = [...new Set(f.furniture.map(it => it.name))].slice(0, 8);
+    const furnInfo = furnNames.length ? ` Visible furniture includes: ${furnNames.join(', ')}.` : '';
+    const mood = state.lighting === 'night' ? 'Warm cozy evening indoor lighting' : state.lighting === 'warm' ? 'Golden afternoon sunlight' : 'Bright natural daylight';
+    return `Convert this blocky 3D CAD room preview into an ultra-photorealistic interior architectural photograph. Preserve the exact wall layout, room proportions, door/window openings, camera angle, and furniture placement.${furnInfo} Replace all simple blocky shapes with highly detailed real-world materials: woven Scandinavian fabric upholstery with soft creases on sofas/beds, natural oak wood grain on tables/floors, smooth matte plastered walls with subtle baseboards, realistic glass reflections, soft natural shadows, and global illumination. Lighting: ${mood}. Style: ${style}. Shot on 24mm architectural lens, 8k realism, clean SCANDIA showroom finish.`;
+}
+
+function refreshAutoPromptBox() {
+    const box = document.getElementById('aiAutoPromptBox');
+    if (!box) return;
+    const style = document.getElementById('renderStyleSel')?.value || 'Architectural Photography, Warm Scandinavian Natural Sunlight';
+    box.value = buildRealisticRenderPrompt(style);
+}
+
+function copyTextSafe(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+}
+
+function copyAutoPromptOnly() {
+    refreshAutoPromptBox();
+    const text = document.getElementById('aiAutoPromptBox')?.value || '';
+    if (!text) return;
+    copyTextSafe(text);
+    showToast('Prompt AI otomatis berhasil disalin!', 'success');
 }
 
 function copyPromptAndDownload3D() {
@@ -3624,16 +3714,9 @@ function copyPromptAndDownload3D() {
     a.click();
     if (was2D) state.viewMode = '2d';
 
-    const style = document.getElementById('renderStyleSel')?.value || 'Architectural Photography, Warm Scandinavian Natural Sunlight';
-    const promptText = buildRealisticRenderPrompt(style);
-    const ta = document.createElement('textarea');
-    ta.value = promptText;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(ta);
+    refreshAutoPromptBox();
+    const promptText = document.getElementById('aiAutoPromptBox')?.value || buildRealisticRenderPrompt('');
+    copyTextSafe(promptText);
     showToast('Foto 3D diunduh & Prompt AI disalin! Tinggal unggah ke Gemini Web.', 'success');
 }
 
