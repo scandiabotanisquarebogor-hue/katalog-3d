@@ -325,10 +325,16 @@
         <!-- CENTER VIEWPORT (2D + 3D) -->
         <main class="flex-1 flex min-w-0 min-h-0 relative bg-charcoal-950">
 
-            <!-- MOBILE TOP LEFT BRAND PILL -->
-            <div class="md:hidden fixed top-3 left-3 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel shadow-lg">
-                <div class="w-6 h-6 rounded-full bg-white text-charcoal-950 flex items-center justify-center"><i data-lucide="home" class="w-3.5 h-3.5"></i></div>
-                <span class="text-xs font-bold tracking-tight text-white">SCANDIA</span>
+            <!-- MOBILE TOP LEFT BRAND + UNDO/REDO PILLS -->
+            <div class="md:hidden fixed top-3 left-3 z-30 flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-panel shadow-lg">
+                    <div class="w-6 h-6 rounded-full bg-white text-charcoal-950 flex items-center justify-center"><i data-lucide="home" class="w-3.5 h-3.5"></i></div>
+                    <span class="text-xs font-bold tracking-tight text-white">SCANDIA</span>
+                </div>
+                <div class="flex items-center gap-1 p-1 rounded-full glass-panel shadow-lg">
+                    <button onclick="undo()" title="Undo" class="w-7 h-7 rounded-full hover:bg-zinc-700 active:scale-95 text-zinc-100 flex items-center justify-center"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="redo()" title="Redo" class="w-7 h-7 rounded-full hover:bg-zinc-700 active:scale-95 text-zinc-100 flex items-center justify-center"><i data-lucide="redo-2" class="w-3.5 h-3.5"></i></button>
+                </div>
             </div>
 
             <!-- MOBILE FLOATING RIGHT TOOLS -->
@@ -434,33 +440,43 @@
     </nav>
 
     <!-- TOAST NOTIFICATION -->
-    <div id="toastBox" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-xl text-xs font-medium shadow-2xl border max-w-[90vw] text-center"></div>
+    <div id="toastBox" class="hidden"></div>
 
-    <!-- CUSTOM CONFIRM / INPUT MODAL (Replaces alert/confirm/prompt) -->
-    <div id="dialogModal" class="hidden fixed inset-0 z-[90] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-2xl bg-charcoal-900 border border-zinc-700 p-4 space-y-3 shadow-2xl">
+    <!-- CUSTOM CONFIRM / PROMPT DIALOG MODAL -->
+    <div id="dialogModal" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-charcoal-900 border border-zinc-700 p-5 space-y-4 shadow-2xl">
             <h3 id="dialogTitle" class="text-sm font-bold text-white">Konfirmasi</h3>
             <p id="dialogMsg" class="text-xs text-zinc-300 leading-relaxed"></p>
-            <input id="dialogInput" type="text" class="hidden w-full px-3 py-2 rounded-xl bg-charcoal-950 border border-zinc-700 text-xs text-white focus:outline-none">
-            <div class="flex justify-end gap-2 pt-1">
-                <button onclick="closeDialog()" class="btn-pill px-3.5 py-1.5 text-xs bg-charcoal-800 text-zinc-300 border border-zinc-700">Batal</button>
-                <button id="dialogConfirmBtn" class="btn-pill px-4 py-1.5 text-xs font-semibold bg-white text-charcoal-950">Lanjutkan</button>
+            <input id="dialogInput" type="text" class="hidden w-full px-3 py-2 rounded-xl bg-charcoal-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-white">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeDialog()" class="btn-pill px-3.5 py-2 text-xs bg-charcoal-800 text-zinc-300">Batal</button>
+                <button id="dialogConfirmBtn" class="btn-pill px-4 py-2 text-xs font-semibold bg-white text-charcoal-950">Lanjutkan</button>
             </div>
         </div>
     </div>
 
-    <!-- API KEY MODAL -->
+    <!-- API KEY & APPS SCRIPT PROXY MODAL -->
     <div id="apiKeyModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-md rounded-2xl bg-charcoal-900 border border-zinc-700 p-5 space-y-4 shadow-2xl">
+        <div class="w-full max-w-md rounded-2xl bg-charcoal-900 border border-zinc-700 p-5 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto custom-scroll">
             <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-300"></i> Pengaturan Gemini API Key</h3>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-300"></i> Koneksi AI & Apps Script</h3>
                 <button onclick="closeModal('apiKeyModal')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <p class="text-xs text-zinc-400 leading-relaxed">Masukkan Gemini API Key dari Google AI Studio agar fitur <strong>Scan Denah AI</strong>, <strong>Tata Letak AI</strong>, dan <strong>Foto Render HD</strong> aktif di GitHub Pages & HP.</p>
-            <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-charcoal-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-white">
+            <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-800/60 space-y-2">
+                <div class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Mode Aman: Apps Script (Script Properties)</div>
+                <p class="text-[11px] text-zinc-300 leading-relaxed">Simpan <code>GEMINI_API_KEY</code> di <strong>Script Properties</strong> Google Apps Script Anda, lalu tempel URL Web App (<code>.../exec</code>) di bawah (atau isi langsung di variabel <code>DEFAULT_APPS_SCRIPT_URL</code> pada <code>index.html</code> agar otomatis aktif di semua HP).</p>
+                <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-charcoal-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-emerald-400">
+                <button onclick="copyAppsScriptCode()" class="btn-pill w-full py-1.5 text-[11px] font-medium bg-charcoal-800 hover:bg-zinc-700 text-emerald-300 border border-emerald-800/70">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kode Proxy untuk Apps Script (Code.gs)
+                </button>
+            </div>
+            <div class="space-y-1.5 pt-1 border-t border-zinc-800">
+                <label class="text-[11px] text-zinc-400 block">Atau Gemini API Key Langsung (Opsional / Fallback)</label>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy... (kosongkan jika pakai Apps Script)" class="w-full px-3 py-2 rounded-xl bg-charcoal-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-white">
+            </div>
             <div class="flex justify-end gap-2">
                 <button onclick="closeModal('apiKeyModal')" class="btn-pill px-3.5 py-2 text-xs bg-charcoal-800 text-zinc-300">Tutup</button>
-                <button onclick="saveApiKey()" class="btn-pill px-4 py-2 text-xs font-semibold bg-white text-charcoal-950">Simpan Key</button>
+                <button onclick="saveApiKey()" class="btn-pill px-4 py-2 text-xs font-semibold bg-white text-charcoal-950">Simpan Pengaturan</button>
             </div>
         </div>
     </div>
@@ -538,6 +554,14 @@
 // ============================================================
 // 1. CORE STATE, CONSTANTS & SAFE HELPERS
 // ============================================================
+// Tempel URL Web App Google Apps Script Anda di bawah ini agar semua HP/PC
+// otomatis memakai GEMINI_API_KEY dari Script Properties tanpa setting manual:
+const DEFAULT_APPS_SCRIPT_URL = "";
+const IS_MOBILE = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+window.addEventListener('error', (e) => { console.warn('Recovered UI error:', e.message); });
+window.addEventListener('unhandledrejection', (e) => { console.warn('Recovered async error:', e.reason); });
+
 function safeNum(val, fallback = 0, min = -1000, max = 1000) {
     const n = Number(val);
     if (!Number.isFinite(n)) return fallback;
@@ -699,8 +723,18 @@ function closeModal(id) {
 }
 
 function openApiKeyModal() {
+    document.getElementById('appsScriptUrlInput').value = getAppsScriptUrl();
     document.getElementById('apiKeyInput').value = getApiKey();
     document.getElementById('apiKeyModal').classList.remove('hidden');
+}
+
+function getAppsScriptUrl() {
+    try {
+        const saved = (localStorage.getItem('rk_apps_script_url') || '').trim();
+        return saved || DEFAULT_APPS_SCRIPT_URL.trim();
+    } catch (e) {
+        return DEFAULT_APPS_SCRIPT_URL.trim();
+    }
 }
 
 function getApiKey() {
@@ -708,10 +742,58 @@ function getApiKey() {
 }
 
 function saveApiKey() {
+    const scriptUrl = document.getElementById('appsScriptUrlInput').value.trim();
     const k = document.getElementById('apiKeyInput').value.trim();
-    try { localStorage.setItem('rk_gemini_api_key', k); } catch (e) {}
+    try {
+        localStorage.setItem('rk_apps_script_url', scriptUrl);
+        localStorage.setItem('rk_gemini_api_key', k);
+    } catch (e) {}
     closeModal('apiKeyModal');
-    showToast(k ? 'Gemini API Key tersimpan!' : 'API Key dikosongkan.', 'success');
+    showToast(scriptUrl ? 'URL Apps Script Proxy tersimpan!' : (k ? 'Gemini API Key tersimpan!' : 'Pengaturan AI dikosongkan.'), 'success');
+}
+
+function copyAppsScriptCode() {
+    const snippet = `// Tambahkan ke file Code.gs pada Google Apps Script Anda.
+// Simpan API Key di: Project Settings -> Script Properties -> GEMINI_API_KEY
+function doPost(e) {
+  try {
+    const req = JSON.parse(e.postData.contents || '{}');
+    if (req.action === 'gemini') {
+      const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+      if (!apiKey) {
+        return ContentService.createTextOutput(JSON.stringify({ error: { message: 'GEMINI_API_KEY belum diisi di Script Properties.' } }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      const model = req.model || 'gemini-3-flash-preview';
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey);
+      const resp = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify(req.payload),
+        muteHttpExceptions: true
+      });
+      return ContentService.createTextOutput(resp.getContentText())
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ error: { message: String(err) } }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+    const ta = document.createElement('textarea');
+    ta.value = snippet;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showToast('Kode Proxy Apps Script berhasil disalin!', 'success');
+    } catch (e) {
+        showToast('Gagal menyalin otomatis.', 'error');
+    }
+    document.body.removeChild(ta);
 }
 
 function openProjectModal() {
@@ -951,7 +1033,10 @@ function setViewMode(mode) {
 
     setTimeout(() => {
         resize2DCanvas();
-        resize3DCanvas();
+        if (mode !== '2d') {
+            resize3DCanvas();
+            rebuild3DScene();
+        }
         draw2D();
     }, 30);
 }
@@ -1858,7 +1943,7 @@ canvas2D.addEventListener('pointermove', (e) => {
             pointerWorld = sp;
             if (drag2D.end === 1) { w.x1 = sp.x; w.y1 = sp.y; }
             else { w.x2 = sp.x; w.y2 = sp.y; }
-            draw2D(); rebuild3DScene();
+            draw2D(); schedule3DRebuild();
         }
     } else if (drag2D.mode === 'wall_move') {
         const w = f.walls.find(x => x.id === drag2D.id);
@@ -1866,19 +1951,19 @@ canvas2D.addEventListener('pointermove', (e) => {
             const dx = snapVal(wpt.x - drag2D.startX), dy = snapVal(wpt.y - drag2D.startY);
             w.x1 = +(drag2D.ox1 + dx).toFixed(2); w.y1 = +(drag2D.oy1 + dy).toFixed(2);
             w.x2 = +(drag2D.ox2 + dx).toFixed(2); w.y2 = +(drag2D.oy2 + dy).toFixed(2);
-            draw2D(); rebuild3DScene();
+            draw2D(); schedule3DRebuild();
         }
     } else if (drag2D.mode === 'furniture') {
         const it = f.furniture.find(x => x.id === drag2D.id);
         if (it && !it.locked) {
             it.x = snapVal(wpt.x - drag2D.ox); it.y = snapVal(wpt.y - drag2D.oy);
-            draw2D(); rebuild3DScene();
+            draw2D(); schedule3DRebuild();
         }
     } else if (drag2D.mode === 'zone') {
         const z = f.floorZones.find(x => x.id === drag2D.id);
         if (z && !z.locked) {
             z.x = snapVal(wpt.x - drag2D.ox); z.y = snapVal(wpt.y - drag2D.oy);
-            draw2D(); rebuild3DScene();
+            draw2D(); schedule3DRebuild();
         }
     } else if (drag2D.mode === 'opening') {
         const op = f.openings.find(x => x.id === drag2D.id);
@@ -1886,7 +1971,7 @@ canvas2D.addEventListener('pointermove', (e) => {
         if (op && w && !op.locked) {
             const res = pointSegDist(wpt.x, wpt.y, w.x1, w.y1, w.x2, w.y2);
             op.t = Math.max(0.08, Math.min(0.92, +res.t.toFixed(3)));
-            draw2D(); rebuild3DScene();
+            draw2D(); schedule3DRebuild();
         }
     } else if (drag2D.mode === 'bg_move') {
         state.bgImage.x = +(drag2D.ox + (wpt.x - drag2D.startX)).toFixed(2);
@@ -1939,10 +2024,10 @@ function init3D() {
     scene.background = new THREE.Color(0x0f0f12);
 
     camera = new THREE.PerspectiveCamera(45, (container.clientWidth || 600) / (container.clientHeight || 400), 0.1, 200);
-    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'default', preserveDrawingBuffer: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+    renderer.shadowMap.enabled = !IS_MOBILE;
+    if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -1954,12 +2039,14 @@ function init3D() {
         rebuild3DScene();
     });
 
-    ambLight = new THREE.AmbientLight(0xffffff, 0.7);
+    ambLight = new THREE.AmbientLight(0xffffff, 0.72);
     scene.add(ambLight);
-    dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    dirLight = new THREE.DirectionalLight(0xffffff, 0.92);
     dirLight.position.set(12, 18, 10);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
+    if (renderer.shadowMap.enabled) {
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.set(1024, 1024);
+    }
     scene.add(dirLight);
 
     const grid = new THREE.GridHelper(60, 60, 0x2c2c34, 0x1b1b20);
@@ -2108,40 +2195,80 @@ function buildProceduralFurniture(it) {
     } else if (it.kind === 'stairs') {
         const steps = 11;
         for (let i = 0; i < steps; i++) {
-            const sh = h / steps;
-            box(w, sh, d / steps, mainMat, 0, sh * (i + 0.5), -d / 2 + (d / steps) * (i + 0.5));
+            const sh = (h / steps) * (i + 1);
+            const sd = d / steps;
+            box(w, sh, sd, mainMat, 0, sh / 2, -d / 2 + sd * (i + 0.5));
         }
-    } else if (it.kind === 'car') {
-        box(w, h * 0.45, d, mainMat, 0, h * 0.32, 0);
-        box(w * 0.84, h * 0.38, d * 0.52, glassMat, 0, h * 0.72, -d * 0.05);
     } else if (it.kind === 'plant') {
-        const pot = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.35, w * 0.26, h * 0.32, 12), lightMat);
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.38, w * 0.28, h * 0.32, 12), darkMat);
         pot.position.y = h * 0.16; g.add(pot);
         const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(w * 0.48), mainMat);
         foliage.position.y = h * 0.68; g.add(foliage);
-    } else if (it.isLight) {
-        const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfbbf24, emissiveIntensity: state.lighting === 'night' ? 1.5 : 0.4 });
+    } else if (it.kind === 'car') {
+        box(w, h * 0.45, d, mainMat, 0, h * 0.34, 0);
+        box(w * 0.86, h * 0.42, d * 0.52, glassMat, 0, h * 0.72, -d * 0.04);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 14), darkMat);
+            wheel.rotation.z = Math.PI / 2;
+            wheel.position.set(sx * (w * 0.48), 0.3, sz * (d * 0.32));
+            g.add(wheel);
+        });
+    } else if (it.kind === 'pendant' || it.kind === 'downlight' || it.kind === 'floorlamp') {
+        const bulbMat = new THREE.MeshStandardMaterial({ color: it.color || '#fde68a', emissive: it.color || '#fbbf24', emissiveIntensity: state.lighting === 'night' ? 1.5 : 0.4 });
         if (it.kind === 'floorlamp') {
-            box(0.04, h * 0.85, 0.04, darkMat, 0, h * 0.425, 0);
-            const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.28, 14), bulbMat);
-            shade.position.y = h * 0.88; g.add(shade);
+            box(0.05, h * 0.85, 0.05, darkMat, 0, h * 0.425, 0);
+            const shade = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.35, w * 0.45, 0.28, 14), bulbMat);
+            shade.position.y = h - 0.14; g.add(shade);
         } else {
-            const lamp = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.45, w * 0.45, h, 16), bulbMat);
+            const lamp = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.45, w * 0.45, h, 14), bulbMat);
             lamp.position.y = h / 2; g.add(lamp);
         }
-        const ptLight = new THREE.PointLight(0xffd27d, state.lighting === 'night' ? 1.4 : (state.lighting === 'warm' ? 0.6 : 0.15), 7);
-        ptLight.position.set(0, it.kind === 'floorlamp' ? h * 0.85 : -0.1, 0);
-        g.add(ptLight);
+        if (it.isLight && !IS_MOBILE) {
+            const ptLight = new THREE.PointLight(0xffe4a0, state.lighting === 'night' ? 1.2 : 0.35, 7);
+            ptLight.position.set(0, h * 0.5, 0);
+            g.add(ptLight);
+        }
     } else {
         box(w, h, d, mainMat, 0, h / 2, 0);
     }
     return g;
 }
 
+let rebuild3DRaf = null;
+function schedule3DRebuild() {
+    if (state.viewMode === '2d') return; // Hemat RAM/GPU di HP saat mode 2D
+    if (rebuild3DRaf) return;
+    rebuild3DRaf = requestAnimationFrame(() => {
+        rebuild3DRaf = null;
+        rebuild3DScene();
+    });
+}
+
+function disposeObject3D(obj) {
+    if (!obj) return;
+    obj.traverse((child) => {
+        if (child.isMesh) {
+            // Jangan dispose geometry/material milik cache GLB bersama
+            if (!child.userData?.isSharedGlb) {
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) {
+                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                    else child.material.dispose();
+                }
+            }
+        }
+    });
+}
+
 function rebuild3DScene() {
     if (!rootGroup) return;
+    if (state.viewMode === '2d') return; // Tunda rebuild 3D hingga panel 3D/Split dibuka
     try {
-        while (rootGroup.children.length) rootGroup.remove(rootGroup.children[0]);
+        while (rootGroup.children.length) {
+            const child = rootGroup.children[0];
+            rootGroup.remove(child);
+            disposeObject3D(child);
+        }
         wallMeshes3D = [];
         furnMeshes3D = [];
 
@@ -2308,6 +2435,7 @@ function loadGlbAsync(url) {
         model.scale.setScalar(1.2 / maxD);
         const box2 = new THREE.Box3().setFromObject(model);
         model.position.y -= box2.min.y;
+        model.traverse((c) => { if (c.isMesh) c.userData.isSharedGlb = true; });
         glbCache.set(url, model);
         rebuild3DScene();
     }, undefined, () => { glbCache.delete(url); });
@@ -2357,7 +2485,7 @@ function setup3DInteractions(dom) {
             if (raycaster.ray.intersectPlane(floorPlane, pt)) {
                 drag3D.item.x = snapVal(pt.x);
                 drag3D.item.y = snapVal(pt.z);
-                draw2D(); rebuild3DScene();
+                draw2D(); schedule3DRebuild();
             }
         }
     });
@@ -2376,7 +2504,7 @@ function setup3DInteractions(dom) {
 
 function animate3D() {
     requestAnimationFrame(animate3D);
-    if (!renderer || !scene || !camera) return;
+    if (!renderer || !scene || !camera || state.viewMode === '2d') return;
     if (state.autoOrbit) { orbit.theta += 0.006; updateCamera3D(); }
     // Auto-Cutaway walls facing camera
     wallMeshes3D.forEach(entry => {
@@ -2391,9 +2519,9 @@ function animate3D() {
 }
 
 // ============================================================
-// 7. INSPECTOR & QUICK ACTION BAR
+// 7. INSPECTOR, QUICK ACTION BAR & SELECTION CONTROLS
 // ============================================================
-function getSelectedObj() {
+function getSelectedObject() {
     if (!state.selected) return null;
     const f = curFloor();
     if (state.selected.kind === 'wall') return f.walls.find(x => x.id === state.selected.id);
@@ -2405,314 +2533,503 @@ function getSelectedObj() {
 
 function deselectAll() {
     state.selected = null;
-    updateInspector(); updateQuickBar(); draw2D();
+    updateInspector();
+    updateQuickBar();
+    draw2D();
 }
 
 function updateQuickBar() {
     const bar = document.getElementById('quickActionBar');
-    const obj = getSelectedObj();
-    if (!obj || !state.selected) { bar.classList.add('hidden'); return; }
+    const obj = getSelectedObject();
+    if (!bar) return;
+    if (!obj) { bar.classList.add('hidden'); return; }
     bar.classList.remove('hidden');
 
     const k = state.selected.kind;
-    document.getElementById('qBtnLock').innerHTML = obj.locked
-        ? '<i data-lucide="unlock" class="w-3.5 h-3.5 text-amber-300"></i> Buka'
-        : '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci';
-    document.getElementById('qBtnHinge').classList.toggle('hidden', !(k === 'opening' && obj.type === 'door'));
-    document.getElementById('qBtnSwing').classList.toggle('hidden', !(k === 'opening' && obj.type === 'door'));
-    document.getElementById('qBtnRotate').classList.toggle('hidden', k !== 'furniture');
-    document.getElementById('qBtnDup').classList.toggle('hidden', k !== 'furniture');
+    const lockBtn = document.getElementById('qBtnLock');
+    if (lockBtn) {
+        lockBtn.innerHTML = obj.locked
+            ? '<i data-lucide="unlock" class="w-3.5 h-3.5"></i> Buka'
+            : '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci';
+        lockBtn.className = obj.locked
+            ? 'btn-pill px-2.5 py-1.5 text-xs bg-amber-500 text-charcoal-950 font-semibold'
+            : 'btn-pill px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100';
+    }
+    document.getElementById('qBtnHinge')?.classList.toggle('hidden', !(k === 'opening' && obj.type === 'door'));
+    document.getElementById('qBtnSwing')?.classList.toggle('hidden', !(k === 'opening' && obj.type === 'door'));
+    document.getElementById('qBtnRotate')?.classList.toggle('hidden', k !== 'furniture');
+    document.getElementById('qBtnDup')?.classList.toggle('hidden', k !== 'furniture');
     refreshIcons();
 }
 
 function toggleSelectedLock() {
-    const obj = getSelectedObj();
+    const obj = getSelectedObject();
     if (!obj) return;
     obj.locked = !obj.locked;
     pushHistory(); syncAllViews();
-    showToast(obj.locked ? 'Objek dikunci (anti-geser).' : 'Kunci objek dibuka.');
+    showToast(obj.locked ? 'Objek dikunci.' : 'Kunci objek dibuka.');
 }
 
-function lockAllWalls(flag) {
-    curFloor().walls.forEach(w => w.locked = flag);
+function lockAllWalls(locked) {
+    curFloor().walls.forEach(w => w.locked = locked);
     pushHistory(); syncAllViews();
-    showToast(flag ? 'Semua dinding dikunci!' : 'Kunci semua dinding dibuka.');
+    showToast(locked ? 'Semua dinding dikunci.' : 'Semua dinding dibuka kuncinya.');
 }
 
 function flipSelectedDoorHinge() {
-    const op = getSelectedObj();
-    if (!op || state.selected?.kind !== 'opening') return;
-    op.hinge = (op.hinge || 1) * -1;
-    pushHistory(); syncAllViews();
+    const obj = getSelectedObject();
+    if (state.selected?.kind === 'opening' && obj) {
+        obj.hinge = obj.hinge === -1 ? 1 : -1;
+        pushHistory(); syncAllViews();
+    }
 }
 
 function flipSelectedDoorSwing() {
-    const op = getSelectedObj();
-    if (!op || state.selected?.kind !== 'opening') return;
-    op.swing = (op.swing || 1) * -1;
-    pushHistory(); syncAllViews();
+    const obj = getSelectedObject();
+    if (state.selected?.kind === 'opening' && obj) {
+        obj.swing = obj.swing === -1 ? 1 : -1;
+        pushHistory(); syncAllViews();
+    }
 }
 
 function rotateSelected(deg) {
-    const it = getSelectedObj();
-    if (!it || state.selected?.kind !== 'furniture' || it.locked) return;
-    it.rot = ((it.rot || 0) + deg) % 360;
-    pushHistory(); syncAllViews();
+    const obj = getSelectedObject();
+    if (state.selected?.kind === 'furniture' && obj) {
+        if (obj.locked) return showToast('Furnitur terkunci.');
+        obj.rot = ((obj.rot || 0) + deg) % 360;
+        pushHistory(); syncAllViews();
+    }
 }
 
 function duplicateSelected() {
-    const it = getSelectedObj();
-    if (!it || state.selected?.kind !== 'furniture') return;
-    const copy = { ...it, id: uid('f'), x: it.x + 0.5, y: it.y + 0.5, locked: false };
-    curFloor().furniture.push(copy);
-    state.selected = { kind: 'furniture', id: copy.id };
-    pushHistory(); syncAllViews();
+    const obj = getSelectedObject();
+    if (state.selected?.kind === 'furniture' && obj) {
+        const copy = { ...obj, id: uid('f'), x: +(obj.x + 0.4).toFixed(2), y: +(obj.y + 0.4).toFixed(2), locked: false };
+        curFloor().furniture.push(copy);
+        state.selected = { kind: 'furniture', id: copy.id };
+        pushHistory(); syncAllViews();
+        showToast('Furnitur diduplikasi.');
+    }
 }
 
 function deleteSelected() {
-    const obj = getSelectedObj();
+    const obj = getSelectedObject();
     if (!obj) return;
-    if (obj.locked) return showToast('Objek terkunci! Buka kunci dulu sebelum menghapus.');
+    if (obj.locked) return showToast('Objek terkunci. Buka kunci dulu untuk menghapus.');
     const f = curFloor();
-    const k = state.selected.kind, id = state.selected.id;
-    if (k === 'wall') { f.walls = f.walls.filter(x => x.id !== id); f.openings = f.openings.filter(o => o.wallId !== id); }
-    else if (k === 'opening') f.openings = f.openings.filter(x => x.id !== id);
-    else if (k === 'furniture') f.furniture = f.furniture.filter(x => x.id !== id);
-    else if (k === 'zone') f.floorZones = f.floorZones.filter(x => x.id !== id);
+    const k = state.selected.kind;
+    if (k === 'wall') {
+        f.walls = f.walls.filter(x => x.id !== obj.id);
+        f.openings = f.openings.filter(x => x.wallId !== obj.id);
+    } else if (k === 'opening') {
+        f.openings = f.openings.filter(x => x.id !== obj.id);
+    } else if (k === 'furniture') {
+        f.furniture = f.furniture.filter(x => x.id !== obj.id);
+    } else if (k === 'zone') {
+        f.floorZones = f.floorZones.filter(x => x.id !== obj.id);
+    }
     state.selected = null;
     pushHistory(); syncAllViews();
 }
 
+function updateSelectedProp(prop, val, isNum = false) {
+    const obj = getSelectedObject();
+    if (!obj) return;
+    obj[prop] = isNum ? safeNum(val, obj[prop], -100, 100) : val;
+    if (prop === 'w' && state.selected?.kind === 'furniture' && obj.w < 0.15) obj.w = 0.15;
+    if (prop === 'd' && state.selected?.kind === 'furniture' && obj.d < 0.15) obj.d = 0.15;
+    if (prop === 'h' && state.selected?.kind === 'furniture' && obj.h < 0.02) obj.h = 0.02;
+    pushHistory(); draw2D(); rebuild3DScene();
+}
+
+function scaleFurnitureProportional(factor) {
+    const obj = getSelectedObject();
+    if (state.selected?.kind !== 'furniture' || !obj || obj.locked) return;
+    obj.w = +Math.max(0.15, obj.w * factor).toFixed(2);
+    obj.d = +Math.max(0.15, obj.d * factor).toFixed(2);
+    obj.h = +Math.max(0.05, obj.h * factor).toFixed(2);
+    pushHistory(); syncAllViews();
+}
+
+function updateGlobalWallDims(prop, val) {
+    const v = safeNum(val, prop === 'height' ? 2.8 : 0.15, prop === 'height' ? 1 : 0.05, prop === 'height' ? 6 : 0.5);
+    if (prop === 'height') state.globalWallHeight = v;
+    else state.globalWallThickness = v;
+    curFloor().walls.forEach(w => w[prop] = v);
+    pushHistory(); syncAllViews();
+}
+
 function updateInspector() {
-    const title = document.getElementById('inspectorTitle');
-    const body = document.getElementById('inspectorBody');
+    const titleEl = document.getElementById('inspectorTitle');
+    const bodyEl = document.getElementById('inspectorBody');
     const closeBtn = document.getElementById('btnCloseInspector');
+    if (!titleEl || !bodyEl) return;
+
     const f = curFloor();
-    const obj = getSelectedObj();
+    const obj = getSelectedObject();
 
     if (!obj) {
-        title.textContent = `Properti ${f.name}`;
-        closeBtn.classList.add('hidden');
-        const totalArea = f.floorZones.reduce((s, z) => s + z.w * z.d, 0);
-        body.innerHTML = `
-            <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-1.5">
+        titleEl.textContent = `Properti ${f.name}`;
+        if (closeBtn) closeBtn.classList.add('hidden');
+        const totalArea = f.floorZones.reduce((acc, z) => acc + (z.w * z.d), 0);
+        bodyEl.innerHTML = `
+            <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
                 <div class="flex justify-between"><span class="text-zinc-400">Dinding</span><span class="font-semibold text-white">${f.walls.length} segmen</span></div>
                 <div class="flex justify-between"><span class="text-zinc-400">Furnitur</span><span class="font-semibold text-white">${f.furniture.length} item</span></div>
                 <div class="flex justify-between"><span class="text-zinc-400">Luas Zona Lantai</span><span class="font-semibold text-white">${totalArea.toFixed(1)} m²</span></div>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="lockAllWalls(true)" class="btn-pill py-2 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-amber-300"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci Dinding</button>
-                <button onclick="lockAllWalls(false)" class="btn-pill py-2 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200"><i data-lucide="unlock" class="w-3.5 h-3.5"></i> Buka Kunci</button>
+                <button onclick="lockAllWalls(true)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci Dinding</button>
+                <button onclick="lockAllWalls(false)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200"><i data-lucide="unlock" class="w-3.5 h-3.5"></i> Buka Kunci</button>
             </div>
             <div class="space-y-2">
                 <div>
-                    <label class="text-[11px] text-zinc-400">Tinggi Dinding Global (m)</label>
-                    <input type="number" step="0.1" value="${state.globalWallHeight}" onchange="state.globalWallHeight=safeNum(this.value,2.8,1,6);curFloor().walls.forEach(w=>w.height=state.globalWallHeight);pushHistory();rebuild3DScene();" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
+                    <label class="text-[11px] text-zinc-400 block mb-1">Tinggi Dinding Global (m)</label>
+                    <input type="number" step="0.1" value="${state.globalWallHeight}" onchange="updateGlobalWallDims('height', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-xs text-white">
                 </div>
                 <div>
-                    <label class="text-[11px] text-zinc-400">Ketebalan Dinding (m)</label>
-                    <input type="number" step="0.01" value="${state.globalWallThickness}" onchange="state.globalWallThickness=safeNum(this.value,0.15,0.05,0.5);curFloor().walls.forEach(w=>w.thickness=state.globalWallThickness);pushHistory();syncAllViews();" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
+                    <label class="text-[11px] text-zinc-400 block mb-1">Ketebalan Dinding (m)</label>
+                    <input type="number" step="0.01" value="${state.globalWallThickness}" onchange="updateGlobalWallDims('thickness', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-xs text-white">
                 </div>
             </div>
-            <p class="text-[11px] text-zinc-500 leading-relaxed">Klik dinding, pintu, jendela, zona lantai, atau furnitur di 2D/3D untuk mengedit propertinya.</p>
+            <p class="text-[11px] text-zinc-500">Klik dinding, furnitur, pintu, atau zona lantai di 2D/3D untuk mengedit propertinya.</p>
         `;
         refreshIcons();
         return;
     }
 
-    closeBtn.classList.remove('hidden');
+    if (closeBtn) closeBtn.classList.remove('hidden');
     const k = state.selected.kind;
 
     if (k === 'wall') {
         const len = Math.hypot(obj.x2 - obj.x1, obj.y2 - obj.y1);
-        title.textContent = 'Edit Dinding';
-        body.innerHTML = `
-            <div class="space-y-2.5">
-                <div class="flex justify-between p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800">
-                    <span class="text-zinc-400">Panjang</span><span class="font-bold text-white">${len.toFixed(2)} m</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="text-[10px] text-zinc-400">Tinggi (m)</label><input type="number" step="0.1" value="${obj.height}" onchange="updateSelProp('height', safeNum(this.value,2.8,0.5,6))" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                    <div><label class="text-[10px] text-zinc-400">Tebal (m)</label><input type="number" step="0.02" value="${obj.thickness}" onchange="updateSelProp('thickness', safeNum(this.value,0.15,0.05,0.6))" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                </div>
-                <div>
-                    <label class="text-[10px] text-zinc-400">Mode Warna Dinding</label>
-                    <select onchange="updateSelProp('colorMode', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
-                        <option value="single" ${obj.colorMode === 'single' ? 'selected' : ''}>1 Warna Polos</option>
-                        <option value="twotone" ${obj.colorMode === 'twotone' ? 'selected' : ''}>Two-Tone (Atas & Bawah)</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="text-[10px] text-zinc-400">Warna Utama</label><input type="color" value="${obj.color}" onchange="updateSelProp('color', this.value)" class="w-full h-8 mt-1 rounded-lg bg-charcoal-950 border border-zinc-700"></div>
-                    ${obj.colorMode === 'twotone' ? `<div><label class="text-[10px] text-zinc-400">Warna Bawah</label><input type="color" value="${obj.color2}" onchange="updateSelProp('color2', this.value)" class="w-full h-8 mt-1 rounded-lg bg-charcoal-950 border border-zinc-700"></div>` : ''}
-                </div>
-                <button onclick="deleteSelected()" class="btn-pill w-full py-2 text-xs bg-red-950/70 text-red-300 border border-red-900">Hapus Dinding</button>
+        titleEl.textContent = 'Edit Dinding';
+        bodyEl.innerHTML = `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800">
+                <span class="text-zinc-400">Panjang</span><span class="font-bold text-white">${len.toFixed(2)} m</span>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-[10px] text-zinc-400">Tinggi (m)</label><input type="number" step="0.1" value="${obj.height}" onchange="updateSelectedProp('height', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+                <div><label class="text-[10px] text-zinc-400">Tebal (m)</label><input type="number" step="0.01" value="${obj.thickness}" onchange="updateSelectedProp('thickness', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-[10px] text-zinc-400">Mode Warna Dinding</label>
+                <select onchange="updateSelectedProp('colorMode', this.value); updateInspector();" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
+                    <option value="single" ${obj.colorMode !== 'twotone' ? 'selected' : ''}>Satu Warna</option>
+                    <option value="twotone" ${obj.colorMode === 'twotone' ? 'selected' : ''}>Two-Tone (Atas / Bawah)</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-[10px] text-zinc-400">Warna Utama</label><input type="color" value="${obj.color || '#e4e4e7'}" onchange="updateSelectedProp('color', this.value)" class="w-full h-8 rounded-lg bg-charcoal-950 border border-zinc-700"></div>
+                ${obj.colorMode === 'twotone' ? `<div><label class="text-[10px] text-zinc-400">Warna Bawah</label><input type="color" value="${obj.color2 || '#27272a'}" onchange="updateSelectedProp('color2', this.value)" class="w-full h-8 rounded-lg bg-charcoal-950 border border-zinc-700"></div>` : ''}
+            </div>
+            ${obj.colorMode === 'twotone' ? `<div><label class="text-[10px] text-zinc-400">Tinggi Garis Two-Tone (m)</label><input type="number" step="0.1" value="${obj.splitH || 1.1}" onchange="updateSelectedProp('splitH', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>` : ''}
         `;
     } else if (k === 'opening') {
-        title.textContent = obj.type === 'door' ? 'Edit Pintu' : 'Edit Jendela';
-        body.innerHTML = `
-            <div class="space-y-2.5">
-                ${obj.type === 'door' ? `
-                <div>
-                    <label class="text-[10px] text-zinc-400">Model Pintu</label>
-                    <select onchange="updateSelProp('style', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
-                        <option value="single" ${obj.style === 'single' ? 'selected' : ''}>1 Daun Pintu</option>
-                        <option value="double" ${obj.style === 'double' ? 'selected' : ''}>2 Pintu Besar</option>
-                        <option value="sliding" ${obj.style === 'sliding' ? 'selected' : ''}>Pintu Geser Kaca</option>
-                        <option value="arch" ${obj.style === 'arch' ? 'selected' : ''}>Bukaan Polos</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5">
-                    <button onclick="flipSelectedDoorHinge()" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 border border-zinc-700">Tukar Engsel</button>
-                    <button onclick="flipSelectedDoorSwing()" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 border border-zinc-700">Balik Arah</button>
-                </div>
-                <div>
-                    <label class="text-[10px] text-zinc-400">Sudut Bukaan 3D (${obj.openAngle}°)</label>
-                    <input type="range" min="0" max="110" value="${obj.openAngle}" oninput="updateSelProp('openAngle', Number(this.value))" class="w-full mt-1">
-                </div>` : ''}
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="text-[10px] text-zinc-400">Lebar (m)</label><input type="number" step="0.1" value="${obj.w}" onchange="updateSelProp('w', safeNum(this.value,0.9,0.4,4))" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                    <div><label class="text-[10px] text-zinc-400">Tinggi (m)</label><input type="number" step="0.1" value="${obj.h}" onchange="updateSelProp('h', safeNum(this.value,2.1,0.4,3))" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                </div>
-                <div>
-                    <label class="text-[10px] text-zinc-400">Warna Kusen/Daun</label>
-                    <input type="color" value="${obj.color}" onchange="updateSelProp('color', this.value)" class="w-full h-8 mt-1 rounded-lg bg-charcoal-950 border border-zinc-700">
-                </div>
-                <button onclick="deleteSelected()" class="btn-pill w-full py-2 text-xs bg-red-950/70 text-red-300 border border-red-900">Hapus</button>
+        titleEl.textContent = obj.type === 'door' ? 'Edit Pintu' : 'Edit Jendela';
+        bodyEl.innerHTML = `
+            ${obj.type === 'door' ? `
+            <div class="space-y-1.5">
+                <label class="text-[10px] text-zinc-400">Model Pintu</label>
+                <select onchange="updateSelectedProp('style', this.value); updateInspector();" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
+                    <option value="single" ${obj.style === 'single' ? 'selected' : ''}>1 Daun Standar</option>
+                    <option value="double" ${obj.style === 'double' ? 'selected' : ''}>2 Pintu Besar</option>
+                    <option value="sliding" ${obj.style === 'sliding' ? 'selected' : ''}>Pintu Geser Kaca</option>
+                    <option value="arch" ${obj.style === 'arch' ? 'selected' : ''}>Bukaan Polos</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="flipSelectedDoorHinge()" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Tukar Engsel</button>
+                <button onclick="flipSelectedDoorSwing()" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Balik Arah</button>
+            </div>
+            <div>
+                <label class="text-[10px] text-zinc-400 flex justify-between"><span>Sudut Bukaan 3D</span><span>${obj.openAngle || 35}°</span></label>
+                <input type="range" min="0" max="110" value="${obj.openAngle || 35}" oninput="updateSelectedProp('openAngle', this.value, true)" class="w-full">
+            </div>` : ''}
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-[10px] text-zinc-400">Lebar (m)</label><input type="number" step="0.05" value="${obj.w}" onchange="updateSelectedProp('w', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+                <div><label class="text-[10px] text-zinc-400">Tinggi (m)</label><input type="number" step="0.05" value="${obj.h}" onchange="updateSelectedProp('h', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+            </div>
+            <div>
+                <label class="text-[10px] text-zinc-400">Posisi di Dinding (${Math.round(obj.t * 100)}%)</label>
+                <input type="range" min="0.08" max="0.92" step="0.01" value="${obj.t}" oninput="updateSelectedProp('t', this.value, true)" class="w-full">
+            </div>
+            <div><label class="text-[10px] text-zinc-400">Warna Kusen/Daun</label><input type="color" value="${obj.color || '#78350f'}" onchange="updateSelectedProp('color', this.value)" class="w-full h-8 rounded-lg bg-charcoal-950 border border-zinc-700"></div>
+        `;
+    } else if (k === 'zone') {
+        titleEl.textContent = 'Edit Zona Lantai';
+        bodyEl.innerHTML = `
+            <div><label class="text-[10px] text-zinc-400">Nama Zona</label><input type="text" value="${obj.name}" onchange="updateSelectedProp('name', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-[10px] text-zinc-400">Lebar X (m)</label><input type="number" step="0.1" value="${obj.w}" onchange="updateSelectedProp('w', this.value, true); updateInspector();" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+                <div><label class="text-[10px] text-zinc-400">Panjang Y (m)</label><input type="number" step="0.1" value="${obj.d}" onchange="updateSelectedProp('d', this.value, true); updateInspector();" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+            </div>
+            <div>
+                <label class="text-[10px] text-zinc-400">Material Lantai</label>
+                <select onchange="updateSelectedProp('material', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
+                    <option value="oak" ${obj.material === 'oak' ? 'selected' : ''}>Kayu Oak</option>
+                    <option value="marble" ${obj.material === 'marble' ? 'selected' : ''}>Marmer / Keramik</option>
+                    <option value="concrete" ${obj.material === 'concrete' ? 'selected' : ''}>Beton / Carport</option>
+                    <option value="grass" ${obj.material === 'grass' ? 'selected' : ''}>Rumput Taman</option>
+                    <option value="darkwood" ${obj.material === 'darkwood' ? 'selected' : ''}>Walnut Gelap</option>
+                </select>
             </div>
         `;
     } else if (k === 'furniture') {
-        title.textContent = obj.name;
-        body.innerHTML = `
-            <div class="space-y-2.5">
-                ${obj.kind === 'gate' ? `
-                <div>
-                    <label class="text-[10px] text-zinc-400">Desain Pagar Gerbang</label>
-                    <select onchange="updateSelProp('gateStyle', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
-                        <option value="sliding_minimal" ${obj.gateStyle === 'sliding_minimal' ? 'selected' : ''}>Geser Minimalis</option>
-                        <option value="folding_iron" ${obj.gateStyle === 'folding_iron' ? 'selected' : ''}>Lipat Besi</option>
-                        <option value="wood_wpc" ${obj.gateStyle === 'wood_wpc' ? 'selected' : ''}>Kayu WPC Modern</option>
-                        <option value="double_swing" ${obj.gateStyle === 'double_swing' ? 'selected' : ''}>2 Daun Klasik</option>
-                    </select>
-                </div>` : ''}
-                <div class="grid grid-cols-3 gap-1.5">
-                    <div><label class="text-[10px] text-zinc-400">Lebar</label><input type="number" step="0.1" value="${obj.w}" onchange="updateSelProp('w', safeNum(this.value,1,0.15,20))" class="w-full mt-1 px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                    <div><label class="text-[10px] text-zinc-400">Dalam</label><input type="number" step="0.1" value="${obj.d}" onchange="updateSelProp('d', safeNum(this.value,1,0.15,20))" class="w-full mt-1 px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                    <div><label class="text-[10px] text-zinc-400">Tinggi</label><input type="number" step="0.1" value="${obj.h}" onchange="updateSelProp('h', safeNum(this.value,0.8,0.02,10))" class="w-full mt-1 px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                </div>
-                <div>
-                    <label class="text-[10px] text-zinc-400">Rotasi (${obj.rot}°)</label>
-                    <input type="range" min="0" max="360" step="15" value="${obj.rot}" oninput="updateSelProp('rot', Number(this.value))" class="w-full mt-1">
-                </div>
-                <div>
-                    <label class="text-[10px] text-zinc-400">Elevasi / Ketinggian dari Lantai (m)</label>
-                    <input type="number" step="0.1" value="${obj.elev || 0}" onchange="updateSelProp('elev', safeNum(this.value,0,0,4))" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
-                </div>
-                <div>
-                    <label class="text-[10px] text-zinc-400">Warna</label>
-                    <input type="color" value="${obj.color}" onchange="updateSelProp('color', this.value)" class="w-full h-8 mt-1 rounded-lg bg-charcoal-950 border border-zinc-700">
-                </div>
-                <button onclick="deleteSelected()" class="btn-pill w-full py-2 text-xs bg-red-950/70 text-red-300 border border-red-900">Hapus Furnitur</button>
+        titleEl.textContent = obj.name;
+        bodyEl.innerHTML = `
+            <div class="grid grid-cols-3 gap-1.5">
+                <div><label class="text-[10px] text-zinc-400">Lebar (m)</label><input type="number" step="0.05" value="${obj.w}" onchange="updateSelectedProp('w', this.value, true)" class="w-full px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+                <div><label class="text-[10px] text-zinc-400">Dalam (m)</label><input type="number" step="0.05" value="${obj.d}" onchange="updateSelectedProp('d', this.value, true)" class="w-full px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+                <div><label class="text-[10px] text-zinc-400">Tinggi (m)</label><input type="number" step="0.05" value="${obj.h}" onchange="updateSelectedProp('h', this.value, true)" class="w-full px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
             </div>
-        `;
-    } else if (k === 'zone') {
-        title.textContent = 'Edit Zona Lantai';
-        body.innerHTML = `
-            <div class="space-y-2.5">
-                <div><label class="text-[10px] text-zinc-400">Nama Zona</label><input type="text" value="${obj.name}" onchange="updateSelProp('name', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="text-[10px] text-zinc-400">Lebar X (m)</label><input type="number" step="0.1" value="${obj.w}" onchange="updateSelProp('w', safeNum(this.value,2,0.5,50))" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                    <div><label class="text-[10px] text-zinc-400">Panjang Y (m)</label><input type="number" step="0.1" value="${obj.d}" onchange="updateSelProp('d', safeNum(this.value,2,0.5,50))" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                </div>
-                <div>
-                    <label class="text-[10px] text-zinc-400">Material Lantai</label>
-                    <select onchange="updateSelProp('material', this.value)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
-                        <option value="oak" ${obj.material === 'oak' ? 'selected' : ''}>Kayu Oak</option>
-                        <option value="marble" ${obj.material === 'marble' ? 'selected' : ''}>Marmer / Keramik</option>
-                        <option value="concrete" ${obj.material === 'concrete' ? 'selected' : ''}>Beton / Carport</option>
-                        <option value="grass" ${obj.material === 'grass' ? 'selected' : ''}>Rumput Taman</option>
-                        <option value="darkwood" ${obj.material === 'darkwood' ? 'selected' : ''}>Walnut Gelap</option>
-                    </select>
-                </div>
-                <button onclick="deleteSelected()" class="btn-pill w-full py-2 text-xs bg-red-950/70 text-red-300 border border-red-900">Hapus Zona</button>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="scaleFurnitureProportional(0.9)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala -10%</button>
+                <button onclick="scaleFurnitureProportional(1.1)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala +10%</button>
             </div>
+            <div>
+                <label class="text-[10px] text-zinc-400 flex justify-between"><span>Rotasi</span><span>${Math.round(obj.rot || 0)}°</span></label>
+                <input type="range" min="0" max="355" step="5" value="${obj.rot || 0}" oninput="updateSelectedProp('rot', this.value, true)" class="w-full">
+            </div>
+            <div><label class="text-[10px] text-zinc-400">Ketinggian dari Lantai (m)</label><input type="number" step="0.05" value="${obj.elev || 0}" onchange="updateSelectedProp('elev', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+            ${obj.kind === 'gate' ? `
+            <div>
+                <label class="text-[10px] text-zinc-400">Model Pagar Carport</label>
+                <select onchange="updateSelectedProp('gateStyle', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
+                    <option value="sliding_minimal" ${obj.gateStyle === 'sliding_minimal' ? 'selected' : ''}>Geser Minimalis</option>
+                    <option value="folding_iron" ${obj.gateStyle === 'folding_iron' ? 'selected' : ''}>Lipat Besi</option>
+                    <option value="wood_wpc" ${obj.gateStyle === 'wood_wpc' ? 'selected' : ''}>Kayu WPC</option>
+                    <option value="double_swing" ${obj.gateStyle === 'double_swing' ? 'selected' : ''}>2 Daun Bukaan</option>
+                </select>
+            </div>` : ''}
+            <div><label class="text-[10px] text-zinc-400">Warna</label><input type="color" value="${obj.color || '#71717a'}" onchange="updateSelectedProp('color', this.value)" class="w-full h-8 rounded-lg bg-charcoal-950 border border-zinc-700"></div>
         `;
     }
     refreshIcons();
 }
 
-function updateSelProp(prop, val) {
-    const obj = getSelectedObj();
-    if (!obj) return;
-    obj[prop] = val;
-    pushHistory();
-    syncAllViews();
-}
-
 // ============================================================
-// 8. CATALOG, GITHUB .GLB SYNC & BULK UPLOAD
+// 8. CATALOG RENDERING & GITHUB .GLB SYNC
 // ============================================================
 function getAllCatalogItems() {
     return [...githubCatalog, ...customCatalog, ...BUILTIN_CATALOG];
 }
 
 function renderCatalog() {
-    const cats = ['Semua', 'SCANDIA 3D', 'Ruang Tamu', 'Kamar Tidur', 'Dapur', 'Kamar Mandi', 'Dekor & Lampu', 'Eksterior'];
-    const bar = document.getElementById('catalogCategoryBar');
-    if (bar) {
-        bar.innerHTML = cats.map(c => `
-            <button onclick="state.activeCategory='${c}';renderCatalog();" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold shrink-0 ${state.activeCategory === c ? 'bg-white text-charcoal-950' : 'bg-charcoal-800 text-zinc-300 border border-zinc-700'}">${c}</button>
+    const all = getAllCatalogItems();
+    const cats = ['Semua', ...new Set(all.map(c => c.cat))];
+    const catBar = document.getElementById('catalogCategoryBar');
+    if (catBar) {
+        catBar.innerHTML = cats.map(c => `
+            <button onclick="state.activeCategory='${c}'; renderCatalog()" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-semibold ${state.activeCategory === c ? 'bg-white text-charcoal-950' : 'bg-charcoal-800 text-zinc-300 border border-zinc-700'}">${c}</button>
         `).join('');
     }
     const q = (document.getElementById('catalogSearch')?.value || '').toLowerCase();
-    const items = getAllCatalogItems().filter(it => {
-        const matchCat = state.activeCategory === 'Semua' || it.cat === state.activeCategory;
-        const matchQ = !q || it.name.toLowerCase().includes(q) || it.cat.toLowerCase().includes(q);
-        return matchCat && matchQ;
-    });
+    const filtered = all.filter(it => (state.activeCategory === 'Semua' || it.cat === state.activeCategory) && it.name.toLowerCase().includes(q));
     const grid = document.getElementById('catalogGrid');
     if (!grid) return;
-    grid.innerHTML = items.map(it => `
+    grid.innerHTML = filtered.map(it => `
         <button onclick="addFurnitureFromCatalog('${it.id}')" class="p-2.5 rounded-xl bg-charcoal-950 hover:bg-charcoal-800 border border-zinc-800 text-left space-y-1 transition">
             <div class="text-[11px] font-semibold text-white leading-tight line-clamp-2">${it.name}</div>
-            <div class="text-[10px] text-zinc-400">${it.w}×${it.d}m • ${it.cat}</div>
+            <div class="text-[10px] text-zinc-400">${it.w}×${it.d}m ${it.glbUrl ? '• 3D' : ''}</div>
+            ${it.price ? `<div class="text-[10px] text-emerald-400 font-medium">Rp ${it.price.toLocaleString('id-ID')}</div>` : ''}
         </button>
-    `).join('') || '<p class="col-span-2 text-xs text-zinc-500 text-center py-6">Item tidak ditemukan.</p>';
+    `).join('') || '<p class="col-span-2 text-xs text-zinc-500 text-center py-4">Tidak ditemukan.</p>';
 }
 
 function addFurnitureFromCatalog(catId) {
-    const tpl = getAllCatalogItems().find(x => x.id === catId);
+    const tpl = getAllCatalogItems().find(c => c.id === catId);
     if (!tpl) return;
     const item = {
-        id: uid('f'), catId: tpl.id, name: tpl.name, kind: tpl.kind || 'sofa',
-        gateStyle: tpl.gateStyle || 'sliding_minimal', glbUrl: tpl.glbUrl || null,
-        x: snapVal(cam2D.x), y: snapVal(cam2D.y), w: tpl.w, d: tpl.d, h: tpl.h,
-        elev: tpl.elev || 0, rot: 0, color: tpl.color || '#71717a',
-        price: tpl.price || 0, isLight: !!tpl.isLight, locked: false
+        id: uid('f'), catId: tpl.id, name: tpl.name, kind: tpl.kind, gateStyle: tpl.gateStyle || 'sliding_minimal',
+        glbUrl: tpl.glbUrl || null, x: snapVal(cam2D.x), y: snapVal(cam2D.y),
+        w: tpl.w, d: tpl.d, h: tpl.h, elev: tpl.elev || 0, rot: 0,
+        color: tpl.color, price: tpl.price || 0, isLight: !!tpl.isLight, locked: false
     };
     curFloor().furniture.push(item);
     state.selected = { kind: 'furniture', id: item.id };
     pushHistory(); syncAllViews();
     if (window.innerWidth < 768) closeMobileDrawer();
-    showToast(`${tpl.name} ditambahkan!`);
+    showToast(`${tpl.name} ditambahkan ke denah!`, 'success');
 }
 
-async function syncGitHubCatalog(verbose = false) {
+async function syncGitHubCatalog(notify = false) {
     try {
         const res = await fetch('https://api.github.com/repos/scandiabotanisquarebogor-hue/katalog-3d/contents/');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const files = await res.json();
-        githubCatalog = files.filter(f => f.name && f.name.toLowerCase().endsWith('.glb')).map(f => ({
-            id: 'gh_' + f.name.replace(/[^a-z0-9]/gi, '_'),
-            name: f.name.replace(/\.glb$/i, '').replace(/[-_]/g, ' '),
-            cat: 'SCANDIA 3D', w: 1.4, d: 0.9, h: 0.9, color: '#a1a1aa', price: 2500000,
+        if (!Array.isArray(files)) return;
+        const glbs = files.filter(f => /\.(glb|gltf)$/i.test(f.name));
+        githubCatalog = glbs.map(f => ({
+            id: 'gh_' + f.sha.slice(0, 8),
+            name: f.name.replace(/\.(glb|gltf)$/i, '').replace(/[-_]+/g, ' '),
+            cat: 'SCANDIA 3D',
+            w: 1.2, d: 0.9, h: 0.9, color: '#a1a1aa', price: 0,
             kind: 'glb', glbUrl: f.download_url
         }));
         renderCatalog();
-        if (verbose) showToast(`Sinkronisasi ${githubCatalog.length} aset 3D SCANDIA berhasil!`, 'success');
+        if (notify) showToast(`Sinkronisasi GitHub selesai (${githubCatalog.length} aset .glb).`, 'success');
     } catch (e) {
-        if (verbose) showToast('Gagal memuat katalog GitHub.', 'error');
+        if (notify) showToast('Gagal sinkronisasi katalog GitHub.', 'error');
+    }
+}
+
+// ============================================================
+// 9. GEMINI AI (APPS SCRIPT PROXY + DIRECT FALLBACK)
+// ============================================================
+async function fetchWithRetry(url, opts, retries = 3) {
+    for (let i = 0; i < retries; i++) {
+        const res = await fetch(url, opts);
+        if (res.ok) return res;
+        if (res.status === 429 || res.status >= 500) {
+            await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+            continue;
+        }
+        if (res.status === 403 || res.status === 401) {
+            setTimeout(() => openApiKeyModal(), 400);
+            throw new Error('Perlu Apps Script Proxy atau Gemini API Key (klik ikon Kunci).');
+        }
+        const errTxt = await res.text().catch(() => '');
+        throw new Error(`Gemini API HTTP ${res.status}${errTxt ? ': ' + errTxt.slice(0, 90) : ''}`);
+    }
+    throw new Error('Server AI sibuk, coba lagi.');
+}
+
+async function requestGeminiPayload(model, payload) {
+    const scriptUrl = getAppsScriptUrl();
+    if (scriptUrl) {
+        // Gunakan text/plain agar Google Apps Script tidak memblokir CORS preflight
+        const res = await fetchWithRetry(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'gemini', model, payload })
+        });
+        const data = await res.json();
+        if (data?.error?.message) throw new Error(data.error.message);
+        return data;
+    }
+    const key = getApiKey();
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetchWithRetry(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    return await res.json();
+}
+
+async function callGemini(parts, schema = null) {
+    const payload = { contents: [{ parts }] };
+    if (schema) payload.generationConfig = { responseMimeType: 'application/json', responseSchema: schema };
+    const data = await requestGeminiPayload('gemini-3-flash-preview', payload);
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+function compressImageForMobile(file, maxDim = 1400) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Format gambar tidak didukung.'));
+            img.onload = () => {
+                let w = img.width, h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    const scale = maxDim / Math.max(w, h);
+                    w = Math.round(w * scale);
+                    h = Math.round(h * scale);
+                }
+                const off = document.createElement('canvas');
+                off.width = w; off.height = h;
+                off.getContext('2d').drawImage(img, 0, 0, w, h);
+                const compressedUrl = off.toDataURL('image/jpeg', 0.82);
+                const cleanImg = new Image();
+                cleanImg.onload = () => resolve({ dataUrl: compressedUrl, img: cleanImg, mimeType: 'image/jpeg' });
+                cleanImg.src = compressedUrl;
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function handleFloorplanUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    try {
+        showToast('Memproses & mengompresi foto denah...');
+        const { dataUrl, img, mimeType } = await compressImageForMobile(file, IS_MOBILE ? 1200 : 1600);
+        const ratio = img.width / (img.height || 1);
+        state.bgImage = {
+            visible: true, opacity: 0.45, x: 0, y: 0,
+            widthM: 10, heightM: +(10 / ratio).toFixed(2),
+            editMode: false, dataUrl, imgObj: img
+        };
+        document.getElementById('bgOverlayControls').classList.remove('hidden');
+        document.getElementById('calWidthInput').value = state.bgImage.widthM;
+        document.getElementById('calHeightInput').value = state.bgImage.heightM;
+        draw2D(); fit2DView();
+        showToast('Overlay aktif. Menganalisis denah 2D dengan AI...');
+
+        const b64 = dataUrl.split(',')[1];
+        const schema = {
+            type: 'OBJECT',
+            properties: {
+                buildingWidthM: { type: 'NUMBER' },
+                buildingHeightM: { type: 'NUMBER' },
+                imgBounds: {
+                    type: 'OBJECT',
+                    properties: { left: { type: 'NUMBER' }, top: { type: 'NUMBER' }, right: { type: 'NUMBER' }, bottom: { type: 'NUMBER' } }
+                },
+                walls: {
+                    type: 'ARRAY',
+                    items: { type: 'OBJECT', properties: { x1: { type: 'NUMBER' }, y1: { type: 'NUMBER' }, x2: { type: 'NUMBER' }, y2: { type: 'NUMBER' } } }
+                },
+                zones: {
+                    type: 'ARRAY',
+                    items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, x: { type: 'NUMBER' }, y: { type: 'NUMBER' }, w: { type: 'NUMBER' }, d: { type: 'NUMBER' }, material: { type: 'STRING' } } }
+                }
+            }
+        };
+        const prompt = 'Analisis denah arsitektur 2D ini. Baca angka dimensi bangunan asli (meter). Tentukan imgBounds (0..1) kotak bangunan di dalam foto (abaikan margin/teks luar). Ekstrak SEMUA dinding luar dan sekat ruangan kecil (termasuk kamar mandi/WC) dalam koordinat meter mulai (0,0) di sudut kiri-atas bangunan, serta zona ruangan (material: oak/marble/concrete/grass).';
+        const txt = await callGemini([{ text: prompt }, { inlineData: { mimeType, data: b64 } }], schema);
+        const parsed = JSON.parse(txt);
+
+        if (parsed?.walls?.length) {
+            const f = curFloor();
+            f.walls = []; f.openings = []; f.floorZones = [];
+            const bldgW = safeNum(parsed.buildingWidthM, 10, 2, 60);
+            const bldgH = safeNum(parsed.buildingHeightM, 8, 2, 60);
+
+            const b = parsed.imgBounds || { left: 0.05, top: 0.05, right: 0.95, bottom: 0.95 };
+            const fracW = Math.max(0.25, Math.min(1, safeNum(b.right, 0.95) - safeNum(b.left, 0.05)));
+            const fracH = Math.max(0.25, Math.min(1, safeNum(b.bottom, 0.95) - safeNum(b.top, 0.05)));
+            const photoW = +(bldgW / fracW).toFixed(2);
+            const photoH = +(bldgH / fracH).toFixed(2);
+            state.bgImage.widthM = photoW;
+            state.bgImage.heightM = photoH;
+            state.bgImage.x = +(-safeNum(b.left, 0.05) * photoW).toFixed(2);
+            state.bgImage.y = +(-safeNum(b.top, 0.05) * photoH).toFixed(2);
+            document.getElementById('calWidthInput').value = photoW;
+            document.getElementById('calHeightInput').value = photoH;
+
+            parsed.walls.forEach(w => {
+                const x1 = safeNum(w.x1, 0), y1 = safeNum(w.y1, 0), x2 = safeNum(w.x2, 0), y2 = safeNum(w.y2, 0);
+                if (Math.hypot(x2 - x1, y2 - y1) >= 0.12) {
+                    f.walls.push({ id: uid('w'), x1: +x1.toFixed(2), y1: +y1.toFixed(2), x2: +x2.toFixed(2), y2: +y2.toFixed(2), thickness: state.globalWallThickness, height: state.globalWallHeight, color: state.globalWallColor, colorMode: 'single', color2: '#27272a', splitH: 1.1, locked: false });
+                }
+            });
+            (parsed.zones || []).forEach(z => {
+                const mat = ['oak', 'marble', 'concrete', 'grass'].includes(z.material) ? z.material : 'oak';
+                f.floorZones.push({ id: uid('fz'), name: z.name || 'Ruang', x: safeNum(z.x, 0), y: safeNum(z.y, 0), w: safeNum(z.w, 2, 0.5, 50), d: safeNum(z.d, 2, 0.5, 50), material: mat, locked: false });
+            });
+            if (state.autoSnapWall) autoSnapConnectWalls(true);
+            pushHistory(); syncAllViews(); fit2DView();
+            showToast(`Scan AI berhasil: ${f.walls.length} dinding (${bldgW.toFixed(1)}×${bldgH.toFixed(1)}m)!`, 'success');
+        }
+    } catch (err) {
+        showToast('Overlay aktif. Scan AI: ' + err.message, 'error');
     }
 }
 
@@ -2729,125 +3046,6 @@ function handleBulkGlbUpload(e) {
     });
     renderCatalog();
     showToast(`${files.length} file .glb ditambahkan ke katalog!`, 'success');
-    e.target.value = '';
-}
-
-// ============================================================
-// 9. GEMINI AI (SCAN DENAH, TATA LETAK & RENDER HD)
-// ============================================================
-async function fetchWithRetry(url, opts, retries = 3) {
-    for (let i = 0; i < retries; i++) {
-        const res = await fetch(url, opts);
-        if (res.ok) return res;
-        if (res.status === 429 || res.status >= 500) {
-            await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
-            continue;
-        }
-        if (res.status === 403 || res.status === 401) {
-            setTimeout(() => openApiKeyModal(), 400);
-            throw new Error('Perlu Gemini API Key (klik ikon Kunci / AI Key untuk mengisi).');
-        }
-        const errTxt = await res.text().catch(() => '');
-        throw new Error(`Gemini API HTTP ${res.status}${errTxt ? ': ' + errTxt.slice(0, 90) : ''}`);
-    }
-    throw new Error('Server AI sibuk, coba lagi.');
-}
-
-async function callGemini(parts, schema = null) {
-    const key = getApiKey();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`;
-    const body = { contents: [{ parts }] };
-    if (schema) body.generationConfig = { responseMimeType: 'application/json', responseSchema: schema };
-    const res = await fetchWithRetry(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const data = await res.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-}
-
-function handleFloorplanUpload(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-        const dataUrl = reader.result;
-        const img = new Image();
-        img.onload = async () => {
-            const ratio = img.width / (img.height || 1);
-            state.bgImage = {
-                visible: true, opacity: 0.45, x: 0, y: 0,
-                widthM: 10, heightM: +(10 / ratio).toFixed(2),
-                editMode: false, dataUrl, imgObj: img
-            };
-            document.getElementById('bgOverlayControls').classList.remove('hidden');
-            document.getElementById('calWidthInput').value = state.bgImage.widthM;
-            document.getElementById('calHeightInput').value = state.bgImage.heightM;
-            draw2D(); fit2DView();
-            showToast('Overlay aktif. Menganalisis denah 2D dengan AI...');
-
-            try {
-                const b64 = dataUrl.split(',')[1];
-                const schema = {
-                    type: 'OBJECT',
-                    properties: {
-                        buildingWidthM: { type: 'NUMBER' },
-                        buildingHeightM: { type: 'NUMBER' },
-                        imgBounds: {
-                            type: 'OBJECT',
-                            properties: { left: { type: 'NUMBER' }, top: { type: 'NUMBER' }, right: { type: 'NUMBER' }, bottom: { type: 'NUMBER' } }
-                        },
-                        walls: {
-                            type: 'ARRAY',
-                            items: { type: 'OBJECT', properties: { x1: { type: 'NUMBER' }, y1: { type: 'NUMBER' }, x2: { type: 'NUMBER' }, y2: { type: 'NUMBER' } } }
-                        },
-                        zones: {
-                            type: 'ARRAY',
-                            items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, x: { type: 'NUMBER' }, y: { type: 'NUMBER' }, w: { type: 'NUMBER' }, d: { type: 'NUMBER' }, material: { type: 'STRING' } } }
-                        }
-                    }
-                };
-                const prompt = 'Analisis denah arsitektur 2D ini. Baca angka dimensi bangunan asli (meter). Tentukan imgBounds (0..1) kotak bangunan di dalam foto (abaikan margin/teks luar). Ekstrak SEMUA dinding luar dan sekat ruangan kecil (termasuk kamar mandi/WC) dalam koordinat meter mulai (0,0) di sudut kiri-atas bangunan, serta zona ruangan (material: oak/marble/concrete/grass).';
-                const txt = await callGemini([{ text: prompt }, { inlineData: { mimeType: file.type || 'image/png', data: b64 } }], schema);
-                const parsed = JSON.parse(txt);
-
-                if (parsed?.walls?.length) {
-                    const f = curFloor();
-                    f.walls = []; f.openings = []; f.floorZones = [];
-                    const bldgW = safeNum(parsed.buildingWidthM, 10, 2, 60);
-                    const bldgH = safeNum(parsed.buildingHeightM, 8, 2, 60);
-
-                    // Align photo overlay accounting for photo margins
-                    const b = parsed.imgBounds || { left: 0.05, top: 0.05, right: 0.95, bottom: 0.95 };
-                    const fracW = Math.max(0.25, Math.min(1, safeNum(b.right, 0.95) - safeNum(b.left, 0.05)));
-                    const fracH = Math.max(0.25, Math.min(1, safeNum(b.bottom, 0.95) - safeNum(b.top, 0.05)));
-                    const photoW = +(bldgW / fracW).toFixed(2);
-                    const photoH = +(bldgH / fracH).toFixed(2);
-                    state.bgImage.widthM = photoW;
-                    state.bgImage.heightM = photoH;
-                    state.bgImage.x = +(-safeNum(b.left, 0.05) * photoW).toFixed(2);
-                    state.bgImage.y = +(-safeNum(b.top, 0.05) * photoH).toFixed(2);
-                    document.getElementById('calWidthInput').value = photoW;
-                    document.getElementById('calHeightInput').value = photoH;
-
-                    parsed.walls.forEach(w => {
-                        const x1 = safeNum(w.x1, 0), y1 = safeNum(w.y1, 0), x2 = safeNum(w.x2, 0), y2 = safeNum(w.y2, 0);
-                        if (Math.hypot(x2 - x1, y2 - y1) >= 0.12) {
-                            f.walls.push({ id: uid('w'), x1: +x1.toFixed(2), y1: +y1.toFixed(2), x2: +x2.toFixed(2), y2: +y2.toFixed(2), thickness: state.globalWallThickness, height: state.globalWallHeight, color: state.globalWallColor, colorMode: 'single', color2: '#27272a', splitH: 1.1, locked: false });
-                        }
-                    });
-                    (parsed.zones || []).forEach(z => {
-                        const mat = ['oak', 'marble', 'concrete', 'grass'].includes(z.material) ? z.material : 'oak';
-                        f.floorZones.push({ id: uid('fz'), name: z.name || 'Ruang', x: safeNum(z.x, 0), y: safeNum(z.y, 0), w: safeNum(z.w, 2, 0.5, 50), d: safeNum(z.d, 2, 0.5, 50), material: mat, locked: false });
-                    });
-                    if (state.autoSnapWall) autoSnapConnectWalls(true);
-                    pushHistory(); syncAllViews(); fit2DView();
-                    showToast(`Scan AI berhasil: ${f.walls.length} dinding (${bldgW.toFixed(1)}×${bldgH.toFixed(1)}m)!`, 'success');
-                }
-            } catch (err) {
-                showToast('Overlay aktif. Scan AI: ' + err.message, 'error');
-            }
-        };
-        img.src = dataUrl;
-    };
-    reader.readAsDataURL(file);
     e.target.value = '';
 }
 
@@ -2894,23 +3092,24 @@ async function runAIRealisticRender() {
     const btn = document.getElementById('btnRunAIRender');
     btn.disabled = true; btn.textContent = 'Merender Foto HD...';
     try {
-        renderer.render(scene, camera);
-        const snap = renderer.domElement.toDataURL('image/png').split(',')[1];
+        if (state.viewMode === '2d') {
+            const prev = state.viewMode;
+            state.viewMode = '3d';
+            rebuild3DScene();
+            renderer.render(scene, camera);
+            state.viewMode = prev;
+        } else {
+            renderer.render(scene, camera);
+        }
+        const snap = renderer.domElement.toDataURL('image/jpeg', 0.85).split(',')[1];
         const style = document.getElementById('renderStyleSel').value;
-        const key = getApiKey();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetchWithRetry(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [
-                    { text: `Transform this 3D interior room layout into a photorealistic architectural render. Keep the exact wall layout, openings, and furniture positions. Style: ${style}. High realism, clean lighting, crisp materials.` },
-                    { inlineData: { mimeType: 'image/png', data: snap } }
-                ]}],
-                generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
-            })
+        const data = await requestGeminiPayload('gemini-3.1-flash-image', {
+            contents: [{ parts: [
+                { text: `Transform this 3D interior room layout into a photorealistic architectural render. Keep the exact wall layout, openings, and furniture positions. Style: ${style}. High realism, clean lighting, crisp materials.` },
+                { inlineData: { mimeType: 'image/jpeg', data: snap } }
+            ]}],
+            generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
         });
-        const data = await res.json();
         const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
         if (!imgPart) throw new Error('Model tidak mengembalikan gambar.');
         const outUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
