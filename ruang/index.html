@@ -422,6 +422,9 @@
                     <button onclick="setCam3DMode('pan')" id="btnCam3DPan" class="btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700" title="Mode Geser Area 3D (1 Jari / Klik Kiri)">
                         <i data-lucide="hand" class="w-3.5 h-3.5"></i> Geser
                     </button>
+                    <button onclick="toggleSnapFurnToWall()" id="btnSnapFurnWall" class="btn-pill px-2 py-1 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-700/70" title="Cegah furnitur tembus dinding & tempel otomatis">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Anti-Tembus
+                    </button>
                     <div class="w-px h-4 bg-zinc-700 mx-0.5"></div>
                     <button onclick="togglePaint3DMode()" id="btnPaint3DFloat" class="btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">
                         <i data-lucide="paintbrush" class="w-3.5 h-3.5"></i> Cat 3D
@@ -546,6 +549,13 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button onclick="renderStudioHD2K()" class="btn-pill py-2.5 text-xs font-semibold bg-white hover:bg-zinc-200 text-charcoal-950"><i data-lucide="sparkles" class="w-4 h-4"></i> Render Studio HD 2K (Gratis)</button>
                 <button onclick="record360Video()" id="btnRecordVideo" class="btn-pill py-2.5 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white"><i data-lucide="video" class="w-4 h-4"></i> Rekam Video 360° (WebM)</button>
+            </div>
+            <button onclick="download3DSnapshot()" class="btn-pill w-full py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200"><i data-lucide="camera" class="w-4 h-4"></i> Foto 3D Instant Polos (PNG)</button>
+            <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="wand-2" class="w-4 h-4"></i> Render AI Fotorealistis</div>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">Butuh Billing AI Studio</span>
+                </div>
                 <select id="renderStyleSel" onchange="refreshAutoPromptBox()" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-white">
                     <option value="Architectural Photography, Warm Scandinavian Natural Sunlight, SCANDIA showroom quality">Skandinavia Natural Sunlight</option>
                     <option value="Cozy Evening Warm Indirect Lighting, Architectural Digest Interior">Malam Hangat & Elegan</option>
@@ -630,6 +640,7 @@ const state = {
     tool: 'select',
     wallDrawMode: 'single',
     autoSnapWall: true,
+    snapFurnToWall: true,
     defaultDoorStyle: 'single',
     floors: [createEmptyFloor('Lantai 1')],
     currentFloorIdx: 0,
@@ -1242,6 +1253,112 @@ function toggleAutoSnapWall() {
     showToast(state.autoSnapWall ? 'Magnet sambung dinding aktif.' : 'Magnet sambung dinding dimatikan.');
 }
 
+function toggleSnapFurnToWall() {
+    state.snapFurnToWall = !state.snapFurnToWall;
+    const btn = document.getElementById('btnSnapFurnWall');
+    if (btn) {
+        btn.className = state.snapFurnToWall
+            ? 'btn-pill px-2 py-1 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-700/70'
+            : 'btn-pill px-2 py-1 text-[11px] font-medium text-zinc-300 hover:bg-zinc-700';
+    }
+    showToast(state.snapFurnToWall ? 'Anti-Tembus & Magnet Dinding aktif.' : 'Anti-Tembus dimatikan (geser bebas).');
+}
+
+function getFurnHalfExtentsAlongWall(it, wallAng) {
+    const rotRad = (it.rot || 0) * Math.PI / 180;
+    const rel = rotRad - wallAng;
+    const hw = safeNum(it.w, 1, 0.1, 30) / 2;
+    const hd = safeNum(it.d, 1, 0.1, 30) / 2;
+    return {
+        perp: Math.abs(Math.sin(rel)) * hw + Math.abs(Math.cos(rel)) * hd,
+        along: Math.abs(Math.cos(rel)) * hw + Math.abs(Math.sin(rel)) * hd
+    };
+}
+
+function analyzeFurnitureWalls(it, cx = it.x, cy = it.y) {
+    const f = curFloor();
+    let colliding = false;
+    let snapped = false;
+    const guides = [];
+    for (const w of f.walls) {
+        const dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 0.1) continue;
+        const ux = dx / len, uy = dy / len;
+        const nx = -uy, ny = ux;
+        const ang = Math.atan2(dy, dx);
+        const relX = cx - w.x1, relY = cy - w.y1;
+        const proj = relX * ux + relY * uy;
+        const perp = relX * nx + relY * ny;
+        const ext = getFurnHalfExtentsAlongWall(it, ang);
+        if (proj < -ext.along * 0.65 || proj > len + ext.along * 0.65) continue;
+
+        const minClear = (safeNum(w.thickness, 0.15) / 2) + ext.perp;
+        const gap = Math.abs(perp) - minClear;
+        const sign = perp >= 0 ? 1 : -1;
+        const clampedProj = Math.max(0, Math.min(len, proj));
+        const wallPtX = w.x1 + ux * clampedProj + nx * sign * (safeNum(w.thickness, 0.15) / 2);
+        const wallPtY = w.y1 + uy * clampedProj + ny * sign * (safeNum(w.thickness, 0.15) / 2);
+        const furnPtX = cx - nx * sign * ext.perp;
+        const furnPtY = cy - ny * sign * ext.perp;
+
+        if (gap < -0.025) colliding = true;
+        else if (Math.abs(gap) <= 0.03) snapped = true;
+
+        if (gap < 2.2) {
+            guides.push({
+                gap,
+                fx: furnPtX, fy: furnPtY,
+                wx: wallPtX, wy: wallPtY,
+                colliding: gap < -0.025,
+                snapped: Math.abs(gap) <= 0.03
+            });
+        }
+    }
+    guides.sort((a, b) => a.gap - b.gap);
+    return { colliding, snapped, guides: guides.slice(0, 4) };
+}
+
+function applyFurnitureWallSnapAndClamp(it, targetX, targetY) {
+    let nxPos = snapVal(targetX), nyPos = snapVal(targetY);
+    if (!state.snapFurnToWall) {
+        it.x = nxPos; it.y = nyPos;
+        return;
+    }
+    const f = curFloor();
+    const snapZone = 0.16;
+    for (let pass = 0; pass < 2; pass++) {
+        for (const w of f.walls) {
+            const dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 0.1) continue;
+            const ux = dx / len, uy = dy / len;
+            const nx = -uy, ny = ux;
+            const ang = Math.atan2(dy, dx);
+            const relX = nxPos - w.x1, relY = nyPos - w.y1;
+            const proj = relX * ux + relY * uy;
+            const ext = getFurnHalfExtentsAlongWall(it, ang);
+            if (proj < -ext.along * 0.5 || proj > len + ext.along * 0.5) continue;
+
+            const perp = relX * nx + relY * ny;
+            const prevPerp = (it.x - w.x1) * nx + (it.y - w.y1) * ny;
+            const minClear = (safeNum(w.thickness, 0.15) / 2) + ext.perp;
+            const absPerp = Math.abs(perp);
+            const sideSign = Math.abs(prevPerp) > 0.01 ? (prevPerp >= 0 ? 1 : -1) : (perp >= 0 ? 1 : -1);
+
+            // Cegah menembus dinding (tetap di sisi sebelumnya) atau tempel pas jika dekat
+            if ((prevPerp * perp < 0 && Math.abs(prevPerp) <= minClear + 0.6) || absPerp < minClear + snapZone) {
+                const targetPerp = sideSign * minClear;
+                const delta = targetPerp - perp;
+                nxPos += nx * delta;
+                nyPos += ny * delta;
+            }
+        }
+    }
+    it.x = +nxPos.toFixed(2);
+    it.y = +nyPos.toFixed(2);
+}
+
 function segmentIntersection(x1, y1, x2, y2, x3, y3, x4, y4) {
     const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
     if (Math.abs(den) < 1e-6) return null;
@@ -1650,12 +1767,13 @@ function draw2D() {
             const p = w2s(it.x, it.y);
             const pw = it.w * cam2D.zoom, pd = it.d * cam2D.zoom;
             const isSel = state.selected?.kind === 'furniture' && state.selected.id === it.id;
+            const status = isSel ? analyzeFurnitureWalls(it) : null;
             ctx2D.save();
             ctx2D.translate(p.x, p.y);
             ctx2D.rotate((it.rot || 0) * Math.PI / 180);
-            ctx2D.fillStyle = it.isLight ? 'rgba(251,191,36,0.35)' : 'rgba(255,255,255,0.14)';
-            ctx2D.strokeStyle = isSel ? '#38bdf8' : (it.locked ? '#f59e0b' : 'rgba(255,255,255,0.6)');
-            ctx2D.lineWidth = isSel ? 2.2 : 1.2;
+            ctx2D.fillStyle = status?.colliding ? 'rgba(239,68,68,0.28)' : (status?.snapped ? 'rgba(16,185,129,0.22)' : (it.isLight ? 'rgba(251,191,36,0.35)' : 'rgba(255,255,255,0.14)'));
+            ctx2D.strokeStyle = status?.colliding ? '#ef4444' : (status?.snapped ? '#10b981' : (isSel ? '#38bdf8' : (it.locked ? '#f59e0b' : 'rgba(255,255,255,0.6)')));
+            ctx2D.lineWidth = isSel ? 2.4 : 1.2;
             ctx2D.fillRect(-pw / 2, -pd / 2, pw, pd);
             ctx2D.strokeRect(-pw / 2, -pd / 2, pw, pd);
             // Front indicator
@@ -1663,6 +1781,26 @@ function draw2D() {
             ctx2D.fillStyle = '#ffffff'; ctx2D.font = '600 9px Inter'; ctx2D.textAlign = 'center';
             ctx2D.fillText(it.name.slice(0, 14), 0, 3);
             ctx2D.restore();
+
+            // Garis Bantu Jarak ke Dinding untuk Furnitur Terpilih
+            if (status && status.guides.length) {
+                status.guides.forEach(g => {
+                    const a = w2s(g.fx, g.fy), b = w2s(g.wx, g.wy);
+                    ctx2D.save();
+                    ctx2D.strokeStyle = g.colliding ? '#ef4444' : (g.snapped ? '#10b981' : '#38bdf8');
+                    ctx2D.lineWidth = 1.6;
+                    ctx2D.setLineDash([4, 3]);
+                    ctx2D.beginPath(); ctx2D.moveTo(a.x, a.y); ctx2D.lineTo(b.x, b.y); ctx2D.stroke();
+                    ctx2D.setLineDash([]);
+                    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                    const label = g.colliding ? 'TEMBUS!' : (g.snapped ? 'NEMPEL' : `${Math.max(0, g.gap).toFixed(2)}m`);
+                    ctx2D.fillStyle = g.colliding ? '#7f1d1d' : (g.snapped ? '#064e3b' : '#0c4a6e');
+                    ctx2D.fillRect(mx - 22, my - 8, 44, 15);
+                    ctx2D.fillStyle = '#ffffff'; ctx2D.font = '700 9px Inter'; ctx2D.textAlign = 'center';
+                    ctx2D.fillText(label, mx, my + 3);
+                    ctx2D.restore();
+                });
+            }
         });
 
         // Active Wall Preview
@@ -1967,7 +2105,7 @@ canvas2D.addEventListener('pointermove', (e) => {
     } else if (drag2D.mode === 'furniture') {
         const it = f.furniture.find(x => x.id === drag2D.id);
         if (it && !it.locked) {
-            it.x = snapVal(wpt.x - drag2D.ox); it.y = snapVal(wpt.y - drag2D.oy);
+            applyFurnitureWallSnapAndClamp(it, wpt.x - drag2D.ox, wpt.y - drag2D.oy);
             draw2D(); schedule3DRebuild();
         }
     } else if (drag2D.mode === 'zone') {
@@ -2657,6 +2795,40 @@ function rebuild3DScene() {
                 if (fi === state.currentFloorIdx) {
                     furnMeshes3D.push(fg);
                     pickable3D.push(fg);
+
+                    // Garis Bantu & Kotak Jejak Lantai 3D (Footprint) untuk Furnitur Terpilih
+                    if (state.selected?.kind === 'furniture' && state.selected.id === it.id) {
+                        const st = analyzeFurnitureWalls(it);
+                        const guideColor = st.colliding ? 0xef4444 : (st.snapped ? 0x10b981 : 0x38bdf8);
+                        const fw = safeNum(it.w, 1, 0.1, 30), fd = safeNum(it.d, 1, 0.1, 30), fh = safeNum(it.h, 0.8, 0.05, 15);
+
+                        // 1. Kotak batas 3D (sama persis dengan footprint 2D)
+                        const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(fw + 0.02, fh + 0.02, fd + 0.02));
+                        const boxLine = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: guideColor }));
+                        boxLine.position.y = fh / 2;
+                        fg.add(boxLine);
+
+                        // 2. Alas jejak lantai (footprint) agar langsung terlihat batasnya terhadap dinding
+                        const pad = new THREE.Mesh(
+                            new THREE.PlaneGeometry(fw + 0.04, fd + 0.04),
+                            new THREE.MeshBasicMaterial({ color: guideColor, transparent: true, opacity: st.colliding ? 0.38 : 0.2, side: THREE.DoubleSide })
+                        );
+                        pad.rotation.x = -Math.PI / 2;
+                        pad.position.y = -safeNum(it.elev, 0) + 0.025;
+                        fg.add(pad);
+
+                        // 3. Garis laser bantu dari tepi furnitur ke dinding terdekat
+                        st.guides.forEach(g => {
+                            const gCol = g.colliding ? 0xef4444 : (g.snapped ? 0x10b981 : 0x38bdf8);
+                            const pts = [
+                                new THREE.Vector3(g.fx, yBase + 0.04, g.fy),
+                                new THREE.Vector3(g.wx, yBase + 0.04, g.wy)
+                            ];
+                            const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+                            const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: gCol }));
+                            rootGroup.add(line);
+                        });
+                    }
                 }
             });
         }
@@ -2766,9 +2938,17 @@ function setup3DInteractions(dom) {
                 if (obj.userData?.id) {
                     const it = curFloor().furniture.find(x => x.id === obj.userData.id);
                     state.selected = { kind: 'furniture', id: obj.userData.id };
-                    updateInspector(); updateQuickBar(); draw2D();
+                    updateInspector(); updateQuickBar(); draw2D(); rebuild3DScene();
                     if (it && !it.locked) {
-                        drag3D = { mode: 'furn', item: it };
+                        const yFloor = state.currentFloorIdx * (state.globalWallHeight + 0.15);
+                        floorPlane.constant = -yFloor;
+                        const hitFloor = new THREE.Vector3();
+                        let ox = 0, oz = 0;
+                        if (raycaster.ray.intersectPlane(floorPlane, hitFloor)) {
+                            ox = hitFloor.x - it.x;
+                            oz = hitFloor.z - it.y;
+                        }
+                        drag3D = { mode: 'furn', item: it, ox, oz };
                         return;
                     }
                 }
@@ -2816,8 +2996,7 @@ function setup3DInteractions(dom) {
             raycaster.setFromCamera(mouse, camera);
             const pt = new THREE.Vector3();
             if (raycaster.ray.intersectPlane(floorPlane, pt)) {
-                drag3D.item.x = snapVal(pt.x);
-                drag3D.item.y = snapVal(pt.z);
+                applyFurnitureWallSnapAndClamp(drag3D.item, pt.x - (drag3D.ox || 0), pt.z - (drag3D.oz || 0));
                 draw2D(); schedule3DRebuild();
             }
         }
@@ -3989,7 +4168,14 @@ function nudgeSelectedByKeyboard(e) {
     const dy = (e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0) * step;
     const k = state.selected.kind;
 
-    if (k === 'furniture' || k === 'zone') {
+    if (k === 'furniture') {
+        if (state.snapFurnToWall && !e.altKey) {
+            applyFurnitureWallSnapAndClamp(obj, obj.x + dx, obj.y + dy);
+        } else {
+            obj.x = +(obj.x + dx).toFixed(2);
+            obj.y = +(obj.y + dy).toFixed(2);
+        }
+    } else if (k === 'zone') {
         obj.x = +(obj.x + dx).toFixed(2);
         obj.y = +(obj.y + dy).toFixed(2);
     } else if (k === 'wall') {
