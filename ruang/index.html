@@ -2536,16 +2536,37 @@
 
     async function callGemini(parts, jsonMode = true) {
         const key = getActiveGeminiKey();
-        if (!key) { openApiKeyModal(); throw new Error('Masukkan Gemini API Key terlebih dahulu.'); }
+        if (!key && !location.hostname.includes('googleusercontent') && !location.hostname.includes('localhost')) {
+            openApiKeyModal();
+            throw new Error('Masukkan Gemini API Key terlebih dahulu.');
+        }
         const body = { contents: [{ parts }] };
         if (jsonMode) body.generationConfig = { responseMimeType: 'application/json' };
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-        });
-        if (!res.ok) throw new Error('Gemini API HTTP ' + res.status);
-        const data = await res.json();
-        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        return jsonMode ? JSON.parse(txt.replace(/```json|```/g, '').trim()) : txt;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`;
+
+        let lastErr = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (!txt) throw new Error('Respon AI kosong.');
+                return jsonMode ? JSON.parse(txt.replace(/```json|```/g, '').trim()) : txt;
+            }
+            if (res.status === 429 || res.status >= 500) {
+                await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                lastErr = new Error('Gemini API HTTP ' + res.status);
+                continue;
+            }
+            let detail = '';
+            try { const errJson = await res.json(); detail = errJson?.error?.message ? ' - ' + errJson.error.message : ''; } catch {}
+            throw new Error(`Gemini API HTTP ${res.status}${detail}`);
+        }
+        throw lastErr || new Error('Gagal menghubungi Gemini API.');
     }
 
     async function handleFloorplanUpload(e) {
@@ -2708,7 +2729,9 @@ Kembalikan JSON: {"reason":"Alasan desain singkat","items":[{"type":"sofa_l","x"
     }
     async function runAIRealisticShowcase() {
         const key = getActiveGeminiKey();
-        if (!key) { closeModal('renderModal'); openApiKeyModal(); return; }
+        if (!key && !location.hostname.includes('googleusercontent') && !location.hostname.includes('localhost')) {
+            closeModal('renderModal'); openApiKeyModal(); return;
+        }
         const prog = document.getElementById('renderProgress');
         const resBox = document.getElementById('renderResultBox');
         prog.classList.remove('hidden'); resBox.classList.add('hidden'); resBox.innerHTML = '';
@@ -2717,17 +2740,33 @@ Kembalikan JSON: {"reason":"Alasan desain singkat","items":[{"type":"sofa_l","x"
             setCameraPreset('iso');
             await new Promise(r => setTimeout(r, 120));
             const b64 = capture3DSnapshot(false).split(',')[1];
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(key)}`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: 'Render this 3D interior into an ultra-realistic, warm, elegant Scandinavian architectural photograph (SCANDIA style) with soft daylight, realistic oak wood, fabric textures, keeping exact room layout.' }, { inlineData: { mimeType: 'image/png', data: b64 } }] }],
-                    generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-                })
-            });
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${encodeURIComponent(key)}`;
+            const payload = {
+                contents: [{
+                    role: 'user',
+                    parts: [
+                        { text: 'Render this 3D interior into an ultra-realistic, warm, elegant Scandinavian architectural photograph (SCANDIA style) with soft daylight, realistic oak wood, fabric textures, keeping exact room layout.' },
+                        { inlineData: { mimeType: 'image/png', data: b64 } }
+                    ]
+                }],
+                generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+            };
+            let res = null;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (res.ok || (res.status !== 429 && res.status < 500)) break;
+                await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+            }
+            if (!res.ok) {
+                let detail = '';
+                try { const ej = await res.json(); detail = ej?.error?.message ? ' - ' + ej.error.message : ''; } catch {}
+                throw new Error(`HTTP ${res.status}${detail}`);
+            }
             const data = await res.json();
             const imgPart = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
             if (!imgPart) throw new Error('Model render gambar tidak mengembalikan foto (cek kuota/akses API Key).');
-            const imgSrc = 'data:image/png;base64,' + imgPart.inlineData.data;
+            const mime = imgPart.inlineData.mimeType || 'image/png';
+            const imgSrc = `data:${mime};base64,${imgPart.inlineData.data}`;
             prog.classList.add('hidden');
             resBox.classList.remove('hidden');
             resBox.innerHTML = `<img src="${imgSrc}" class="w-full rounded-xl border border-zinc-700"><a href="${imgSrc}" download="Render-AI-SCANDIA.png" class="btn-pill w-full py-2 text-xs bg-white text-charcoal-950 font-semibold">Unduh Foto Render AI HD</a>`;
