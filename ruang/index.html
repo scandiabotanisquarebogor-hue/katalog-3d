@@ -182,12 +182,13 @@
                             </div>
                         </div>
                         <input type="range" min="0.1" max="1" step="0.05" value="0.45" oninput="setBgOpacity(this.value)" class="w-full accent-white">
-                        <button onclick="toggleOverlayEditMode()" id="btnEditOverlay" class="btn-pill w-full py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-sky-300 border border-sky-800/70"><i data-lucide="move" class="w-3.5 h-3.5"></i> Tarik Titik Ukuran Overlay</button>
+                        <button onclick="startOverlay2PointCalibrate()" id="btnCal2Pt" class="btn-pill w-full py-1.5 text-[11px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-700/70"><i data-lucide="ruler" class="w-3.5 h-3.5"></i> Kalibrasi 2-Titik (Abaikan Margin)</button>
+                        <button onclick="toggleOverlayEditMode()" id="btnEditOverlay" class="btn-pill w-full py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-sky-300 border border-sky-800/70"><i data-lucide="move" class="w-3.5 h-3.5"></i> Tarik Titik Foto (Tanpa Ubah Dinding)</button>
                         <div class="grid grid-cols-2 gap-1.5">
-                            <div><label class="text-[10px] text-zinc-400">Lebar X (m)</label><input id="calWidthInput" type="number" step="0.1" value="8" class="w-full mt-0.5 bg-charcoal-800 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white"></div>
-                            <div><label class="text-[10px] text-zinc-400">Panjang Y (m)</label><input id="calHeightInput" type="number" step="0.1" value="6" class="w-full mt-0.5 bg-charcoal-800 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white"></div>
+                            <div><label class="text-[10px] text-zinc-400">Lebar Foto X (m)</label><input id="calWidthInput" type="number" step="0.1" value="8" onchange="applyOverlaySizeOnly()" class="w-full mt-0.5 bg-charcoal-800 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white"></div>
+                            <div><label class="text-[10px] text-zinc-400">Tinggi Foto Y (m)</label><input id="calHeightInput" type="number" step="0.1" value="6" onchange="applyOverlaySizeOnly()" class="w-full mt-0.5 bg-charcoal-800 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white"></div>
                         </div>
-                        <button onclick="applyManualCalibration()" class="btn-pill w-full py-1.5 text-[11px] bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700">Terapkan Skala ke Denah</button>
+                        <button onclick="applyOverlaySizeOnly()" class="btn-pill w-full py-1.5 text-[11px] bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700">Terapkan Ukuran Foto Saja</button>
                     </div>
                 </div>
 
@@ -338,7 +339,7 @@
             </section>
 
             <!-- 3D PANE -->
-            <section id="pane3D" class="relative hidden md:block flex-1 min-w-0 h-full overflow-hidden">
+            <section id="pane3D" class="relative hidden flex-1 min-w-0 h-full overflow-hidden">
                 <canvas id="canvas3D"></canvas>
                 <div class="hidden md:flex absolute top-3 left-3 items-center gap-2 pointer-events-none">
                     <span class="glass-panel px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white">PRATINJAU 3D REAL-TIME</span>
@@ -472,6 +473,22 @@
         <div class="flex justify-end gap-2">
             <button onclick="closeModal('confirmModal')" class="btn-pill px-3.5 py-1.5 text-xs bg-charcoal-800 text-zinc-300 border border-zinc-700">Batal</button>
             <button id="confirmOkBtn" class="btn-pill px-3.5 py-1.5 text-xs bg-red-600 hover:bg-red-500 text-white font-semibold">Ya, Lanjutkan</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: KALIBRASI 2-TITIK FOTO -->
+<div id="calibrateModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-charcoal-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-4 space-y-3 text-xs">
+        <div class="font-semibold text-sm text-white flex items-center gap-2"><i data-lucide="ruler" class="w-4 h-4 text-emerald-400"></i> Kalibrasi Skala Foto Denah</div>
+        <p class="text-zinc-400 leading-relaxed">Masukkan jarak asli (dalam meter) sesuai angka yang tertulis di antara 2 titik yang baru Anda klik pada foto denah.</p>
+        <div>
+            <label class="text-[11px] text-zinc-300">Jarak Asli Garis Referensi (Meter)</label>
+            <input id="cal2PtRealMeters" type="number" step="0.01" min="0.1" value="10.18" class="w-full mt-1 bg-charcoal-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white">
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+            <button onclick="cancelOverlay2PointCalibrate()" class="btn-pill px-3.5 py-1.5 bg-charcoal-800 text-zinc-300 border border-zinc-700">Batal</button>
+            <button onclick="confirmOverlay2PointCalibrate()" class="btn-pill px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-charcoal-950 font-semibold">Terapkan Skala Foto</button>
         </div>
     </div>
 </div>
@@ -888,6 +905,7 @@ const cam2D = { x: -1.5, y: -1.5, zoom: 65 };
 let drag2D = null;
 let drawWallStart = null;
 let rulerPts = null;
+let cal2PtPts = null;
 let pointerWorld = { x: 0, y: 0 };
 const activePointers = new Map();
 let pinchStartDist = 0, pinchStartZoom = 65;
@@ -1140,6 +1158,23 @@ function draw2D() {
             ctx2D.fillStyle = '#facc15'; ctx2D.font = '700 12px Inter'; ctx2D.fillText(`Jarak: ${d.toFixed(2)} m`, (a.x+b.x)/2, (a.y+b.y)/2 - 10);
             ctx2D.restore();
         }
+
+        // 2-Point Photo Calibration Preview
+        if (state.tool === 'calibrate' && cal2PtPts) {
+            const a = w2s(cal2PtPts.x1, cal2PtPts.y1);
+            const b = w2s(cal2PtPts.x2 ?? pointerWorld.x, cal2PtPts.y2 ?? pointerWorld.y);
+            ctx2D.save();
+            ctx2D.strokeStyle = '#34d399'; ctx2D.lineWidth = 2.5; ctx2D.setLineDash([6, 4]);
+            ctx2D.beginPath(); ctx2D.moveTo(a.x, a.y); ctx2D.lineTo(b.x, b.y); ctx2D.stroke();
+            ctx2D.setLineDash([]);
+            [a, b].forEach(pt => {
+                ctx2D.fillStyle = '#10b981'; ctx2D.beginPath(); ctx2D.arc(pt.x, pt.y, 6, 0, Math.PI * 2); ctx2D.fill();
+            });
+            const d = Math.hypot((cal2PtPts.x2 ?? pointerWorld.x) - cal2PtPts.x1, (cal2PtPts.y2 ?? pointerWorld.y) - cal2PtPts.y1);
+            ctx2D.fillStyle = '#34d399'; ctx2D.font = '700 11px Inter';
+            ctx2D.fillText(`Ukur Foto: ${d.toFixed(2)} m`, (a.x+b.x)/2, (a.y+b.y)/2 - 10);
+            ctx2D.restore();
+        }
     } catch (_) {}
 }
 
@@ -1271,6 +1306,23 @@ canvas2D.addEventListener('pointerdown', (e) => {
         return;
     }
 
+    if (state.tool === 'calibrate') {
+        if (!cal2PtPts) {
+            cal2PtPts = { x1: wpt.x, y1: wpt.y, x2: null, y2: null };
+            showToast('Sekarang klik titik kedua (ujung garis referensi pada foto).');
+            draw2D();
+        } else {
+            cal2PtPts.x2 = wpt.x; cal2PtPts.y2 = wpt.y;
+            const curDist = Math.hypot(cal2PtPts.x2 - cal2PtPts.x1, cal2PtPts.y2 - cal2PtPts.y1);
+            if (curDist < 0.05) { showToast('Jarak 2 titik terlalu dekat, klik lagi.'); cal2PtPts.x2 = null; return; }
+            document.getElementById('cal2PtRealMeters').value = curDist.toFixed(2);
+            document.getElementById('calibrateModal').classList.remove('hidden');
+            refreshIcons();
+            draw2D();
+        }
+        return;
+    }
+
     // Select / Move / Pan
     const hit = hitTest2D(wpt.x, wpt.y);
     if (hit) {
@@ -1324,7 +1376,7 @@ canvas2D.addEventListener('pointermove', (e) => {
     const wpt = s2w(e.clientX - rect.left, e.clientY - rect.top);
     pointerWorld = snapPointToWalls(wpt.x, wpt.y, drag2D?.id);
 
-    if (!drag2D) { if (state.tool === 'wall' && drawWallStart) draw2D(); return; }
+    if (!drag2D) { if ((state.tool === 'wall' && drawWallStart) || (state.tool === 'calibrate' && cal2PtPts && cal2PtPts.x2 === null)) draw2D(); return; }
     const f = curFloor();
     if (drag2D.mode === 'pan') {
         cam2D.x = drag2D.cx - (e.clientX - drag2D.sx) / cam2D.zoom;
@@ -2052,6 +2104,7 @@ function closeMobilePanels() {
 
 function setTool(t) {
     state.tool = t; drawWallStart = null; rulerPts = null;
+    if (t !== 'calibrate') cal2PtPts = null;
     ['select','wall','door','window','ruler'].forEach(k => {
         const b = document.getElementById('tool' + k.charAt(0).toUpperCase() + k.slice(1));
         if (b) b.className = k === t
@@ -2395,7 +2448,50 @@ function toggleOverlayEditMode() {
         ? 'btn-pill w-full py-1.5 text-[11px] bg-sky-500 text-charcoal-950 font-semibold'
         : 'btn-pill w-full py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-sky-300 border border-sky-800/70';
     draw2D();
-    showToast(state.bgImage.editMode ? 'Tarik titik biru X, Y, XY, atau ✛ di kanvas 2D.' : 'Mode edit titik overlay selesai.');
+    showToast(state.bgImage.editMode ? 'Tarik titik biru X, Y, XY, atau ✛ untuk mengepaskan foto tanpa mengubah ukuran dinding.' : 'Mode edit titik overlay selesai.');
+}
+function applyOverlaySizeOnly() {
+    if (!state.bgImage.imgObj) return;
+    state.bgImage.widthM = +safeNum(document.getElementById('calWidthInput').value, state.bgImage.widthM, 1, 80).toFixed(2);
+    state.bgImage.heightM = +safeNum(document.getElementById('calHeightInput').value, state.bgImage.heightM, 1, 80).toFixed(2);
+    state.bgImage.editMode = false;
+    const btn = document.getElementById('btnEditOverlay');
+    if (btn) btn.className = 'btn-pill w-full py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-sky-300 border border-sky-800/70';
+    draw2D();
+    showToast('Ukuran foto overlay diperbarui (ukuran dinding tetap aman)!', 'success');
+}
+function startOverlay2PointCalibrate() {
+    if (!state.bgImage.imgObj) return showToast('Unggah gambar denah terlebih dahulu.');
+    state.bgImage.visible = true;
+    state.bgImage.editMode = false;
+    cal2PtPts = null;
+    setTool('calibrate');
+    showToast('Klik titik pertama pada ujung dinding yang diketahui ukurannya di foto.');
+}
+function cancelOverlay2PointCalibrate() {
+    closeModal('calibrateModal');
+    cal2PtPts = null;
+    setTool('select');
+}
+function confirmOverlay2PointCalibrate() {
+    if (!cal2PtPts || cal2PtPts.x2 === null) return cancelOverlay2PointCalibrate();
+    const realM = safeNum(document.getElementById('cal2PtRealMeters').value, 0, 0.1, 100);
+    const curDist = Math.hypot(cal2PtPts.x2 - cal2PtPts.x1, cal2PtPts.y2 - cal2PtPts.y1);
+    if (curDist > 0.01 && realM > 0.05) {
+        const ratio = realM / curDist;
+        // Scale ONLY the photo overlay around Point 1 so Point 1 stays anchored & margins don't distort wall scale
+        state.bgImage.x = +(cal2PtPts.x1 + (state.bgImage.x - cal2PtPts.x1) * ratio).toFixed(2);
+        state.bgImage.y = +(cal2PtPts.y1 + (state.bgImage.y - cal2PtPts.y1) * ratio).toFixed(2);
+        state.bgImage.widthM = +safeNum(state.bgImage.widthM * ratio, 8, 1, 80).toFixed(2);
+        state.bgImage.heightM = +safeNum(state.bgImage.heightM * ratio, 6, 1, 80).toFixed(2);
+        document.getElementById('calWidthInput').value = state.bgImage.widthM;
+        document.getElementById('calHeightInput').value = state.bgImage.heightM;
+        showToast(`Skala foto dikalibrasi presisi (${realM} m)! Margin foto otomatis menyesuaikan.`, 'success');
+    }
+    closeModal('calibrateModal');
+    cal2PtPts = null;
+    setTool('select');
+    draw2D();
 }
 function applyManualCalibration() {
     const nw = safeNum(document.getElementById('calWidthInput').value, 8, 1, 60);
@@ -2495,12 +2591,13 @@ function handleFloorplanUpload(e) {
                     type: 'OBJECT',
                     properties: {
                         totalWidthM: { type: 'NUMBER' }, totalHeightM: { type: 'NUMBER' },
+                        imgBounds: { type: 'OBJECT', properties: { left: { type: 'NUMBER' }, top: { type: 'NUMBER' }, right: { type: 'NUMBER' }, bottom: { type: 'NUMBER' } } },
                         walls: { type: 'ARRAY', items: { type: 'OBJECT', properties: { x1: { type: 'NUMBER' }, y1: { type: 'NUMBER' }, x2: { type: 'NUMBER' }, y2: { type: 'NUMBER' } } } },
                         zones: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, x: { type: 'NUMBER' }, y: { type: 'NUMBER' }, w: { type: 'NUMBER' }, d: { type: 'NUMBER' }, material: { type: 'STRING' } } } }
                     }
                 };
                 const txt = await callGemini([
-                    { text: 'Analisa gambar denah 2D ini. Baca angka dimensi jika ada, lalu ekstrak SEMUA dinding luar maupun sekat kecil seperti kamar mandi/WC dalam satuan meter (mulai 0,0 di kiri atas), serta daftar zona ruang (material: oak/marble/concrete/grass).' },
+                    { text: 'Analisa gambar denah 2D ini. Baca angka dimensi bangunan jika ada (totalWidthM & totalHeightM adalah ukuran BANGUNAN saja, BUKAN margin/teks di luar denah). Berikan juga imgBounds (posisi batas luar dinding bangunan pada foto dalam rasio 0.0 sampai 1.0: left, top, right, bottom). Lalu ekstrak SEMUA dinding luar maupun sekat kecil seperti kamar mandi/WC dalam satuan meter (mulai 0,0 di kiri atas bangunan), serta daftar zona ruang (material: oak/marble/concrete/grass).' },
                     { inlineData: { mimeType: file.type || 'image/png', data: b64 } }
                 ], schema);
                 const parsed = JSON.parse(txt);
@@ -2512,14 +2609,25 @@ function handleFloorplanUpload(e) {
                         maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2);
                     });
                     const spanX = Math.max(0.5, maxX - minX), spanY = Math.max(0.5, maxY - minY);
-                    const targetW = safeNum(parsed.totalWidthM, state.bgImage.widthM, 2, 50);
-                    const targetH = safeNum(parsed.totalHeightM, state.bgImage.heightM, 2, 50);
-                    state.bgImage.widthM = +targetW.toFixed(2);
-                    state.bgImage.heightM = +targetH.toFixed(2);
+                    const bldgW = safeNum(parsed.totalWidthM, spanX, 2, 50);
+                    const bldgH = safeNum(parsed.totalHeightM, spanY, 2, 50);
+
+                    // Compute photo overlay size including outer margins using imgBounds
+                    const bL = safeNum(parsed.imgBounds?.left, 0.1, 0, 0.45);
+                    const bT = safeNum(parsed.imgBounds?.top, 0.1, 0, 0.45);
+                    const bR = safeNum(parsed.imgBounds?.right, 0.9, 0.55, 1);
+                    const bB = safeNum(parsed.imgBounds?.bottom, 0.9, 0.55, 1);
+                    const fracW = Math.max(0.2, bR - bL), fracH = Math.max(0.2, bB - bT);
+                    state.bgImage.widthM = +(bldgW / fracW).toFixed(2);
+                    state.bgImage.heightM = +(bldgH / fracH).toFixed(2);
+                    state.bgImage.x = +(-bL * state.bgImage.widthM).toFixed(2);
+                    state.bgImage.y = +(-bT * state.bgImage.heightM).toFixed(2);
                     document.getElementById('calWidthInput').value = state.bgImage.widthM;
                     document.getElementById('calHeightInput').value = state.bgImage.heightM;
-                    const mapX = (vx) => +(state.bgImage.x + ((vx - minX) / spanX) * state.bgImage.widthM).toFixed(2);
-                    const mapY = (vy) => +(state.bgImage.y + ((vy - minY) / spanY) * state.bgImage.heightM).toFixed(2);
+
+                    // Map walls strictly to building real dimensions (0..bldgW, 0..bldgH), ignoring photo margins
+                    const mapX = (vx) => +(((vx - minX) / spanX) * bldgW).toFixed(2);
+                    const mapY = (vy) => +(((vy - minY) / spanY) * bldgH).toFixed(2);
 
                     parsed.walls.forEach(w => {
                         const nx1 = mapX(w.x1), ny1 = mapY(w.y1), nx2 = mapX(w.x2), ny2 = mapY(w.y2);
@@ -2531,12 +2639,12 @@ function handleFloorplanUpload(e) {
                         const mat = FLOOR_MATERIALS.some(m => m.id === z.material) ? z.material : 'oak';
                         const zx = mapX(safeNum(z.x, minX));
                         const zy = mapY(safeNum(z.y, minY));
-                        const zw = Math.max(0.8, +((safeNum(z.w ?? z.width, 2, 0.2, 50) / spanX) * state.bgImage.widthM).toFixed(2));
-                        const zd = Math.max(0.8, +((safeNum(z.d ?? z.depth ?? z.h, 2, 0.2, 50) / spanY) * state.bgImage.heightM).toFixed(2));
+                        const zw = Math.max(0.8, +((safeNum(z.w ?? z.width, 2, 0.2, 50) / spanX) * bldgW).toFixed(2));
+                        const zd = Math.max(0.8, +((safeNum(z.d ?? z.depth ?? z.h, 2, 0.2, 50) / spanY) * bldgH).toFixed(2));
                         f.floorZones.push({ id: uid('fz'), name: z.name || 'Ruang', x: zx, y: zy, w: safeNum(zw, 2, 0.5, 60), d: safeNum(zd, 2, 0.5, 60), material: mat, locked: false });
                     });
                     pushHistory(); syncAllViews(); fit2DView();
-                    showToast(`Scan AI berhasil: ${f.walls.length} dinding terdeteksi!`, 'success');
+                    showToast(`Scan AI berhasil: ${f.walls.length} dinding (${bldgW.toFixed(1)}×${bldgH.toFixed(1)}m)!`, 'success');
                 }
             } catch (err) { showToast('Overlay gambar aktif. Scan AI: ' + err.message, 'error'); }
         };
