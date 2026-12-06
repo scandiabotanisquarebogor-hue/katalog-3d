@@ -47,7 +47,7 @@
         .custom-scroll::-webkit-scrollbar-thumb { background: #2c2c34; border-radius: 99px; }
         .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
         input[type="range"] { accent-color: #ffffff; }
-        canvas { display: block; width: 100%; height: 100%; }
+        canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-full overflow-hidden bg-charcoal-950 text-zinc-100 select-none">
@@ -1162,6 +1162,7 @@ let cal2PtPts = null;
 let pointerWorld = { x: 0, y: 0, snapType: null };
 const activePointers = new Map();
 let pinchStartDist = 0, pinchStartZoom = 65;
+let pinchStartMid = { x: 0, y: 0 }, pinchStartCam = { x: 0, y: 0 };
 
 function resize2DCanvas() {
     const parent = canvas2D.parentElement;
@@ -1773,6 +1774,8 @@ canvas2D.addEventListener('pointerdown', (e) => {
         const pts = Array.from(activePointers.values());
         pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         pinchStartZoom = cam2D.zoom;
+        pinchStartMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        pinchStartCam = { x: cam2D.x, y: cam2D.y };
         drag2D = null;
         return;
     }
@@ -1910,10 +1913,17 @@ canvas2D.addEventListener('pointermove', (e) => {
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
     if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: sx, y: sy });
 
-    if (activePointers.size === 2 && pinchStartDist > 10) {
+    if (activePointers.size === 2 && pinchStartDist > 8) {
         const pts = Array.from(activePointers.values());
         const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        cam2D.zoom = Math.max(14, Math.min(260, pinchStartZoom * (d / pinchStartDist)));
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        const cw = canvas2D.clientWidth || 600, ch = canvas2D.clientHeight || 400;
+        const wx0 = (pinchStartMid.x - cw / 2) / pinchStartZoom + pinchStartCam.x;
+        const wy0 = (pinchStartMid.y - ch / 2) / pinchStartZoom + pinchStartCam.y;
+        const newZoom = Math.max(14, Math.min(260, pinchStartZoom * (d / pinchStartDist)));
+        cam2D.zoom = newZoom;
+        cam2D.x = wx0 - (mid.x - cw / 2) / newZoom;
+        cam2D.y = wy0 - (mid.y - ch / 2) / newZoom;
         draw2D();
         return;
     }
@@ -1992,6 +2002,7 @@ canvas2D.addEventListener('pointermove', (e) => {
 
 canvas2D.addEventListener('pointerup', (e) => {
     activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchStartDist = 0;
     if (drag2D && ['furniture', 'zone', 'wall_end', 'wall_move', 'opening'].includes(drag2D.mode)) {
         if (state.autoSnapWall && (drag2D.mode === 'wall_end' || drag2D.mode === 'wall_move')) {
             autoSnapConnectWalls(true);
@@ -2000,6 +2011,12 @@ canvas2D.addEventListener('pointerup', (e) => {
         pushHistory();
         updateInspector();
     }
+    drag2D = null;
+});
+
+canvas2D.addEventListener('pointercancel', (e) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchStartDist = 0;
     drag2D = null;
 });
 
@@ -2443,8 +2460,28 @@ function loadGlbAsync(url) {
 
 function setup3DInteractions(dom) {
     let isPointerDown = false, lastX = 0, lastY = 0;
+    const pointers3D = new Map();
+    let pinch3D = null;
 
     dom.addEventListener('pointerdown', (e) => {
+        try { dom.setPointerCapture(e.pointerId); } catch (err) {}
+        pointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        // Pinch-to-zoom & 2-finger pan in 3D
+        if (pointers3D.size === 2) {
+            const pts = Array.from(pointers3D.values());
+            pinch3D = {
+                dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+                radius: orbit.radius,
+                midX: (pts[0].x + pts[1].x) / 2,
+                midY: (pts[0].y + pts[1].y) / 2,
+                target: orbit.target.clone()
+            };
+            isPointerDown = false;
+            drag3D = null;
+            return;
+        }
+
         isPointerDown = true; lastX = e.clientX; lastY = e.clientY;
         const rect = dom.getBoundingClientRect();
         const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
@@ -2470,6 +2507,25 @@ function setup3DInteractions(dom) {
     });
 
     dom.addEventListener('pointermove', (e) => {
+        if (pointers3D.has(e.pointerId)) pointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers3D.size === 2 && pinch3D && pinch3D.dist > 8) {
+            const pts = Array.from(pointers3D.values());
+            const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            const midX = (pts[0].x + pts[1].x) / 2;
+            const midY = (pts[0].y + pts[1].y) / 2;
+            orbit.radius = Math.max(2.5, Math.min(45, pinch3D.radius * (pinch3D.dist / Math.max(8, d))));
+            // Smooth 2-finger pan
+            const panScale = orbit.radius * 0.0022;
+            const dx = (midX - pinch3D.midX) * panScale;
+            const dy = (midY - pinch3D.midY) * panScale;
+            const cosT = Math.cos(orbit.theta), sinT = Math.sin(orbit.theta);
+            orbit.target.x = pinch3D.target.x - (dx * cosT + dy * sinT);
+            orbit.target.z = pinch3D.target.z - (-dx * sinT + dy * cosT);
+            updateCamera3D();
+            return;
+        }
+
         if (!isPointerDown || !drag3D) return;
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
@@ -2490,10 +2546,16 @@ function setup3DInteractions(dom) {
         }
     });
 
-    window.addEventListener('pointerup', () => {
-        if (drag3D?.mode === 'furn') { pushHistory(); updateInspector(); }
-        isPointerDown = false; drag3D = null;
-    });
+    const end3DPointer = (e) => {
+        pointers3D.delete(e.pointerId);
+        if (pointers3D.size < 2) pinch3D = null;
+        if (pointers3D.size === 0) {
+            if (drag3D?.mode === 'furn') { pushHistory(); updateInspector(); }
+            isPointerDown = false; drag3D = null;
+        }
+    };
+    window.addEventListener('pointerup', end3DPointer);
+    window.addEventListener('pointercancel', end3DPointer);
 
     dom.addEventListener('wheel', (e) => {
         e.preventDefault();
@@ -2659,6 +2721,43 @@ function updateGlobalWallDims(prop, val) {
     pushHistory(); syncAllViews();
 }
 
+function applyCustomWallLength(newLenVal, anchor = 'A') {
+    const obj = getSelectedObject();
+    if (state.selected?.kind !== 'wall' || !obj) return;
+    if (obj.locked) return showToast('Dinding terkunci. Buka kunci dulu untuk mengubah panjang.');
+    const targetLen = safeNum(newLenVal, 0, 0.1, 100);
+    if (targetLen < 0.1) return showToast('Panjang minimal 0.10 m.', 'error');
+    const dx = obj.x2 - obj.x1, dy = obj.y2 - obj.y1;
+    const curLen = Math.hypot(dx, dy) || 1;
+    const ux = dx / curLen, uy = dy / curLen;
+    if (anchor === 'A') {
+        obj.x2 = +(obj.x1 + ux * targetLen).toFixed(2);
+        obj.y2 = +(obj.y1 + uy * targetLen).toFixed(2);
+    } else if (anchor === 'B') {
+        obj.x1 = +(obj.x2 - ux * targetLen).toFixed(2);
+        obj.y1 = +(obj.y2 - uy * targetLen).toFixed(2);
+    } else {
+        const mx = (obj.x1 + obj.x2) / 2, my = (obj.y1 + obj.y2) / 2;
+        obj.x1 = +(mx - ux * (targetLen / 2)).toFixed(2);
+        obj.y1 = +(my - uy * (targetLen / 2)).toFixed(2);
+        obj.x2 = +(mx + ux * (targetLen / 2)).toFixed(2);
+        obj.y2 = +(my + uy * (targetLen / 2)).toFixed(2);
+    }
+    pushHistory(); syncAllViews();
+    showToast(`Panjang dinding diubah menjadi ${targetLen.toFixed(2)} m.`, 'success');
+}
+
+function applyCustomWallAngle(degVal) {
+    const obj = getSelectedObject();
+    if (state.selected?.kind !== 'wall' || !obj) return;
+    if (obj.locked) return showToast('Dinding terkunci.');
+    const rad = safeNum(degVal, 0, -360, 360) * Math.PI / 180;
+    const len = Math.hypot(obj.x2 - obj.x1, obj.y2 - obj.y1);
+    obj.x2 = +(obj.x1 + Math.cos(rad) * len).toFixed(2);
+    obj.y2 = +(obj.y1 + Math.sin(rad) * len).toFixed(2);
+    pushHistory(); syncAllViews();
+}
+
 function updateInspector() {
     const titleEl = document.getElementById('inspectorTitle');
     const bodyEl = document.getElementById('inspectorBody');
@@ -2703,21 +2802,24 @@ function updateInspector() {
 
     if (k === 'wall') {
         const len = Math.hypot(obj.x2 - obj.x1, obj.y2 - obj.y1);
+        const angDeg = Math.round(((Math.atan2(obj.y2 - obj.y1, obj.x2 - obj.x1) * 180 / Math.PI) + 360) % 360);
         titleEl.textContent = 'Edit Dinding';
         bodyEl.innerHTML = `
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800">
-                <span class="text-zinc-400">Panjang</span><span class="font-bold text-white">${len.toFixed(2)} m</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="text-[10px] text-zinc-400">Tinggi (m)</label><input type="number" step="0.1" value="${obj.height}" onchange="updateSelectedProp('height', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                <div><label class="text-[10px] text-zinc-400">Tebal (m)</label><input type="number" step="0.01" value="${obj.thickness}" onchange="updateSelectedProp('thickness', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-            </div>
-            <div class="space-y-1.5">
-                <label class="text-[10px] text-zinc-400">Mode Warna Dinding</label>
-                <select onchange="updateSelectedProp('colorMode', this.value); updateInspector();" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
-                    <option value="single" ${obj.colorMode !== 'twotone' ? 'selected' : ''}>Satu Warna</option>
-                    <option value="twotone" ${obj.colorMode === 'twotone' ? 'selected' : ''}>Two-Tone (Atas / Bawah)</option>
+            <div class="p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
+                <label class="text-[10px] text-zinc-400 block">Panjang Dinding Custom (m)</label>
+                <div class="flex gap-1.5">
+                    <input type="number" id="customWallLenInput" step="0.01" min="0.1" value="${len.toFixed(2)}" onkeydown="if(event.key==='Enter') applyCustomWallLength(this.value, document.getElementById('wallAnchorSel').value)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs font-semibold text-white">
+                    <button onclick="applyCustomWallLength(document.getElementById('customWallLenInput').value, document.getElementById('wallAnchorSel').value)" class="btn-pill px-3 py-1.5 text-[11px] font-semibold bg-white text-charcoal-950">Terapkan</button>
+                </div>
+                <select id="wallAnchorSel" class="w-full px-2 py-1 rounded-lg bg-charcoal-800 border border-zinc-700 text-[11px] text-zinc-300">
+                    <option value="A">Patokan Titik A Tetap (Ujung B geser)</option>
+                    <option value="mid">Patokan Dari Tengah (Simetris)</option>
+                    <option value="B">Patokan Titik B Tetap (Ujung A geser)</option>
                 </select>
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800/80">
+                    <label class="text-[10px] text-zinc-400">Sudut Dinding (°)</label>
+                    <input type="number" step="1" value="${angDeg}" onchange="applyCustomWallAngle(this.value)" class="w-20 px-2 py-1 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-right text-white">
+                </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div><label class="text-[10px] text-zinc-400">Warna Utama</label><input type="color" value="${obj.color || '#e4e4e7'}" onchange="updateSelectedProp('color', this.value)" class="w-full h-8 rounded-lg bg-charcoal-950 border border-zinc-700"></div>
