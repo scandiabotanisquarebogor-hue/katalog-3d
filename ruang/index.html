@@ -94,6 +94,9 @@
             <button onclick="toggleCutaway()" id="btnCutaway" class="btn-pill px-2.5 h-8 text-xs font-semibold bg-white text-charcoal-950">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i> Cutaway
             </button>
+            <button onclick="togglePresentationMode()" id="btnPresentationTop" class="btn-pill px-2.5 h-8 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700">
+                <i data-lucide="presentation" class="w-3.5 h-3.5"></i> Presentasi
+            </button>
             <button onclick="openRenderModal()" class="btn-pill px-2.5 h-8 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700">
                 <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i> Render & Tour
             </button>
@@ -169,6 +172,14 @@
                         <button onclick="autoSnapConnectWalls(false)" class="btn-pill w-full py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-emerald-300 border border-emerald-800/70">
                             <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> Sambung & Rapikan Ujung Dinding
                         </button>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-zinc-800/80">
+                            <button onclick="lockAllWalls(true)" class="btn-pill py-1.5 text-[11px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-700/60">
+                                <i data-lucide="lock" class="w-3 h-3"></i> Kunci Semua Dinding
+                            </button>
+                            <button onclick="lockAllWalls(false)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700">
+                                <i data-lucide="unlock" class="w-3 h-3"></i> Buka Kunci
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Default Door Style -->
@@ -228,12 +239,20 @@
 
                     <!-- Zona Lantai & Eksterior -->
                     <div class="space-y-1.5">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Zona Lantai & Eksterior</div>
+                        <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Zona Lantai & Eksterior (12 Ruang)</div>
                         <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="addFloorZone('Living Room', 'oak', 4.5, 4)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Living Room</button>
+                            <button onclick="addFloorZone('Kamar Tidur', 'oak', 3.5, 3.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="bed-double" class="w-3.5 h-3.5"></i> Kamar Tidur</button>
+                            <button onclick="addFloorZone('Dapur', 'marble', 3, 2.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="utensils" class="w-3.5 h-3.5"></i> Dapur</button>
+                            <button onclick="addFloorZone('Ruang Makan', 'oak', 3, 3)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="coffee" class="w-3.5 h-3.5"></i> Ruang Makan</button>
+                            <button onclick="addFloorZone('Kamar Mandi', 'marble', 2, 2.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="bath" class="w-3.5 h-3.5"></i> Kamar Mandi</button>
+                            <button onclick="addFloorZone('Ruang Kerja', 'darkwood', 3, 2.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="laptop" class="w-3.5 h-3.5"></i> Ruang Kerja</button>
+                            <button onclick="addFloorZone('Mushola', 'darkwood', 2.5, 2.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Mushola</button>
+                            <button onclick="addFloorZone('Laundry', 'concrete', 2, 2)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="shirt" class="w-3.5 h-3.5"></i> Laundry</button>
+                            <button onclick="addFloorZone('Teras / Balkon', 'concrete', 3.5, 1.8)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="sun" class="w-3.5 h-3.5"></i> Teras/Balkon</button>
                             <button onclick="addFloorZone('Carport', 'concrete', 3.5, 5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="car" class="w-3.5 h-3.5"></i> Carport</button>
                             <button onclick="addFloorZone('Taman', 'grass', 3, 2.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="trees" class="w-3.5 h-3.5"></i> Taman</button>
-                            <button onclick="addFloorZone('Kamar Mandi', 'marble', 2, 2.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="bath" class="w-3.5 h-3.5"></i> Kamar Mandi</button>
-                            <button onclick="addFloorZone('Living Room', 'oak', 4.5, 4)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Living Room</button>
+                            <button onclick="addFloorZone('Kolam Renang', 'pool', 3, 5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="waves" class="w-3.5 h-3.5"></i> Kolam Renang</button>
                         </div>
                     </div>
 
@@ -295,6 +314,27 @@
 
                 <!-- TAB 4: WARNA & CAHAYA -->
                 <div id="tabPanel-warna" class="hidden space-y-3">
+                    <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="paintbrush" class="w-3.5 h-3.5 text-sky-400"></i> Kuas Cat Langsung di 3D</div>
+                            <button onclick="togglePaint3DMode()" id="btnPaint3DTab" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-charcoal-800 text-zinc-300 border border-zinc-700">Nonaktif</button>
+                        </div>
+                        <p class="text-[11px] text-zinc-400 leading-relaxed">Aktifkan lalu klik langsung dinding, lantai, atau furnitur di layar 3D untuk mewarnainya.</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-zinc-400 block mb-1">Warna Cat Utama</label>
+                                <input type="color" id="paint3DColorTab" value="#e4e4e7" oninput="setPaint3DColor(this.value)" class="w-full h-8 rounded-lg bg-charcoal-800 border border-zinc-700 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-zinc-400 block mb-1">Warna Bawah (2-Warna)</label>
+                                <input type="color" id="paint3DColor2Tab" value="#27272a" oninput="state.paint3DColor2 = this.value" class="w-full h-8 rounded-lg bg-charcoal-800 border border-zinc-700 cursor-pointer">
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
+                            <input type="checkbox" id="paint3DTwoToneChk" onchange="state.paint3DTwoTone = this.checked" class="rounded bg-charcoal-800 border-zinc-700">
+                            <span>Cat dinding 2 warna (Two-Tone Atas/Bawah)</span>
+                        </label>
+                    </div>
                     <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
                         <div class="text-xs font-semibold text-white">Suasana Pencahayaan 3D</div>
                         <div class="grid grid-cols-3 gap-1.5">
@@ -308,13 +348,21 @@
                         <div class="flex flex-wrap gap-2" id="wallPaletteSwatches"></div>
                         <input type="color" id="globalWallColorPicker" value="#e4e4e7" onchange="applyGlobalWallColor(this.value)" class="w-full h-8 rounded-lg bg-charcoal-800 border border-zinc-700 cursor-pointer">
                     </div>
-                    <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
-                        <div class="text-xs font-semibold text-white">Material Lantai Dasar</div>
+                    <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
+                        <div class="text-xs font-semibold text-white">Material & Warna Lantai Dasar</div>
                         <div class="grid grid-cols-2 gap-1.5">
                             <button onclick="setBaseFloorMat('oak')" class="btn-pill py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700">Kayu Oak</button>
                             <button onclick="setBaseFloorMat('marble')" class="btn-pill py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700">Marmer Putih</button>
                             <button onclick="setBaseFloorMat('concrete')" class="btn-pill py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700">Beton Abu</button>
                             <button onclick="setBaseFloorMat('darkwood')" class="btn-pill py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700">Walnut Gelap</button>
+                        </div>
+                        <div class="pt-1.5 border-t border-zinc-800 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="text-zinc-400">Warna Custom Lantai</span>
+                                <button onclick="setBaseFloorColor('')" class="text-[10px] text-zinc-400 hover:text-white underline">Reset Material</button>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5" id="floorPaletteSwatches"></div>
+                            <input type="color" id="baseFloorColorPicker" value="#b68d65" onchange="setBaseFloorColor(this.value)" class="w-full h-8 rounded-lg bg-charcoal-800 border border-zinc-700 cursor-pointer">
                         </div>
                     </div>
                 </div>
@@ -373,17 +421,33 @@
                 <div id="container3D" class="w-full h-full"></div>
 
                 <!-- 3D Top Info Pill -->
-                <div class="hidden md:flex absolute top-3 left-3 items-center gap-2 pointer-events-none">
+                <div id="info3DBar" class="hidden md:flex absolute top-3 left-3 items-center gap-2 pointer-events-none">
                     <span class="px-2.5 py-1 rounded-lg glass-panel text-[11px] font-semibold text-white">PRATINJAU 3D REAL-TIME</span>
-                    <span class="px-2.5 py-1 rounded-lg glass-panel text-[11px] text-zinc-300">Geser furnitur di lantai • Putar kamera di area kosong</span>
+                    <span id="hint3D" class="px-2.5 py-1 rounded-lg glass-panel text-[11px] text-zinc-300">Klik dinding/lantai untuk edit warna • Geser furnitur di lantai</span>
+                </div>
+
+                <!-- 3D Floating Quick Paint Tool -->
+                <div id="paint3DQuickBar" class="absolute top-14 md:top-3 left-3 md:left-auto md:right-3 z-20 flex items-center gap-1.5 p-1 rounded-xl glass-panel">
+                    <button onclick="togglePaint3DMode()" id="btnPaint3DFloat" class="btn-pill px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">
+                        <i data-lucide="paintbrush" class="w-3.5 h-3.5"></i> Cat 3D
+                    </button>
+                    <input type="color" id="paint3DColorFloat" value="#e4e4e7" oninput="setPaint3DColor(this.value)" title="Pilih Warna Cat 3D" class="w-6 h-6 rounded-md bg-transparent border border-zinc-600 cursor-pointer">
+                </div>
+
+                <!-- Presentation Exit Floating Pill -->
+                <div id="presentationExitBar" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel shadow-2xl border border-zinc-700">
+                    <span class="text-xs font-bold text-white">Mode Presentasi — SCANDIA</span>
+                    <button onclick="togglePresentationMode()" class="btn-pill px-3 py-1 text-xs font-semibold bg-white text-charcoal-950">Keluar</button>
                 </div>
 
                 <!-- 3D Camera Presets -->
-                <div class="absolute bottom-20 md:bottom-4 left-3 flex items-center gap-1 p-1 rounded-xl glass-panel z-20">
+                <div class="absolute bottom-20 md:bottom-4 left-3 flex flex-wrap items-center gap-1 p-1 rounded-xl glass-panel z-20 max-w-[calc(100%-1.5rem)]">
                     <button onclick="setCamPreset('iso')" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Isometrik</button>
                     <button onclick="setCamPreset('top')" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Atas</button>
+                    <button onclick="setCamPreset('front')" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Depan</button>
                     <button onclick="setCamPreset('eye')" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Eye-Level</button>
                     <button onclick="toggleAutoOrbit()" id="btnAutoOrbit" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700"><i data-lucide="rotate-cw" class="w-3 h-3"></i> 360°</button>
+                    <button onclick="togglePresentationMode()" id="btnPresentation3D" class="btn-pill px-2.5 py-1 text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white"><i data-lucide="presentation" class="w-3 h-3"></i> Presentasi</button>
                 </div>
             </section>
 
@@ -595,9 +659,15 @@ const state = {
     globalWallThickness: 0.15,
     globalWallColor: '#e4e4e7',
     baseFloorMat: 'oak',
+    baseFloorColor: '',
     lighting: 'day',
     cutaway: true,
     autoOrbit: false,
+    presentationMode: false,
+    paint3DMode: false,
+    paint3DColor: '#e4e4e7',
+    paint3DTwoTone: false,
+    paint3DColor2: '#27272a',
     selected: null,
     activeCategory: 'Semua',
     bgImage: {
@@ -675,13 +745,13 @@ function showToast(msg, type = 'info') {
     const el = document.getElementById('toastBox');
     if (!el) return;
     el.textContent = msg;
-    el.className = 'fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl text-xs font-medium shadow-2xl border max-w-[90vw] text-center ' +
+    el.className = 'fixed top-14 md:top-16 left-1/2 -translate-x-1/2 z-[100] pointer-events-none px-3.5 py-2 rounded-xl text-[11px] font-medium shadow-2xl border max-w-[85vw] text-center ' +
         (type === 'error' ? 'bg-red-950/95 text-red-200 border-red-800' :
          type === 'success' ? 'bg-emerald-950/95 text-emerald-200 border-emerald-800' :
          'bg-charcoal-900/95 text-zinc-100 border-zinc-700');
     el.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), type === 'error' ? 2600 : 1600);
 }
 
 let dialogCallback = null;
@@ -834,6 +904,7 @@ function createSnapshot() {
         globalWallThickness: state.globalWallThickness,
         globalWallColor: state.globalWallColor,
         baseFloorMat: state.baseFloorMat,
+        baseFloorColor: state.baseFloorColor,
         lighting: state.lighting
     });
 }
@@ -893,6 +964,7 @@ function sanitizeFloor(fl) {
             w: safeNum(z.w ?? z.width, 3, 0.4, 60),
             d: safeNum(z.d ?? z.depth, 3, 0.4, 60),
             material: z.material || 'oak',
+            customColor: z.customColor || '',
             locked: !!z.locked
         })) : []
     };
@@ -908,6 +980,7 @@ function applySnapshot(jsonStr) {
         state.globalWallThickness = safeNum(data.globalWallThickness, 0.15, 0.05, 0.5);
         state.globalWallColor = data.globalWallColor || '#e4e4e7';
         state.baseFloorMat = data.baseFloorMat || 'oak';
+        state.baseFloorColor = data.baseFloorColor || '';
         state.lighting = data.lighting || 'day';
         state.selected = null;
         return true;
@@ -1121,15 +1194,20 @@ function closeMobileDrawer() {
 function renderFloorBars() {
     const dBar = document.getElementById('desktopFloorBar');
     const mBar = document.getElementById('mobileFloorBar');
+    const canDel = state.floors.length > 1;
     if (dBar) {
         dBar.innerHTML = state.floors.map((fl, i) => `
             <button onclick="selectFloor(${i})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${i === state.currentFloorIdx ? 'bg-white text-charcoal-950' : 'text-zinc-400 hover:text-white'}">Lt ${i + 1}</button>
-        `).join('') + `<button onclick="addNewFloor()" title="Tambah Lantai" class="px-2 py-1 rounded-lg text-[11px] text-zinc-400 hover:text-white">+</button>`;
+        `).join('') +
+        `<button onclick="addNewFloor()" title="Tambah Lantai" class="px-2 py-1 rounded-lg text-[11px] text-zinc-300 hover:text-white">+</button>` +
+        (canDel ? `<button onclick="confirmDeleteCurrentFloor()" title="Hapus Lantai Aktif" class="px-2 py-1 rounded-lg text-[11px] text-red-400 hover:text-red-300">−</button>` : '');
     }
     if (mBar) {
         mBar.innerHTML = state.floors.map((fl, i) => `
             <button onclick="selectFloor(${i})" class="w-9 h-9 rounded-full text-[11px] font-bold shadow ${i === state.currentFloorIdx ? 'bg-white text-charcoal-950' : 'glass-panel text-zinc-200'}">L${i + 1}</button>
-        `).join('') + `<button onclick="addNewFloor()" class="w-9 h-9 rounded-full glass-panel text-zinc-200 text-xs font-bold shadow">+</button>`;
+        `).join('') +
+        `<button onclick="addNewFloor()" title="Tambah Lantai" class="w-9 h-9 rounded-full glass-panel text-zinc-200 text-xs font-bold shadow">+</button>` +
+        (canDel ? `<button onclick="confirmDeleteCurrentFloor()" title="Hapus Lantai Aktif" class="w-9 h-9 rounded-full bg-red-950/85 border border-red-800 text-red-300 text-xs font-bold shadow">−</button>` : '');
     }
 }
 
@@ -1147,6 +1225,20 @@ function addNewFloor() {
     pushHistory();
     syncAllViews();
     showToast(`Lantai ${state.floors.length} ditambahkan!`, 'success');
+}
+
+function confirmDeleteCurrentFloor() {
+    if (state.floors.length <= 1) return showToast('Minimal harus ada 1 lantai. Gunakan "Kosongkan Lantai Ini" untuk mengosongkannya.');
+    const fl = curFloor();
+    confirmAction(`Hapus ${fl.name} beserta seluruh dinding & furniturnya?`, () => {
+        state.floors.splice(state.currentFloorIdx, 1);
+        state.floors.forEach((f, idx) => { f.name = 'Lantai ' + (idx + 1); });
+        state.currentFloorIdx = Math.max(0, state.currentFloorIdx - 1);
+        state.selected = null;
+        pushHistory();
+        syncAllViews();
+        showToast('Lantai berhasil dihapus.', 'success');
+    }, 'Hapus Lantai');
 }
 
 // ============================================================
@@ -1404,7 +1496,7 @@ function addQuickRectRoom() {
 
 function addFloorZone(name, material, w, d) {
     const f = curFloor();
-    const z = { id: uid('fz'), name, material, x: snapVal(cam2D.x - w / 2), y: snapVal(cam2D.y - d / 2), w, d, locked: false };
+    const z = { id: uid('fz'), name, material, customColor: '', x: snapVal(cam2D.x - w / 2), y: snapVal(cam2D.y - d / 2), w, d, locked: false };
     f.floorZones.push(z);
     state.selected = { kind: 'zone', id: z.id };
     pushHistory(); syncAllViews();
@@ -1541,7 +1633,8 @@ function draw2D() {
             marble: 'rgba(228,228,231,0.22)',
             concrete: 'rgba(113,113,122,0.28)',
             grass: 'rgba(34,197,94,0.22)',
-            darkwood: 'rgba(120,80,50,0.28)'
+            darkwood: 'rgba(120,80,50,0.28)',
+            pool: 'rgba(56,189,248,0.32)'
         };
 
         // Floor Zones
@@ -1549,7 +1642,7 @@ function draw2D() {
             const p0 = w2s(z.x, z.y), p1 = w2s(z.x + z.w, z.y + z.d);
             const isSel = state.selected?.kind === 'zone' && state.selected.id === z.id;
             ctx2D.save();
-            ctx2D.fillStyle = matColors[z.material] || matColors.oak;
+            ctx2D.fillStyle = z.customColor ? (z.customColor + '44') : (matColors[z.material] || matColors.oak);
             ctx2D.fillRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
             ctx2D.strokeStyle = isSel ? '#38bdf8' : (z.locked ? '#f59e0b' : 'rgba(255,255,255,0.22)');
             ctx2D.lineWidth = isSel ? 2 : 1;
@@ -2028,7 +2121,7 @@ canvas2D.addEventListener('wheel', (e) => {
 // ============================================================
 // 6. 3D THREE.JS ENGINE (AUTO-CUTAWAY, GATE, LIGHTS, GLB, DRAG)
 // ============================================================
-let scene, camera, renderer, rootGroup, wallMeshes3D = [], furnMeshes3D = [];
+let scene, camera, renderer, rootGroup, wallMeshes3D = [], furnMeshes3D = [], pickable3D = [];
 let ambLight, dirLight;
 const orbit = { theta: 0.78, phi: 0.92, radius: 13, target: new THREE.Vector3(4, 0, 3) };
 let drag3D = null;
@@ -2101,8 +2194,78 @@ function updateCamera3D() {
 function setCamPreset(p) {
     if (p === 'iso') { orbit.theta = 0.78; orbit.phi = 0.92; orbit.radius = 13; }
     else if (p === 'top') { orbit.theta = 0; orbit.phi = 0.14; orbit.radius = 15; }
+    else if (p === 'front') { orbit.theta = 0; orbit.phi = 1.28; orbit.radius = 12; }
     else if (p === 'eye') { orbit.theta = 0.6; orbit.phi = 1.38; orbit.radius = 8.5; }
     updateCamera3D();
+}
+
+function togglePresentationMode() {
+    state.presentationMode = !state.presentationMode;
+    const on = state.presentationMode;
+    if (on && state.viewMode === '2d') setViewMode('3d');
+    const header = document.querySelector('header');
+    const leftSide = document.getElementById('leftSidebar');
+    const rightSide = document.getElementById('rightSidebar');
+    const navMob = document.querySelector('nav');
+    const p2 = document.getElementById('pane2D');
+    const exitBar = document.getElementById('presentationExitBar');
+
+    if (on) {
+        closeMobileDrawer();
+        deselectAll();
+        if (header) header.style.display = 'none';
+        if (leftSide) leftSide.style.display = 'none';
+        if (rightSide) rightSide.style.display = 'none';
+        if (navMob) navMob.style.display = 'none';
+        if (p2) p2.classList.add('hidden');
+        document.getElementById('pane3D')?.classList.remove('hidden');
+        exitBar?.classList.remove('hidden');
+        state.autoOrbit = true;
+        showToast('Mode Presentasi aktif. Putar layar atau pilih sudut kamera.');
+    } else {
+        if (header) header.style.display = '';
+        if (leftSide) leftSide.style.display = '';
+        if (rightSide) rightSide.style.display = '';
+        if (navMob) navMob.style.display = '';
+        exitBar?.classList.add('hidden');
+        state.autoOrbit = false;
+        setViewMode(state.viewMode);
+    }
+    setTimeout(() => { resize3DCanvas(); rebuild3DScene(); }, 40);
+}
+
+function togglePaint3DMode() {
+    state.paint3DMode = !state.paint3DMode;
+    const on = state.paint3DMode;
+    const bFloat = document.getElementById('btnPaint3DFloat');
+    const bTab = document.getElementById('btnPaint3DTab');
+    if (bFloat) {
+        bFloat.className = on
+            ? 'btn-pill px-2.5 py-1 text-[11px] font-semibold bg-sky-400 text-charcoal-950'
+            : 'btn-pill px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700';
+    }
+    if (bTab) {
+        bTab.textContent = on ? 'Aktif' : 'Nonaktif';
+        bTab.className = on
+            ? 'px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-sky-400 text-charcoal-950'
+            : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-charcoal-800 text-zinc-300 border border-zinc-700';
+    }
+    const hint = document.getElementById('hint3D');
+    if (hint) {
+        hint.textContent = on
+            ? 'MODE CAT 3D AKTIF: Klik dinding, lantai, atau furnitur untuk langsung mewarnai!'
+            : 'Klik dinding/lantai untuk edit warna • Geser furnitur di lantai';
+    }
+    if (on && state.viewMode === '2d') setViewMode('3d');
+    showToast(on ? 'Kuas Cat 3D aktif! Klik dinding/lantai di 3D untuk mewarnai.' : 'Kuas Cat 3D dimatikan.');
+}
+
+function setPaint3DColor(hex) {
+    state.paint3DColor = hex;
+    const fInp = document.getElementById('paint3DColorFloat');
+    const tInp = document.getElementById('paint3DColorTab');
+    if (fInp && fInp.value !== hex) fInp.value = hex;
+    if (tInp && tInp.value !== hex) tInp.value = hex;
 }
 
 function toggleAutoOrbit() {
@@ -2123,7 +2286,7 @@ function toggleCutaway() {
 }
 
 function getFloorMatColor(mat) {
-    return { oak: 0xb68d65, marble: 0xe4e4e7, concrete: 0x52525b, grass: 0x2f7d32, darkwood: 0x5c3d2e }[mat] || 0xb68d65;
+    return { oak: 0xb68d65, marble: 0xe4e4e7, concrete: 0x52525b, grass: 0x2f7d32, darkwood: 0x5c3d2e, pool: 0x0ea5e9 }[mat] || 0xb68d65;
 }
 
 function buildProceduralFurniture(it) {
@@ -2288,6 +2451,7 @@ function rebuild3DScene() {
         }
         wallMeshes3D = [];
         furnMeshes3D = [];
+        pickable3D = [];
 
         // Lighting mood
         if (state.lighting === 'night') {
@@ -2300,6 +2464,30 @@ function rebuild3DScene() {
             scene.background = new THREE.Color(0x111115);
             ambLight.intensity = 0.75; dirLight.intensity = 0.95; dirLight.color.set(0xffffff);
         }
+
+        // Helper: add a wall box slice respecting single or two-tone split height
+        const addWallSlice = (parent, cx, segW, y0, y1, wt, mat1, mat2, isTwoTone, splitH) => {
+            if (segW < 0.015 || y1 - y0 < 0.015) return;
+            if (!isTwoTone || y0 >= splitH) {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(segW, y1 - y0, wt), mat1);
+                m.position.set(cx, (y0 + y1) / 2, 0);
+                m.castShadow = true; m.receiveShadow = true;
+                parent.add(m);
+            } else if (y1 <= splitH) {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(segW, y1 - y0, wt), mat2);
+                m.position.set(cx, (y0 + y1) / 2, 0);
+                m.castShadow = true; m.receiveShadow = true;
+                parent.add(m);
+            } else {
+                const low = new THREE.Mesh(new THREE.BoxGeometry(segW, splitH - y0, wt), mat2);
+                low.position.set(cx, (y0 + splitH) / 2, 0);
+                low.castShadow = true; low.receiveShadow = true;
+                const up = new THREE.Mesh(new THREE.BoxGeometry(segW, y1 - splitH, wt), mat1);
+                up.position.set(cx, (splitH + y1) / 2, 0);
+                up.castShadow = true; up.receiveShadow = true;
+                parent.add(low, up);
+            }
+        };
 
         // Render all floors up to currentFloorIdx
         for (let fi = 0; fi <= state.currentFloorIdx; fi++) {
@@ -2318,25 +2506,29 @@ function rebuild3DScene() {
             const slabW = Math.max(1, maxX - minX + 0.3), slabD = Math.max(1, maxY - minY + 0.3);
             const slab = new THREE.Mesh(
                 new THREE.BoxGeometry(slabW, 0.1, slabD),
-                new THREE.MeshStandardMaterial({ color: getFloorMatColor(state.baseFloorMat), roughness: 0.85 })
+                new THREE.MeshStandardMaterial({ color: state.baseFloorColor || getFloorMatColor(state.baseFloorMat), roughness: 0.85 })
             );
             slab.position.set((minX + maxX) / 2, yBase - 0.05, (minY + maxY) / 2);
             slab.receiveShadow = true;
+            slab.userData = { kind: 'basefloor', floorIdx: fi };
             rootGroup.add(slab);
+            if (fi === state.currentFloorIdx) pickable3D.push(slab);
 
             // Floor Zones
             fl.floorZones.forEach(z => {
                 const zw = safeNum(z.w, 2, 0.2, 60), zd = safeNum(z.d, 2, 0.2, 60);
                 const zm = new THREE.Mesh(
                     new THREE.BoxGeometry(zw, 0.03, zd),
-                    new THREE.MeshStandardMaterial({ color: getFloorMatColor(z.material), roughness: 0.8 })
+                    new THREE.MeshStandardMaterial({ color: z.customColor || getFloorMatColor(z.material), roughness: 0.8 })
                 );
                 zm.position.set(safeNum(z.x, 0) + zw / 2, yBase + 0.015, safeNum(z.y, 0) + zd / 2);
                 zm.receiveShadow = true;
+                zm.userData = { kind: 'zone', id: z.id, floorIdx: fi };
                 rootGroup.add(zm);
+                if (fi === state.currentFloorIdx) pickable3D.push(zm);
             });
 
-            // Walls + Corner Caps + Openings
+            // Walls + Real Cut-Out Openings + Corner Caps
             const corners = new Map();
             fl.walls.forEach(w => {
                 const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
@@ -2344,79 +2536,151 @@ function rebuild3DScene() {
                 const ang = Math.atan2(w.y2 - w.y1, w.x2 - w.x1);
                 const wh = safeNum(w.height, 2.8, 0.5, 6);
                 const wt = safeNum(w.thickness, 0.15, 0.05, 0.6);
+                const isTwoTone = w.colorMode === 'twotone';
+                const splitH = Math.min(wh - 0.15, safeNum(w.splitH, 1.1, 0.2, 4));
 
                 const wallGroup = new THREE.Group();
                 wallGroup.position.set((w.x1 + w.x2) / 2, yBase, (w.y1 + w.y2) / 2);
                 wallGroup.rotation.y = -ang;
+                wallGroup.userData = { kind: 'wall', id: w.id, floorIdx: fi };
 
                 const mat1 = new THREE.MeshStandardMaterial({ color: w.color || '#e4e4e7', roughness: 0.8 });
-                if (w.colorMode === 'twotone') {
-                    const sh = Math.min(wh - 0.2, safeNum(w.splitH, 1.1, 0.2, 4));
-                    const mat2 = new THREE.MeshStandardMaterial({ color: w.color2 || '#27272a', roughness: 0.8 });
-                    const lower = new THREE.Mesh(new THREE.BoxGeometry(len, sh, wt), mat2);
-                    lower.position.y = sh / 2; lower.castShadow = true; lower.receiveShadow = true;
-                    const upper = new THREE.Mesh(new THREE.BoxGeometry(len, wh - sh, wt), mat1);
-                    upper.position.y = sh + (wh - sh) / 2; upper.castShadow = true; upper.receiveShadow = true;
-                    wallGroup.add(lower, upper);
-                } else {
-                    const m = new THREE.Mesh(new THREE.BoxGeometry(len, wh, wt), mat1);
-                    m.position.y = wh / 2; m.castShadow = true; m.receiveShadow = true;
-                    wallGroup.add(m);
-                }
+                const mat2 = isTwoTone ? new THREE.MeshStandardMaterial({ color: w.color2 || '#27272a', roughness: 0.8 }) : mat1;
 
-                // Openings on this wall
-                fl.openings.filter(o => o.wallId === w.id).forEach(op => {
-                    const lx = (op.t - 0.5) * len;
-                    const ow = Math.min(len - 0.1, safeNum(op.w, 0.9, 0.3, 4));
-                    const oh = Math.min(wh - 0.1, safeNum(op.h, 2.1, 0.3, 3));
-                    const sill = safeNum(op.sill, 0, 0, 2);
+                // Sort openings on this wall so we carve real holes!
+                const wallOps = fl.openings
+                    .filter(o => o.wallId === w.id)
+                    .map(op => {
+                        const lx = (op.t - 0.5) * len;
+                        const ow = Math.min(len - 0.08, safeNum(op.w, 0.9, 0.3, 4));
+                        const oh = Math.min(wh - 0.06, safeNum(op.h, op.type === 'window' ? 1.2 : 2.1, 0.3, 3.5));
+                        const sill = op.type === 'window' ? Math.min(wh - oh - 0.05, safeNum(op.sill, 0.9, 0, 2.2)) : 0;
+                        const xStart = Math.max(-len / 2 + 0.02, lx - ow / 2);
+                        const xEnd = Math.min(len / 2 - 0.02, lx + ow / 2);
+                        return { op, xStart, xEnd, ow: Math.max(0.1, xEnd - xStart), oh, sill };
+                    })
+                    .sort((a, b) => a.xStart - b.xStart);
+
+                let cursor = -len / 2;
+                wallOps.forEach(({ op, xStart, xEnd, ow, oh, sill }) => {
+                    const effStart = Math.max(cursor, xStart);
+                    const effEnd = Math.max(effStart, xEnd);
+                    // Left solid wall before opening
+                    if (effStart > cursor + 0.01) {
+                        addWallSlice(wallGroup, (cursor + effStart) / 2, effStart - cursor, 0, wh, wt, mat1, mat2, isTwoTone, splitH);
+                    }
+                    const cx = (effStart + effEnd) / 2;
+                    const actualW = effEnd - effStart;
+                    // Sill wall below window
+                    if (sill > 0.01) {
+                        addWallSlice(wallGroup, cx, actualW, 0, sill, wt, mat1, mat2, isTwoTone, splitH);
+                    }
+                    // Header / lintel wall above door/window
+                    if (sill + oh < wh - 0.01) {
+                        addWallSlice(wallGroup, cx, actualW, sill + oh, wh, wt, mat1, mat2, isTwoTone, splitH);
+                    }
+                    cursor = effEnd;
+
+                    // Opening Frame & Leaf inside the actual hole
+                    const opGroup = new THREE.Group();
+                    opGroup.userData = { kind: 'opening', id: op.id, floorIdx: fi };
                     const frameMat = new THREE.MeshStandardMaterial({ color: op.color || '#78350f', roughness: 0.5 });
+                    const ft = 0.05; // frame thickness
+                    const fd = wt + 0.03;
+
+                    // Left, right & top frame jambs
+                    const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(ft, oh, fd), frameMat);
+                    leftJamb.position.set(effStart + ft / 2, sill + oh / 2, 0);
+                    const rightJamb = new THREE.Mesh(new THREE.BoxGeometry(ft, oh, fd), frameMat);
+                    rightJamb.position.set(effEnd - ft / 2, sill + oh / 2, 0);
+                    const topJamb = new THREE.Mesh(new THREE.BoxGeometry(actualW, ft, fd), frameMat);
+                    topJamb.position.set(cx, sill + oh - ft / 2, 0);
+                    opGroup.add(leftJamb, rightJamb, topJamb);
+
+                    const innerW = Math.max(0.1, actualW - ft * 2);
+                    const innerH = Math.max(0.1, oh - ft);
 
                     if (op.type === 'window') {
-                        const win = new THREE.Mesh(
-                            new THREE.BoxGeometry(ow, oh, wt + 0.04),
-                            new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.5, roughness: 0.1 })
+                        const botJamb = new THREE.Mesh(new THREE.BoxGeometry(actualW, ft, fd), frameMat);
+                        botJamb.position.set(cx, sill + ft / 2, 0);
+                        const glass = new THREE.Mesh(
+                            new THREE.BoxGeometry(innerW, innerH - ft, 0.02),
+                            new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.35, roughness: 0.1 })
                         );
-                        win.position.set(lx, sill + oh / 2, 0);
-                        wallGroup.add(win);
+                        glass.position.set(cx, sill + oh / 2, 0);
+                        opGroup.add(botJamb, glass);
                     } else if (op.style === 'arch') {
-                        const hole = new THREE.Mesh(new THREE.BoxGeometry(ow, oh, wt + 0.03), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-                        hole.position.set(lx, oh / 2, 0);
-                        wallGroup.add(hole);
+                        // Clean open passage (already cut-out!)
                     } else if (op.style === 'sliding') {
-                        const glass = new THREE.Mesh(new THREE.BoxGeometry(ow, oh, wt + 0.04), new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45 }));
-                        glass.position.set(lx, oh / 2, 0);
-                        wallGroup.add(glass);
+                        const glassMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.38, roughness: 0.1 });
+                        const p1 = new THREE.Mesh(new THREE.BoxGeometry(innerW * 0.52, innerH, 0.03), glassMat);
+                        p1.position.set(cx - innerW * 0.24, innerH / 2, -0.025);
+                        const p2 = new THREE.Mesh(new THREE.BoxGeometry(innerW * 0.52, innerH, 0.03), glassMat);
+                        p2.position.set(cx + innerW * 0.24, innerH / 2, 0.025);
+                        opGroup.add(p1, p2);
+                    } else if (op.style === 'double') {
+                        const rad = safeNum(op.openAngle, 35, 0, 110) * Math.PI / 180;
+                        const dir = op.swing || 1;
+                        const halfW = innerW / 2;
+                        const pivL = new THREE.Group();
+                        pivL.position.set(effStart + ft, 0, dir * (wt / 2));
+                        const leafL = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.01, innerH, 0.045), frameMat);
+                        leafL.position.set(halfW / 2, innerH / 2, 0);
+                        pivL.add(leafL);
+                        pivL.rotation.y = -dir * rad;
+
+                        const pivR = new THREE.Group();
+                        pivR.position.set(effEnd - ft, 0, dir * (wt / 2));
+                        const leafR = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.01, innerH, 0.045), frameMat);
+                        leafR.position.set(-halfW / 2, innerH / 2, 0);
+                        pivR.add(leafR);
+                        pivR.rotation.y = dir * rad;
+                        opGroup.add(pivL, pivR);
                     } else {
-                        // Hinged Door with 3D open angle
+                        // Single hinged door swinging cleanly out of the cut-out hole
                         const pivot = new THREE.Group();
-                        const hx = (op.hinge || 1) > 0 ? lx - ow / 2 : lx + ow / 2;
+                        const hx = (op.hinge || 1) > 0 ? effStart + ft : effEnd - ft;
                         pivot.position.set(hx, 0, (op.swing || 1) * (wt / 2));
-                        const leaf = new THREE.Mesh(new THREE.BoxGeometry(ow, oh, 0.045), frameMat);
-                        leaf.position.set((op.hinge || 1) > 0 ? ow / 2 : -ow / 2, oh / 2, 0);
+                        const leaf = new THREE.Mesh(new THREE.BoxGeometry(innerW, innerH, 0.045), frameMat);
+                        leaf.position.set((op.hinge || 1) > 0 ? innerW / 2 : -innerW / 2, innerH / 2, 0);
                         pivot.add(leaf);
                         const rad = safeNum(op.openAngle, 35, 0, 110) * Math.PI / 180;
                         pivot.rotation.y = -(op.hinge || 1) * (op.swing || 1) * rad;
-                        wallGroup.add(pivot);
+                        opGroup.add(pivot);
                     }
+                    wallGroup.add(opGroup);
                 });
+
+                // Remaining right solid wall after last opening
+                if (len / 2 > cursor + 0.01) {
+                    addWallSlice(wallGroup, (cursor + len / 2) / 2, len / 2 - cursor, 0, wh, wt, mat1, mat2, isTwoTone, splitH);
+                }
 
                 rootGroup.add(wallGroup);
                 if (fi === state.currentFloorIdx) {
                     wallMeshes3D.push({ group: wallGroup, w, normal: new THREE.Vector3(-Math.sin(ang), 0, Math.cos(ang)), mid: new THREE.Vector3((w.x1 + w.x2) / 2, yBase, (w.y1 + w.y2) / 2) });
+                    pickable3D.push(wallGroup);
                 }
 
                 // Track corners for crisp 3D caps
                 [[w.x1, w.y1], [w.x2, w.y2]].forEach(([cx, cy]) => {
                     const key = `${cx.toFixed(2)},${cy.toFixed(2)}`;
-                    if (!corners.has(key)) corners.set(key, { x: cx, y: cy, t: wt, h: wh, c: w.color });
+                    if (!corners.has(key)) corners.set(key, { x: cx, y: cy, t: wt, h: wh, c: w.color, c2: w.color2, isTwoTone, splitH });
                 });
             });
 
             corners.forEach(c => {
-                const cap = new THREE.Mesh(new THREE.BoxGeometry(c.t, c.h, c.t), new THREE.MeshStandardMaterial({ color: c.c || '#e4e4e7', roughness: 0.8 }));
-                cap.position.set(c.x, yBase + c.h / 2, c.y);
-                rootGroup.add(cap);
+                if (c.isTwoTone) {
+                    const low = new THREE.Mesh(new THREE.BoxGeometry(c.t, c.splitH, c.t), new THREE.MeshStandardMaterial({ color: c.c2 || '#27272a', roughness: 0.8 }));
+                    low.position.set(c.x, yBase + c.splitH / 2, c.y);
+                    const up = new THREE.Mesh(new THREE.BoxGeometry(c.t, c.h - c.splitH, c.t), new THREE.MeshStandardMaterial({ color: c.c || '#e4e4e7', roughness: 0.8 }));
+                    up.position.set(c.x, yBase + c.splitH + (c.h - c.splitH) / 2, c.y);
+                    rootGroup.add(low, up);
+                } else {
+                    const cap = new THREE.Mesh(new THREE.BoxGeometry(c.t, c.h, c.t), new THREE.MeshStandardMaterial({ color: c.c || '#e4e4e7', roughness: 0.8 }));
+                    cap.position.set(c.x, yBase + c.h / 2, c.y);
+                    rootGroup.add(cap);
+                }
             });
 
             // Furniture
@@ -2434,7 +2698,10 @@ function rebuild3DScene() {
                     if (it.glbUrl && window.THREE?.GLTFLoader) loadGlbAsync(it.glbUrl);
                 }
                 rootGroup.add(fg);
-                if (fi === state.currentFloorIdx) furnMeshes3D.push(fg);
+                if (fi === state.currentFloorIdx) {
+                    furnMeshes3D.push(fg);
+                    pickable3D.push(fg);
+                }
             });
         }
     } catch (e) {}
@@ -2459,7 +2726,7 @@ function loadGlbAsync(url) {
 }
 
 function setup3DInteractions(dom) {
-    let isPointerDown = false, lastX = 0, lastY = 0;
+    let isPointerDown = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
     const pointers3D = new Map();
     let pinch3D = null;
 
@@ -2482,12 +2749,12 @@ function setup3DInteractions(dom) {
             return;
         }
 
-        isPointerDown = true; lastX = e.clientX; lastY = e.clientY;
+        isPointerDown = true; lastX = e.clientX; lastY = e.clientY; downX = e.clientX; downY = e.clientY;
         const rect = dom.getBoundingClientRect();
         const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
         raycaster.setFromCamera(mouse, camera);
 
-        if (e.button === 0) {
+        if (e.button === 0 && !state.paint3DMode) {
             const hits = raycaster.intersectObjects(furnMeshes3D, true);
             if (hits.length) {
                 let obj = hits[0].object;
@@ -2547,11 +2814,68 @@ function setup3DInteractions(dom) {
     });
 
     const end3DPointer = (e) => {
+        const moved = Math.hypot((e.clientX || 0) - downX, (e.clientY || 0) - downY);
+        const wasOrbitClick = isPointerDown && drag3D?.mode === 'orbit' && moved < 6 && !pinch3D;
+
         pointers3D.delete(e.pointerId);
         if (pointers3D.size < 2) pinch3D = null;
         if (pointers3D.size === 0) {
             if (drag3D?.mode === 'furn') { pushHistory(); updateInspector(); }
             isPointerDown = false; drag3D = null;
+
+            // Tap/Click on wall, floor zone, opening, or furniture in 3D to select OR paint directly!
+            if (wasOrbitClick && !state.presentationMode && pickable3D.length) {
+                const rect = dom.getBoundingClientRect();
+                const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+                raycaster.setFromCamera(mouse, camera);
+                const hits = raycaster.intersectObjects(pickable3D, true);
+                if (hits.length) {
+                    let obj = hits[0].object;
+                    while (obj && !obj.userData?.kind) obj = obj.parent;
+                    const ud = obj?.userData;
+                    if (ud?.kind) {
+                        const f = curFloor();
+                        if (state.paint3DMode) {
+                            if (ud.kind === 'wall') {
+                                const w = f.walls.find(x => x.id === ud.id);
+                                if (w) {
+                                    w.color = state.paint3DColor;
+                                    w.colorMode = state.paint3DTwoTone ? 'twotone' : 'single';
+                                    if (state.paint3DTwoTone) w.color2 = state.paint3DColor2;
+                                    pushHistory(); rebuild3DScene(); updateInspector();
+                                    showToast(state.paint3DTwoTone ? 'Dinding dicat 2 warna!' : 'Dinding dicat!', 'success');
+                                }
+                            } else if (ud.kind === 'zone') {
+                                const z = f.floorZones.find(x => x.id === ud.id);
+                                if (z) {
+                                    z.customColor = state.paint3DColor;
+                                    pushHistory(); draw2D(); rebuild3DScene(); updateInspector();
+                                    showToast(`Warna lantai ${z.name} diubah!`, 'success');
+                                }
+                            } else if (ud.kind === 'basefloor') {
+                                setBaseFloorColor(state.paint3DColor);
+                            } else if (ud.kind === 'furniture') {
+                                const it = f.furniture.find(x => x.id === ud.id);
+                                if (it) {
+                                    it.color = state.paint3DColor;
+                                    pushHistory(); rebuild3DScene(); updateInspector();
+                                    showToast(`Warna ${it.name} diubah!`, 'success');
+                                }
+                            } else if (ud.kind === 'opening') {
+                                const op = f.openings.find(x => x.id === ud.id);
+                                if (op) {
+                                    op.color = state.paint3DColor;
+                                    pushHistory(); rebuild3DScene(); updateInspector();
+                                    showToast('Warna kusen/pintu diubah!', 'success');
+                                }
+                            }
+                        } else if (ud.kind !== 'basefloor' && ud.id) {
+                            state.selected = { kind: ud.kind, id: ud.id };
+                            updateInspector(); updateQuickBar(); draw2D();
+                        }
+                    }
+                }
+            }
         }
     };
     window.addEventListener('pointerup', end3DPointer);
@@ -2758,6 +3082,23 @@ function applyCustomWallAngle(degVal) {
     pushHistory(); syncAllViews();
 }
 
+function updateZoneDim(prop, val, commitHistory = false) {
+    const obj = getSelectedObject();
+    if (state.selected?.kind !== 'zone' || !obj) return;
+    if (obj.locked) return showToast('Zona lantai terkunci.');
+    const v = +safeNum(val, obj[prop], 0.5, 40).toFixed(2);
+    obj[prop] = v;
+    const numEl = document.getElementById(prop === 'w' ? 'zoneWNum' : 'zoneDNum');
+    const rngEl = document.getElementById(prop === 'w' ? 'zoneWRng' : 'zoneDRng');
+    const areaEl = document.getElementById('zoneAreaBadge');
+    if (numEl && Number(numEl.value) !== v) numEl.value = v;
+    if (rngEl && Number(rngEl.value) !== Math.min(20, v)) rngEl.value = Math.min(20, v);
+    if (areaEl) areaEl.textContent = `${(obj.w * obj.d).toFixed(2)} m²`;
+    draw2D();
+    schedule3DRebuild();
+    if (commitHistory) pushHistory();
+}
+
 function updateInspector() {
     const titleEl = document.getElementById('inspectorTitle');
     const bodyEl = document.getElementById('inspectorBody');
@@ -2803,6 +3144,7 @@ function updateInspector() {
     if (k === 'wall') {
         const len = Math.hypot(obj.x2 - obj.x1, obj.y2 - obj.y1);
         const angDeg = Math.round(((Math.atan2(obj.y2 - obj.y1, obj.x2 - obj.x1) * 180 / Math.PI) + 360) % 360);
+        const wallSwatches = ['#f4f4f5', '#e4e4e7', '#d6d3d1', '#cbd5e1', '#fef3c7', '#bbf7d0', '#93c5fd', '#3f3f46', '#18181b'];
         titleEl.textContent = 'Edit Dinding';
         bodyEl.innerHTML = `
             <div class="p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
@@ -2821,11 +3163,25 @@ function updateInspector() {
                     <input type="number" step="1" value="${angDeg}" onchange="applyCustomWallAngle(this.value)" class="w-20 px-2 py-1 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-right text-white">
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="text-[10px] text-zinc-400">Warna Utama</label><input type="color" value="${obj.color || '#e4e4e7'}" onchange="updateSelectedProp('color', this.value)" class="w-full h-8 rounded-lg bg-charcoal-950 border border-zinc-700"></div>
-                ${obj.colorMode === 'twotone' ? `<div><label class="text-[10px] text-zinc-400">Warna Bawah</label><input type="color" value="${obj.color2 || '#27272a'}" onchange="updateSelectedProp('color2', this.value)" class="w-full h-8 rounded-lg bg-charcoal-950 border border-zinc-700"></div>` : ''}
+            <div class="p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
+                <div class="text-[10px] font-semibold text-zinc-300">Mode Warna Dinding</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="updateSelectedProp('colorMode', 'single'); updateInspector();" class="btn-pill py-1.5 text-[11px] ${obj.colorMode !== 'twotone' ? 'bg-white text-charcoal-950 font-semibold' : 'bg-charcoal-800 text-zinc-300 border border-zinc-700'}">1 Warna</button>
+                    <button onclick="updateSelectedProp('colorMode', 'twotone'); updateInspector();" class="btn-pill py-1.5 text-[11px] ${obj.colorMode === 'twotone' ? 'bg-white text-charcoal-950 font-semibold' : 'bg-charcoal-800 text-zinc-300 border border-zinc-700'}">2 Warna (Two-Tone)</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    ${wallSwatches.map(c => `<button onclick="updateSelectedProp('color', '${c}'); updateInspector();" class="w-5 h-5 rounded-full border border-zinc-600" style="background:${c}"></button>`).join('')}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-[10px] text-zinc-400">${obj.colorMode === 'twotone' ? 'Warna Atas' : 'Warna Utama'}</label><input type="color" value="${obj.color || '#e4e4e7'}" oninput="updateSelectedProp('color', this.value)" class="w-full h-8 rounded-lg bg-charcoal-800 border border-zinc-700 cursor-pointer"></div>
+                    ${obj.colorMode === 'twotone' ? `<div><label class="text-[10px] text-zinc-400">Warna Bawah</label><input type="color" value="${obj.color2 || '#27272a'}" oninput="updateSelectedProp('color2', this.value)" class="w-full h-8 rounded-lg bg-charcoal-800 border border-zinc-700 cursor-pointer"></div>` : ''}
+                </div>
+                ${obj.colorMode === 'twotone' ? `
+                <div>
+                    <label class="text-[10px] text-zinc-400 flex justify-between"><span>Tinggi Garis Two-Tone</span><span>${(obj.splitH || 1.1).toFixed(2)} m</span></label>
+                    <input type="range" min="0.3" max="2.4" step="0.05" value="${obj.splitH || 1.1}" oninput="updateSelectedProp('splitH', this.value, true)" class="w-full">
+                </div>` : ''}
             </div>
-            ${obj.colorMode === 'twotone' ? `<div><label class="text-[10px] text-zinc-400">Tinggi Garis Two-Tone (m)</label><input type="number" step="0.1" value="${obj.splitH || 1.1}" onchange="updateSelectedProp('splitH', this.value, true)" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>` : ''}
         `;
     } else if (k === 'opening') {
         titleEl.textContent = obj.type === 'door' ? 'Edit Pintu' : 'Edit Jendela';
@@ -2861,20 +3217,44 @@ function updateInspector() {
     } else if (k === 'zone') {
         titleEl.textContent = 'Edit Zona Lantai';
         bodyEl.innerHTML = `
+            <div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-charcoal-950 border border-zinc-800">
+                <span class="text-[11px] text-zinc-400">Luas Zona</span>
+                <span id="zoneAreaBadge" class="text-xs font-bold text-emerald-400">${(obj.w * obj.d).toFixed(2)} m²</span>
+            </div>
             <div><label class="text-[10px] text-zinc-400">Nama Zona</label><input type="text" value="${obj.name}" onchange="updateSelectedProp('name', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="text-[10px] text-zinc-400">Lebar X (m)</label><input type="number" step="0.1" value="${obj.w}" onchange="updateSelectedProp('w', this.value, true); updateInspector();" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
-                <div><label class="text-[10px] text-zinc-400">Panjang Y (m)</label><input type="number" step="0.1" value="${obj.d}" onchange="updateSelectedProp('d', this.value, true); updateInspector();" class="w-full px-2 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
+            <div class="p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-[10px] text-zinc-400">Lebar X (m)</label>
+                        <input id="zoneWNum" type="number" step="0.1" min="0.5" max="40" value="${obj.w}" oninput="updateZoneDim('w', this.value, false)" onchange="updateZoneDim('w', this.value, true)" class="w-20 px-2 py-1 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-right text-white">
+                    </div>
+                    <input id="zoneWRng" type="range" min="0.5" max="20" step="0.1" value="${Math.min(20, obj.w)}" oninput="updateZoneDim('w', this.value, false)" onchange="updateZoneDim('w', this.value, true)" class="w-full">
+                </div>
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-[10px] text-zinc-400">Panjang Y (m)</label>
+                        <input id="zoneDNum" type="number" step="0.1" min="0.5" max="40" value="${obj.d}" oninput="updateZoneDim('d', this.value, false)" onchange="updateZoneDim('d', this.value, true)" class="w-20 px-2 py-1 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-right text-white">
+                    </div>
+                    <input id="zoneDRng" type="range" min="0.5" max="20" step="0.1" value="${Math.min(20, obj.d)}" oninput="updateZoneDim('d', this.value, false)" onchange="updateZoneDim('d', this.value, true)" class="w-full">
+                </div>
             </div>
             <div>
                 <label class="text-[10px] text-zinc-400">Material Lantai</label>
-                <select onchange="updateSelectedProp('material', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
+                <select onchange="updateSelectedProp('material', this.value); updateSelectedProp('customColor', ''); updateInspector();" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-950 border border-zinc-700 text-white">
                     <option value="oak" ${obj.material === 'oak' ? 'selected' : ''}>Kayu Oak</option>
                     <option value="marble" ${obj.material === 'marble' ? 'selected' : ''}>Marmer / Keramik</option>
                     <option value="concrete" ${obj.material === 'concrete' ? 'selected' : ''}>Beton / Carport</option>
                     <option value="grass" ${obj.material === 'grass' ? 'selected' : ''}>Rumput Taman</option>
                     <option value="darkwood" ${obj.material === 'darkwood' ? 'selected' : ''}>Walnut Gelap</option>
+                    <option value="pool" ${obj.material === 'pool' ? 'selected' : ''}>Air Kolam Renang</option>
                 </select>
+            </div>
+            <div class="p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px]">
+                    <span class="text-zinc-400">Warna Custom Lantai Zona</span>
+                    <button onclick="updateSelectedProp('customColor', ''); updateInspector();" class="text-zinc-400 hover:text-white underline">Reset Material</button>
+                </div>
+                <input type="color" value="${obj.customColor || '#b68d65'}" oninput="updateSelectedProp('customColor', this.value)" class="w-full h-8 rounded-lg bg-charcoal-800 border border-zinc-700 cursor-pointer">
             </div>
         `;
     } else if (k === 'furniture') {
@@ -3353,8 +3733,17 @@ function applyGlobalWallColor(hex) {
 
 function setBaseFloorMat(mat) {
     state.baseFloorMat = mat;
+    state.baseFloorColor = '';
     pushHistory(); rebuild3DScene();
     showToast('Material lantai dasar diperbarui.');
+}
+
+function setBaseFloorColor(hex) {
+    state.baseFloorColor = hex || '';
+    const pk = document.getElementById('baseFloorColorPicker');
+    if (pk && hex) pk.value = hex;
+    pushHistory(); rebuild3DScene();
+    showToast(hex ? 'Warna lantai dasar diperbarui!' : 'Kembali ke warna material asli.');
 }
 
 function clearCurrentFloor() {
@@ -3440,6 +3829,11 @@ window.onload = async () => {
     const swBox = document.getElementById('wallPaletteSwatches');
     if (swBox) {
         swBox.innerHTML = swatches.map(c => `<button onclick="applyGlobalWallColor('${c}')" class="w-7 h-7 rounded-full border border-zinc-600" style="background:${c}"></button>`).join('');
+    }
+    const floorSwatches = ['#b68d65', '#e4e4e7', '#d6ccc2', '#a8a29e', '#52525b', '#5c3d2e', '#2f7d32', '#0ea5e9'];
+    const fSwBox = document.getElementById('floorPaletteSwatches');
+    if (fSwBox) {
+        fSwBox.innerHTML = floorSwatches.map(c => `<button onclick="setBaseFloorColor('${c}')" class="w-6 h-6 rounded-full border border-zinc-600" style="background:${c}"></button>`).join('');
     }
 
     init3D();
