@@ -678,7 +678,6 @@ const state = {
         widthM: 8,
         heightM: 6,
         editMode: false,
-        dataUrl: null,
         imgObj: null
     }
 };
@@ -888,7 +887,6 @@ function openIDB() {
             req.onupgradeneeded = (e) => {
                 const db = e.target.result;
                 if (!db.objectStoreNames.contains('backups')) db.createObjectStore('backups');
-                if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
             };
             req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
             req.onerror = () => resolve(null);
@@ -1516,7 +1514,7 @@ function setBgOpacity(v) {
 }
 
 function removeBgOverlay(silent = false) {
-    state.bgImage = { visible: false, opacity: 0.45, x: 0, y: 0, widthM: 8, heightM: 6, editMode: false, dataUrl: null, imgObj: null };
+    state.bgImage = { visible: false, opacity: 0.45, x: 0, y: 0, widthM: 8, heightM: 6, editMode: false, imgObj: null };
     const ctrl = document.getElementById('bgOverlayControls');
     if (ctrl) ctrl.classList.add('hidden');
     const fi = document.getElementById('floorplanFileInput');
@@ -2658,7 +2656,7 @@ function rebuild3DScene() {
 
                 rootGroup.add(wallGroup);
                 if (fi === state.currentFloorIdx) {
-                    wallMeshes3D.push({ group: wallGroup, w, normal: new THREE.Vector3(-Math.sin(ang), 0, Math.cos(ang)), mid: new THREE.Vector3((w.x1 + w.x2) / 2, yBase, (w.y1 + w.y2) / 2) });
+                    wallMeshes3D.push({ group: wallGroup, mid: new THREE.Vector3((w.x1 + w.x2) / 2, yBase, (w.y1 + w.y2) / 2) });
                     pickable3D.push(wallGroup);
                 }
 
@@ -3446,7 +3444,7 @@ async function handleFloorplanUpload(e) {
         state.bgImage = {
             visible: true, opacity: 0.45, x: 0, y: 0,
             widthM: 10, heightM: +(10 / ratio).toFixed(2),
-            editMode: false, dataUrl, imgObj: img
+            editMode: false, imgObj: img
         };
         document.getElementById('bgOverlayControls').classList.remove('hidden');
         document.getElementById('calWidthInput').value = state.bgImage.widthM;
