@@ -103,9 +103,6 @@
             <button onclick="openQuotationModal()" class="btn-pill px-2.5 h-8 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700">
                 <i data-lucide="receipt" class="w-3.5 h-3.5"></i> Quotation
             </button>
-            <button onclick="openApiKeyModal()" title="Atur Gemini API Key" class="btn-pill w-8 h-8 bg-charcoal-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700">
-                <i data-lucide="key-round" class="w-4 h-4"></i>
-            </button>
             <button onclick="installPWA()" id="btnInstallPWA" class="hidden btn-pill px-2.5 h-8 text-xs font-semibold bg-emerald-500 text-charcoal-950">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Install
             </button>
@@ -195,10 +192,7 @@
 
                     <!-- Scan Denah 2D & Overlay -->
                     <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-1.5 text-xs font-semibold text-white"><i data-lucide="scan-line" class="w-4 h-4"></i> Scan Gambar Denah 2D → 3D</div>
-                            <button onclick="openApiKeyModal()" title="Atur Gemini API Key" class="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-700/60 text-[10px] font-semibold flex items-center gap-1"><i data-lucide="key-round" class="w-3 h-3"></i> AI Key</button>
-                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-white"><i data-lucide="scan-line" class="w-4 h-4"></i> Scan Gambar Denah 2D → 3D</div>
                         <p class="text-[11px] text-zinc-400 leading-relaxed">Unggah foto denah 2D. AI mengekstrak dinding luar, sekat kamar mandi, dan skala ukuran.</p>
                         <label class="btn-pill w-full py-2 text-xs font-semibold bg-white text-charcoal-950 hover:bg-zinc-200 cursor-pointer">
                             <i data-lucide="upload" class="w-3.5 h-3.5"></i> Pilih Gambar Denah
@@ -305,11 +299,6 @@
                             <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Susun Furnitur Otomatis
                         </button>
                     </div>
-                    <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
-                        <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="key-round" class="w-4 h-4 text-amber-300"></i> Koneksi Gemini AI</div>
-                        <p class="text-[11px] text-zinc-400">Untuk penggunaan di GitHub Pages / HP, masukkan Gemini API Key Anda.</p>
-                        <button onclick="openApiKeyModal()" class="btn-pill w-full py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-amber-300">Atur Gemini API Key</button>
-                    </div>
                 </div>
 
                 <!-- TAB 4: WARNA & CAHAYA -->
@@ -391,12 +380,11 @@
                 <button onclick="toggleCutaway()" title="Cutaway" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow"><i data-lucide="eye" class="w-4 h-4"></i></button>
                 <button onclick="openRenderModal()" title="Render & Tour" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow"><i data-lucide="clapperboard" class="w-4 h-4"></i></button>
                 <button onclick="openQuotationModal()" title="Quotation" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow"><i data-lucide="receipt" class="w-4 h-4"></i></button>
-                <button onclick="openApiKeyModal()" title="AI Key" class="w-10 h-10 rounded-full glass-panel text-amber-300 flex items-center justify-center shadow"><i data-lucide="key-round" class="w-4 h-4"></i></button>
                 <button onclick="openProjectModal()" title="Simpan" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow"><i data-lucide="save" class="w-4 h-4"></i></button>
             </div>
 
             <!-- MOBILE FLOATING FLOOR STACK (BOTTOM RIGHT ABOVE NAV) -->
-            <div id="mobileFloorBar" class="md:hidden fixed bottom-20 right-3 z-30 flex flex-col gap-1"></div>
+            <div id="mobileFloorBar" class="md:hidden fixed bottom-[4.25rem] right-2.5 z-30 flex flex-col gap-1"></div>
 
             <!-- 2D PANE -->
             <section id="pane2D" class="relative flex-1 min-w-0 h-full overflow-hidden border-r border-zinc-800/80">
@@ -409,7 +397,7 @@
                 </div>
 
                 <!-- 2D Zoom Controls -->
-                <div class="absolute bottom-20 md:bottom-4 left-3 md:left-auto md:right-4 flex items-center gap-1.5 z-20">
+                <div class="absolute bottom-[4.25rem] md:bottom-4 left-3 md:left-auto md:right-4 flex items-center gap-1.5 z-20">
                     <button onclick="fit2DView()" title="Paskan Tampilan" class="w-9 h-9 rounded-full glass-panel hover:bg-zinc-800 text-white flex items-center justify-center"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
                     <button onclick="zoom2D(1.2)" title="Perbesar" class="w-9 h-9 rounded-full glass-panel hover:bg-zinc-800 text-white flex items-center justify-center"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
                     <button onclick="zoom2D(0.83)" title="Perkecil" class="w-9 h-9 rounded-full glass-panel hover:bg-zinc-800 text-white flex items-center justify-center"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
@@ -423,12 +411,19 @@
                 <!-- 3D Top Info Pill -->
                 <div id="info3DBar" class="hidden md:flex absolute top-3 left-3 items-center gap-2 pointer-events-none">
                     <span class="px-2.5 py-1 rounded-lg glass-panel text-[11px] font-semibold text-white">PRATINJAU 3D REAL-TIME</span>
-                    <span id="hint3D" class="px-2.5 py-1 rounded-lg glass-panel text-[11px] text-zinc-300">Klik dinding/lantai untuk edit warna • Geser furnitur di lantai</span>
+                    <span id="hint3D" class="px-2.5 py-1 rounded-lg glass-panel text-[11px] text-zinc-300">Kiri: Putar/Pilih • Kanan/Shift: Geser • Scroll: Zoom</span>
                 </div>
 
-                <!-- 3D Floating Quick Paint Tool -->
-                <div id="paint3DQuickBar" class="absolute top-14 md:top-3 left-3 md:left-auto md:right-3 z-20 flex items-center gap-1.5 p-1 rounded-xl glass-panel">
-                    <button onclick="togglePaint3DMode()" id="btnPaint3DFloat" class="btn-pill px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">
+                <!-- 3D Floating Quick Navigation & Paint Tool -->
+                <div id="paint3DQuickBar" class="absolute top-14 md:top-3 left-3 md:left-auto md:right-3 z-20 flex items-center gap-1 p-1 rounded-xl glass-panel">
+                    <button onclick="setCam3DMode('orbit')" id="btnCam3DOrbit" class="btn-pill px-2 py-1 text-[11px] font-semibold bg-white text-charcoal-950" title="Mode Putar Kamera 3D">
+                        <i data-lucide="orbit" class="w-3.5 h-3.5"></i> Putar
+                    </button>
+                    <button onclick="setCam3DMode('pan')" id="btnCam3DPan" class="btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700" title="Mode Geser Area 3D (1 Jari / Klik Kiri)">
+                        <i data-lucide="hand" class="w-3.5 h-3.5"></i> Geser
+                    </button>
+                    <div class="w-px h-4 bg-zinc-700 mx-0.5"></div>
+                    <button onclick="togglePaint3DMode()" id="btnPaint3DFloat" class="btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">
                         <i data-lucide="paintbrush" class="w-3.5 h-3.5"></i> Cat 3D
                     </button>
                     <input type="color" id="paint3DColorFloat" value="#e4e4e7" oninput="setPaint3DColor(this.value)" title="Pilih Warna Cat 3D" class="w-6 h-6 rounded-md bg-transparent border border-zinc-600 cursor-pointer">
@@ -441,25 +436,26 @@
                 </div>
 
                 <!-- 3D Camera Presets -->
-                <div class="absolute bottom-20 md:bottom-4 left-3 flex flex-wrap items-center gap-1 p-1 rounded-xl glass-panel z-20 max-w-[calc(100%-1.5rem)]">
-                    <button onclick="setCamPreset('iso')" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Isometrik</button>
-                    <button onclick="setCamPreset('top')" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Atas</button>
-                    <button onclick="setCamPreset('front')" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Depan</button>
-                    <button onclick="setCamPreset('eye')" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Eye-Level</button>
-                    <button onclick="toggleAutoOrbit()" id="btnAutoOrbit" class="btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700"><i data-lucide="rotate-cw" class="w-3 h-3"></i> 360°</button>
-                    <button onclick="togglePresentationMode()" id="btnPresentation3D" class="btn-pill px-2.5 py-1 text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white"><i data-lucide="presentation" class="w-3 h-3"></i> Presentasi</button>
+                <div class="absolute bottom-[4.25rem] md:bottom-4 left-2.5 right-14 md:right-auto flex flex-nowrap md:flex-wrap items-center gap-1 p-1 rounded-xl glass-panel z-20 overflow-x-auto no-scrollbar">
+                    <button onclick="center3DCamera()" title="Pusatkan ke Tengah Denah" class="btn-pill shrink-0 px-2 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700"><i data-lucide="crosshair" class="w-3 h-3"></i></button>
+                    <button onclick="setCamPreset('iso')" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Isometrik</button>
+                    <button onclick="setCamPreset('top')" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Atas</button>
+                    <button onclick="setCamPreset('front')" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Depan</button>
+                    <button onclick="setCamPreset('eye')" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Eye-Level</button>
+                    <button onclick="toggleAutoOrbit()" id="btnAutoOrbit" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700"><i data-lucide="rotate-cw" class="w-3 h-3"></i> 360°</button>
+                    <button onclick="togglePresentationMode()" id="btnPresentation3D" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white"><i data-lucide="presentation" class="w-3 h-3"></i> Presentasi</button>
                 </div>
             </section>
 
             <!-- FLOATING QUICK ACTION BAR FOR SELECTED OBJECT (2D & 3D) -->
-            <div id="quickActionBar" class="hidden fixed md:absolute bottom-20 md:bottom-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 p-1.5 rounded-2xl glass-panel shadow-2xl">
-                <button onclick="openMobileInspector()" class="md:hidden btn-pill px-2.5 py-1.5 text-xs font-semibold bg-white text-charcoal-950"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Edit</button>
-                <button onclick="toggleSelectedLock()" id="qBtnLock" class="btn-pill px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci</button>
-                <button onclick="flipSelectedDoorHinge()" id="qBtnHinge" class="hidden btn-pill px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="flip-horizontal" class="w-3.5 h-3.5"></i> Engsel</button>
-                <button onclick="flipSelectedDoorSwing()" id="qBtnSwing" class="hidden btn-pill px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="flip-vertical" class="w-3.5 h-3.5"></i> Arah</button>
-                <button onclick="rotateSelected(90)" id="qBtnRotate" class="hidden btn-pill px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> 90°</button>
-                <button onclick="duplicateSelected()" id="qBtnDup" class="hidden btn-pill px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                <button onclick="deleteSelected()" class="btn-pill px-2.5 py-1.5 text-xs bg-red-950/80 hover:bg-red-900 text-red-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            <div id="quickActionBar" class="hidden fixed md:absolute bottom-[7.75rem] md:bottom-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 p-1.5 rounded-2xl glass-panel shadow-2xl max-w-[calc(100vw-1.25rem)] overflow-x-auto no-scrollbar">
+                <button onclick="openMobileInspector()" class="md:hidden btn-pill shrink-0 px-2.5 py-1.5 text-xs font-semibold bg-white text-charcoal-950"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Edit</button>
+                <button onclick="toggleSelectedLock()" id="qBtnLock" class="btn-pill shrink-0 px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci</button>
+                <button onclick="flipSelectedDoorHinge()" id="qBtnHinge" class="hidden btn-pill shrink-0 px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="flip-horizontal" class="w-3.5 h-3.5"></i> Engsel</button>
+                <button onclick="flipSelectedDoorSwing()" id="qBtnSwing" class="hidden btn-pill shrink-0 px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="flip-vertical" class="w-3.5 h-3.5"></i> Arah</button>
+                <button onclick="rotateSelected(90)" id="qBtnRotate" class="hidden btn-pill shrink-0 px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> 90°</button>
+                <button onclick="duplicateSelected()" id="qBtnDup" class="hidden btn-pill shrink-0 px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                <button onclick="deleteSelected()" class="btn-pill shrink-0 px-2.5 py-1.5 text-xs bg-red-950/80 hover:bg-red-900 text-red-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
         </main>
 
@@ -519,32 +515,6 @@
         </div>
     </div>
 
-    <!-- API KEY & APPS SCRIPT PROXY MODAL -->
-    <div id="apiKeyModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-md rounded-2xl bg-charcoal-900 border border-zinc-700 p-5 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto custom-scroll">
-            <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-amber-300"></i> Koneksi AI & Apps Script</h3>
-                <button onclick="closeModal('apiKeyModal')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-800/60 space-y-2">
-                <div class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Mode Aman: Apps Script (Script Properties)</div>
-                <p class="text-[11px] text-zinc-300 leading-relaxed">Simpan <code>GEMINI_API_KEY</code> di <strong>Script Properties</strong> Google Apps Script Anda, lalu tempel URL Web App (<code>.../exec</code>) di bawah (atau isi langsung di variabel <code>DEFAULT_APPS_SCRIPT_URL</code> pada <code>index.html</code> agar otomatis aktif di semua HP).</p>
-                <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-charcoal-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-emerald-400">
-                <button onclick="copyAppsScriptCode()" class="btn-pill w-full py-1.5 text-[11px] font-medium bg-charcoal-800 hover:bg-zinc-700 text-emerald-300 border border-emerald-800/70">
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Kode Proxy untuk Apps Script (Code.gs)
-                </button>
-            </div>
-            <div class="space-y-1.5 pt-1 border-t border-zinc-800">
-                <label class="text-[11px] text-zinc-400 block">Atau Gemini API Key Langsung (Opsional / Fallback)</label>
-                <input type="password" id="apiKeyInput" placeholder="AIzaSy... (kosongkan jika pakai Apps Script)" class="w-full px-3 py-2 rounded-xl bg-charcoal-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-white">
-            </div>
-            <div class="flex justify-end gap-2">
-                <button onclick="closeModal('apiKeyModal')" class="btn-pill px-3.5 py-2 text-xs bg-charcoal-800 text-zinc-300">Tutup</button>
-                <button onclick="saveApiKey()" class="btn-pill px-4 py-2 text-xs font-semibold bg-white text-charcoal-950">Simpan Pengaturan</button>
-            </div>
-        </div>
-    </div>
-
     <!-- PROJECT / SAVE & BACKUP MODAL -->
     <div id="projectModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-md rounded-2xl bg-charcoal-900 border border-zinc-700 p-5 space-y-4 shadow-2xl">
@@ -574,19 +544,23 @@
                 <button onclick="closeModal('renderModal')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button onclick="download3DSnapshot()" class="btn-pill py-2.5 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white"><i data-lucide="camera" class="w-4 h-4"></i> Foto 3D Instant (PNG)</button>
+                <button onclick="renderStudioHD2K()" class="btn-pill py-2.5 text-xs font-semibold bg-white hover:bg-zinc-200 text-charcoal-950"><i data-lucide="sparkles" class="w-4 h-4"></i> Render Studio HD 2K (Gratis)</button>
                 <button onclick="record360Video()" id="btnRecordVideo" class="btn-pill py-2.5 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white"><i data-lucide="video" class="w-4 h-4"></i> Rekam Video 360° (WebM)</button>
             </div>
+            <button onclick="download3DSnapshot()" class="btn-pill w-full py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200"><i data-lucide="camera" class="w-4 h-4"></i> Foto 3D Instant Polos (PNG)</button>
             <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
-                <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i> Render AI Fotorealistis (Gemini Image)</div>
+                <div class="flex items-center justify-between">
+                    <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="wand-2" class="w-4 h-4"></i> Render AI Fotorealistis</div>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">Butuh Billing AI Studio</span>
+                </div>
                 <select id="renderStyleSel" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-white">
                     <option value="Architectural Photography, Warm Scandinavian Natural Sunlight, SCANDIA showroom quality">Skandinavia Natural Sunlight</option>
                     <option value="Cozy Evening Warm Indirect Lighting, Architectural Digest Interior">Malam Hangat & Elegan</option>
                     <option value="Ultra-Clean Minimalist White Studio Daylight, 8k Unreal Engine 5">Minimalis Studio Cerah</option>
                 </select>
-                <button onclick="runAIRealisticRender()" id="btnRunAIRender" class="btn-pill w-full py-2 text-xs font-semibold bg-white text-charcoal-950 hover:bg-zinc-200"><i data-lucide="wand-2" class="w-4 h-4"></i> Buat Foto Render AI HD</button>
+                <button onclick="runAIRealisticRender()" id="btnRunAIRender" class="btn-pill w-full py-2 text-xs font-semibold bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white"><i data-lucide="wand-2" class="w-4 h-4"></i> Buat Foto Render AI HD</button>
                 <div id="aiRenderResultBox" class="hidden space-y-2 pt-2">
-                    <img id="aiRenderImg" class="w-full rounded-xl border border-zinc-700" alt="Hasil Render AI">
+                    <img id="aiRenderImg" class="w-full rounded-xl border border-zinc-700" alt="Hasil Render HD">
                     <a id="aiRenderDownload" download="SCANDIA-Render-HD.png" class="btn-pill w-full py-2 text-xs font-semibold bg-emerald-500 text-charcoal-950"><i data-lucide="download" class="w-4 h-4"></i> Unduh Foto HD</a>
                 </div>
             </div>
@@ -663,6 +637,7 @@ const state = {
     lighting: 'day',
     cutaway: true,
     autoOrbit: false,
+    cam3DMode: 'orbit',
     presentationMode: false,
     paint3DMode: false,
     paint3DColor: '#e4e4e7',
@@ -791,78 +766,8 @@ function closeModal(id) {
     if (el) el.classList.add('hidden');
 }
 
-function openApiKeyModal() {
-    document.getElementById('appsScriptUrlInput').value = getAppsScriptUrl();
-    document.getElementById('apiKeyInput').value = getApiKey();
-    document.getElementById('apiKeyModal').classList.remove('hidden');
-}
-
 function getAppsScriptUrl() {
-    try {
-        const saved = (localStorage.getItem('rk_apps_script_url') || '').trim();
-        return saved || DEFAULT_APPS_SCRIPT_URL.trim();
-    } catch (e) {
-        return DEFAULT_APPS_SCRIPT_URL.trim();
-    }
-}
-
-function getApiKey() {
-    try { return localStorage.getItem('rk_gemini_api_key') || ''; } catch (e) { return ''; }
-}
-
-function saveApiKey() {
-    const scriptUrl = document.getElementById('appsScriptUrlInput').value.trim();
-    const k = document.getElementById('apiKeyInput').value.trim();
-    try {
-        localStorage.setItem('rk_apps_script_url', scriptUrl);
-        localStorage.setItem('rk_gemini_api_key', k);
-    } catch (e) {}
-    closeModal('apiKeyModal');
-    showToast(scriptUrl ? 'URL Apps Script Proxy tersimpan!' : (k ? 'Gemini API Key tersimpan!' : 'Pengaturan AI dikosongkan.'), 'success');
-}
-
-function copyAppsScriptCode() {
-    const snippet = `// Tambahkan ke file Code.gs pada Google Apps Script Anda.
-// Simpan API Key di: Project Settings -> Script Properties -> GEMINI_API_KEY
-function doPost(e) {
-  try {
-    const req = JSON.parse(e.postData.contents || '{}');
-    if (req.action === 'gemini') {
-      const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-      if (!apiKey) {
-        return ContentService.createTextOutput(JSON.stringify({ error: { message: 'GEMINI_API_KEY belum diisi di Script Properties.' } }))
-          .setMimeType(ContentService.MimeType.JSON);
-      }
-      const model = req.model || 'gemini-3-flash-preview';
-      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey);
-      const resp = UrlFetchApp.fetch(url, {
-        method: 'post',
-        contentType: 'application/json',
-        payload: JSON.stringify(req.payload),
-        muteHttpExceptions: true
-      });
-      return ContentService.createTextOutput(resp.getContentText())
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ error: { message: String(err) } }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
-    const ta = document.createElement('textarea');
-    ta.value = snippet;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-        document.execCommand('copy');
-        showToast('Kode Proxy Apps Script berhasil disalin!', 'success');
-    } catch (e) {
-        showToast('Gagal menyalin otomatis.', 'error');
-    }
-    document.body.removeChild(ta);
+    return DEFAULT_APPS_SCRIPT_URL.trim();
 }
 
 function openProjectModal() {
@@ -2197,6 +2102,48 @@ function setCamPreset(p) {
     updateCamera3D();
 }
 
+function center3DCamera() {
+    const f = curFloor();
+    if (f.walls.length) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        f.walls.forEach(w => {
+            minX = Math.min(minX, w.x1, w.x2); minY = Math.min(minY, w.y1, w.y2);
+            maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2);
+        });
+        orbit.target.set((minX + maxX) / 2, 0, (minY + maxY) / 2);
+    } else {
+        orbit.target.set(4, 0, 3);
+    }
+    updateCamera3D();
+    showToast('Kamera 3D dipusatkan ke tengah denah.');
+}
+
+function setCam3DMode(mode) {
+    state.cam3DMode = mode;
+    const bOrb = document.getElementById('btnCam3DOrbit');
+    const bPan = document.getElementById('btnCam3DPan');
+    if (bOrb) {
+        bOrb.className = mode === 'orbit'
+            ? 'btn-pill px-2 py-1 text-[11px] font-semibold bg-white text-charcoal-950'
+            : 'btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700';
+    }
+    if (bPan) {
+        bPan.className = mode === 'pan'
+            ? 'btn-pill px-2 py-1 text-[11px] font-semibold bg-sky-400 text-charcoal-950'
+            : 'btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700';
+    }
+    if (renderer?.domElement) {
+        renderer.domElement.style.cursor = mode === 'pan' ? 'grab' : 'default';
+    }
+    const hint = document.getElementById('hint3D');
+    if (hint && !state.paint3DMode) {
+        hint.textContent = mode === 'pan'
+            ? 'MODE GESER AKTIF: Seret 1 jari / klik kiri untuk pindah ruangan • Kanan: Putar'
+            : 'Kiri: Putar/Pilih • Kanan/Shift: Geser • Scroll: Zoom';
+    }
+    showToast(mode === 'pan' ? 'Mode Geser 3D aktif (seret dengan 1 jari / klik kiri).' : 'Mode Putar 3D aktif.');
+}
+
 function togglePresentationMode() {
     state.presentationMode = !state.presentationMode;
     const on = state.presentationMode;
@@ -2728,6 +2675,9 @@ function setup3DInteractions(dom) {
     const pointers3D = new Map();
     let pinch3D = null;
 
+    // Cegah menu klik kanan browser di kanvas 3D agar Klik Kanan + Seret bisa dipakai untuk Geser (Pan)
+    dom.addEventListener('contextmenu', (e) => e.preventDefault());
+
     dom.addEventListener('pointerdown', (e) => {
         try { dom.setPointerCapture(e.pointerId); } catch (err) {}
         pointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2748,6 +2698,19 @@ function setup3DInteractions(dom) {
         }
 
         isPointerDown = true; lastX = e.clientX; lastY = e.clientY; downX = e.clientX; downY = e.clientY;
+
+        // PC: Klik Kanan / Klik Tengah / Shift+Klik Kiri langsung Geser (Pan)
+        if (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey)) {
+            drag3D = { mode: state.cam3DMode === 'pan' && e.button === 2 ? 'orbit' : 'pan' };
+            return;
+        }
+
+        // Mode Geser (Pan) aktif -> 1 jari di HP atau Klik Kiri di PC langsung geser ruangan
+        if (state.cam3DMode === 'pan' && !state.paint3DMode) {
+            drag3D = { mode: 'pan' };
+            return;
+        }
+
         const rect = dom.getBoundingClientRect();
         const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
         raycaster.setFromCamera(mouse, camera);
@@ -2798,6 +2761,12 @@ function setup3DInteractions(dom) {
             orbit.theta -= dx * 0.008;
             orbit.phi -= dy * 0.008;
             updateCamera3D();
+        } else if (drag3D.mode === 'pan') {
+            const panScale = orbit.radius * 0.0022;
+            const cosT = Math.cos(orbit.theta), sinT = Math.sin(orbit.theta);
+            orbit.target.x -= (dx * cosT + dy * sinT) * panScale;
+            orbit.target.z -= (-dx * sinT + dy * cosT) * panScale;
+            updateCamera3D();
         } else if (drag3D.mode === 'furn') {
             const rect = dom.getBoundingClientRect();
             const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
@@ -2813,7 +2782,7 @@ function setup3DInteractions(dom) {
 
     const end3DPointer = (e) => {
         const moved = Math.hypot((e.clientX || 0) - downX, (e.clientY || 0) - downY);
-        const wasOrbitClick = isPointerDown && drag3D?.mode === 'orbit' && moved < 6 && !pinch3D;
+        const wasOrbitClick = isPointerDown && (drag3D?.mode === 'orbit' || drag3D?.mode === 'pan') && moved < 6 && !pinch3D;
 
         pointers3D.delete(e.pointerId);
         if (pointers3D.size < 2) pinch3D = null;
@@ -3354,6 +3323,24 @@ async function syncGitHubCatalog(notify = false) {
     }
 }
 
+function handleBulkGlbUpload(e) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        customCatalog.push({
+            id: uid('glb'),
+            name: file.name.replace(/\.(glb|gltf)$/i, '').replace(/[-_]+/g, ' '),
+            cat: 'Upload Lokal',
+            w: 1.2, d: 0.9, h: 0.9, color: '#a1a1aa', price: 0,
+            kind: 'glb', glbUrl: url
+        });
+    });
+    e.target.value = '';
+    renderCatalog();
+    showToast(`${files.length} model .glb lokal ditambahkan ke katalog!`, 'success');
+}
+
 // ============================================================
 // 9. GEMINI AI (APPS SCRIPT PROXY + DIRECT FALLBACK)
 // ============================================================
@@ -3365,37 +3352,23 @@ async function fetchWithRetry(url, opts, retries = 3) {
             await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
             continue;
         }
-        if (res.status === 403 || res.status === 401) {
-            setTimeout(() => openApiKeyModal(), 400);
-            throw new Error('Perlu Apps Script Proxy atau Gemini API Key (klik ikon Kunci).');
-        }
         const errTxt = await res.text().catch(() => '');
-        throw new Error(`Gemini API HTTP ${res.status}${errTxt ? ': ' + errTxt.slice(0, 90) : ''}`);
+        throw new Error(`API HTTP ${res.status}${errTxt ? ': ' + errTxt.slice(0, 90) : ''}`);
     }
     throw new Error('Server AI sibuk, coba lagi.');
 }
 
 async function requestGeminiPayload(model, payload) {
     const scriptUrl = getAppsScriptUrl();
-    if (scriptUrl) {
-        // Gunakan text/plain agar Google Apps Script tidak memblokir CORS preflight
-        const res = await fetchWithRetry(scriptUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'gemini', model, payload })
-        });
-        const data = await res.json();
-        if (data?.error?.message) throw new Error(data.error.message);
-        return data;
-    }
-    const key = getApiKey();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-    const res = await fetchWithRetry(url, {
+    if (!scriptUrl) throw new Error('URL Apps Script belum dikonfigurasi.');
+    const res = await fetchWithRetry(scriptUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'gemini', model, payload })
     });
-    return await res.json();
+    const data = await res.json();
+    if (data?.error?.message) throw new Error(data.error.message);
+    return data;
 }
 
 async function callGemini(parts, schema = null) {
@@ -3502,68 +3475,135 @@ async function handleFloorplanUpload(e) {
             });
             (parsed.zones || []).forEach(z => {
                 const mat = ['oak', 'marble', 'concrete', 'grass'].includes(z.material) ? z.material : 'oak';
-                f.floorZones.push({ id: uid('fz'), name: z.name || 'Ruang', x: safeNum(z.x, 0), y: safeNum(z.y, 0), w: safeNum(z.w, 2, 0.5, 50), d: safeNum(z.d, 2, 0.5, 50), material: mat, locked: false });
+                f.floorZones.push({ id: uid('fz'), name: z.name || 'Ruang', x: safeNum(z.x, 0), y: safeNum(z.y, 0), w: safeNum(z.w, 2, 0.5, 50), d: safeNum(z.d, 2, 0.5, 50), material: mat, customColor: '', locked: false });
             });
             if (state.autoSnapWall) autoSnapConnectWalls(true);
-            pushHistory(); syncAllViews(); fit2DView();
+            pushHistory();
+            syncAllViews();
+            fit2DView();
             showToast(`Scan AI berhasil: ${f.walls.length} dinding (${bldgW.toFixed(1)}×${bldgH.toFixed(1)}m)!`, 'success');
+        } else {
+            showToast('Overlay gambar aktif. Silakan gambar dinding di atas foto.');
         }
     } catch (err) {
-        showToast('Overlay aktif. Scan AI: ' + err.message, 'error');
+        showToast('Overlay aktif. Scan AI gagal: ' + String(err.message || err).slice(0, 90), 'error');
     }
-}
-
-function handleBulkGlbUpload(e) {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-    files.forEach(file => {
-        const url = URL.createObjectURL(file);
-        customCatalog.push({
-            id: uid('glb'), name: file.name.replace(/\.(glb|gltf)$/i, ''),
-            cat: 'SCANDIA 3D', w: 1.2, d: 0.9, h: 0.9, color: '#a1a1aa', price: 0,
-            kind: 'glb', glbUrl: url
-        });
-    });
-    renderCatalog();
-    showToast(`${files.length} file .glb ditambahkan ke katalog!`, 'success');
-    e.target.value = '';
 }
 
 async function runAILayout() {
     const f = curFloor();
-    if (!f.walls.length) return showToast('Buat dinding ruangan terlebih dahulu.');
-    showToast('AI sedang menata furnitur SCANDIA...');
+    if (!f.walls.length) return showToast('Buat denah dinding terlebih dahulu sebelum menjalankan Tata Letak AI.');
     try {
-        const room = document.getElementById('aiRoomType').value;
-        const style = document.getElementById('aiStyleType').value;
+        showToast('AI sedang menyusun tata letak furnitur SCANDIA...');
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        f.walls.forEach(w => {
+            minX = Math.min(minX, w.x1, w.x2); minY = Math.min(minY, w.y1, w.y2);
+            maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2);
+        });
+        const roomType = document.getElementById('aiRoomType')?.value || 'Ruang Tamu & Keluarga';
+        const styleType = document.getElementById('aiStyleType')?.value || 'Skandinavia Minimalis SCANDIA';
+        const catIds = BUILTIN_CATALOG.map(c => `${c.id} (${c.name}, ${c.w}x${c.d}m)`).join(', ');
         const schema = {
             type: 'OBJECT',
             properties: {
                 items: {
                     type: 'ARRAY',
-                    items: { type: 'OBJECT', properties: { catId: { type: 'STRING' }, x: { type: 'NUMBER' }, y: { type: 'NUMBER' }, rot: { type: 'NUMBER' } } }
+                    items: {
+                        type: 'OBJECT',
+                        properties: {
+                            catId: { type: 'STRING' },
+                            x: { type: 'NUMBER' },
+                            y: { type: 'NUMBER' },
+                            rot: { type: 'NUMBER' }
+                        }
+                    }
                 }
             }
         };
-        const catIds = BUILTIN_CATALOG.map(c => `${c.id} (${c.name}, ${c.w}x${c.d}m)`).join(', ');
-        const wallSummary = f.walls.map(w => `(${w.x1},${w.y1})-(${w.x2},${w.y2})`).join('; ');
-        const txt = await callGemini([{ text: `Dinding ruangan (meter): ${wallSummary}. Jenis ruang: ${room}. Gaya: ${style}. Pilih 4-7 furnitur yang cocok dari daftar: ${catIds}. Kembalikan koordinat (x,y) di dalam ruangan dan rotasi (0/90/180/270).` }], schema);
+        const prompt = `Ruangan berukuran X:[${minX.toFixed(1)}..${maxX.toFixed(1)}]m, Y:[${minY.toFixed(1)}..${maxY.toFixed(1)}]m. Tipe: ${roomType}. Gaya: ${styleType}. Pilih 4-8 furnitur dari katalog berikut dan letakkan rapi di dalam ruangan tanpa saling menabrak (rotasi 0/90/180/270): ${catIds}.`;
+        const txt = await callGemini([{ text: prompt }], schema);
         const parsed = JSON.parse(txt);
         if (parsed?.items?.length) {
-            parsed.items.forEach(it => {
-                const tpl = BUILTIN_CATALOG.find(c => c.id === it.catId);
+            let added = 0;
+            parsed.items.forEach(aiItem => {
+                const tpl = BUILTIN_CATALOG.find(c => c.id === aiItem.catId);
                 if (!tpl) return;
                 f.furniture.push({
                     id: uid('f'), catId: tpl.id, name: tpl.name, kind: tpl.kind, gateStyle: tpl.gateStyle || 'sliding_minimal',
-                    x: safeNum(it.x, 2), y: safeNum(it.y, 2), w: tpl.w, d: tpl.d, h: tpl.h, elev: tpl.elev || 0,
-                    rot: safeNum(it.rot, 0), color: tpl.color, price: tpl.price, isLight: !!tpl.isLight, locked: false
+                    glbUrl: tpl.glbUrl || null,
+                    x: +safeNum(aiItem.x, (minX + maxX) / 2, minX + 0.3, maxX - 0.3).toFixed(2),
+                    y: +safeNum(aiItem.y, (minY + maxY) / 2, minY + 0.3, maxY - 0.3).toFixed(2),
+                    w: tpl.w, d: tpl.d, h: tpl.h, elev: tpl.elev || 0,
+                    rot: safeNum(aiItem.rot, 0, -360, 360),
+                    color: tpl.color, price: tpl.price || 0, isLight: !!tpl.isLight, locked: false
                 });
+                added++;
             });
             pushHistory(); syncAllViews();
-            showToast('Tata letak furnitur AI selesai!', 'success');
+            showToast(`Tata Letak AI selesai! ${added} furnitur SCANDIA ditata.`, 'success');
+        } else {
+            showToast('AI tidak menghasilkan saran furnitur.', 'error');
         }
     } catch (err) {
-        showToast('AI Tata Letak gagal: ' + err.message, 'error');
+        showToast('Tata Letak AI gagal: ' + String(err.message || err).slice(0, 90), 'error');
+    }
+}
+
+function renderStudioHD2K() {
+    if (!renderer) return;
+    try {
+        const prevW = renderer.domElement.clientWidth || 800;
+        const prevH = renderer.domElement.clientHeight || 500;
+        const prevAspect = camera.aspect;
+        const was2D = state.viewMode === '2d';
+        if (was2D) { state.viewMode = '3d'; rebuild3DScene(); }
+
+        // Render high-res 1920x1080 architectural showcase frame
+        const outW = IS_MOBILE ? 1280 : 1920;
+        const outH = IS_MOBILE ? 720 : 1080;
+        camera.aspect = outW / outH;
+        camera.updateProjectionMatrix();
+        renderer.setSize(outW, outH, false);
+        renderer.render(scene, camera);
+
+        const off = document.createElement('canvas');
+        off.width = outW; off.height = outH;
+        const c = off.getContext('2d');
+        c.drawImage(renderer.domElement, 0, 0, outW, outH);
+
+        // Subtle studio lighting tint & architectural vignette
+        const vig = c.createRadialGradient(outW / 2, outH / 2, outH * 0.35, outW / 2, outH / 2, outW * 0.72);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(0,0,0,0.32)');
+        c.fillStyle = vig;
+        c.fillRect(0, 0, outW, outH);
+
+        // Clean SCANDIA showroom badge
+        const pad = Math.round(outW * 0.025);
+        c.fillStyle = 'rgba(11,11,13,0.78)';
+        c.fillRect(pad, outH - pad - 54, 340, 54);
+        c.fillStyle = '#ffffff';
+        c.font = '700 18px Inter, sans-serif';
+        c.fillText('RUANG KREASI — SCANDIA', pad + 16, outH - pad - 30);
+        c.fillStyle = '#a1a1aa';
+        c.font = '500 12px Inter, sans-serif';
+        c.fillText('Botani Square Bogor • Studio 3D Showcase', pad + 16, outH - pad - 12);
+
+        const outUrl = off.toDataURL('image/png');
+        document.getElementById('aiRenderImg').src = outUrl;
+        document.getElementById('aiRenderDownload').href = outUrl;
+        document.getElementById('aiRenderDownload').download = 'SCANDIA-Studio-HD-2K.png';
+        document.getElementById('aiRenderResultBox').classList.remove('hidden');
+
+        // Restore viewport size
+        camera.aspect = prevAspect;
+        camera.updateProjectionMatrix();
+        renderer.setSize(prevW, prevH, false);
+        if (was2D) state.viewMode = '2d';
+        else renderer.render(scene, camera);
+        showToast('Render Studio HD 2K selesai (Gratis)!', 'success');
+    } catch (err) {
+        showToast('Gagal membuat Render Studio HD: ' + err.message, 'error');
     }
 }
 
@@ -3595,10 +3635,16 @@ async function runAIRealisticRender() {
         const outUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
         document.getElementById('aiRenderImg').src = outUrl;
         document.getElementById('aiRenderDownload').href = outUrl;
+        document.getElementById('aiRenderDownload').download = 'SCANDIA-Render-AI-HD.png';
         document.getElementById('aiRenderResultBox').classList.remove('hidden');
         showToast('Foto Render AI HD berhasil dibuat!', 'success');
     } catch (err) {
-        showToast('Render AI gagal: ' + err.message, 'error');
+        const msg = String(err.message || err);
+        if (/quota|limit:\s*0|billing|429/i.test(msg)) {
+            showToast('Render AI butuh Billing aktif di Google AI Studio (Free Tier limit: 0). Gunakan "Render Studio HD 2K" yang gratis!', 'error');
+        } else {
+            showToast('Render AI gagal: ' + msg.slice(0, 110), 'error');
+        }
     } finally {
         btn.disabled = false;
         btn.innerHTML = '<i data-lucide="wand-2" class="w-4 h-4"></i> Buat Foto Render AI HD';
