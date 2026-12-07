@@ -504,6 +504,10 @@
                                 <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Sorot Ruangan</span>
                                 <button onclick="rotateRoomCornerAngle()" class="btn-pill px-2 py-0.5 text-[10px] bg-charcoal-800 hover:bg-zinc-700 text-sky-300 border border-sky-800/70"><i data-lucide="compass" class="w-3 h-3"></i> 4 Sudut</button>
                             </div>
+                            <div class="grid grid-cols-2 gap-1">
+                                <button onclick="setRoomCamStyle('interior')" id="btnStyleIntPop" class="btn-pill py-1 text-[10px] font-semibold bg-white text-charcoal-950">Interior 24mm</button>
+                                <button onclick="setRoomCamStyle('dollhouse')" id="btnStyleDollPop" class="btn-pill py-1 text-[10px] bg-charcoal-800 text-zinc-300 border border-zinc-700">Dollhouse</button>
+                            </div>
                             <div id="pop3DRoomList" class="flex flex-col gap-1 max-h-44 overflow-y-auto custom-scroll"></div>
                             <div class="grid grid-cols-2 gap-1 pt-1 border-t border-zinc-800">
                                 <button onclick="cycleRoomCamera(-1)" class="btn-pill py-1 text-[10px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-200"><i data-lucide="chevron-left" class="w-3 h-3"></i> Sebelumnya</button>
@@ -624,27 +628,28 @@
             <!-- AUTO ROOM CAMERA & BATCH SNAPSHOT -->
             <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                    <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="scan" class="w-4 h-4 text-sky-400"></i> Kamera Otomatis Per Ruangan</div>
-                    <button onclick="rotateRoomCornerAngle()" class="btn-pill px-2 py-1 text-[10px] font-medium bg-charcoal-800 hover:bg-zinc-700 text-sky-300 border border-sky-800/70"><i data-lucide="compass" class="w-3 h-3"></i> Putar 4 Sudut</button>
+                    <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="wand-2" class="w-4 h-4 text-emerald-400"></i> Render AI Fotorealistis</div>
+                    <span id="renderProviderBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-700/60">Gratis 10k/hari</span>
                 </div>
-                <p class="text-[10px] text-zinc-400 leading-relaxed">Pilih ruangan untuk menyorot otomatis & menyesuaikan Prompt AI, atau potret semua ruangan sekaligus.</p>
-                <div id="renderRoomList" class="flex flex-wrap gap-1.5"></div>
-                <button onclick="captureAllRoomsBatch()" id="btnBatchRooms" class="btn-pill w-full py-2 text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-charcoal-950">
-                    <i data-lucide="images" class="w-4 h-4"></i> Foto Semua Ruangan + Prompt Otomatis
-                </button>
-                <div id="batchRoomGallery" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
-            </div>
-
-            <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="wand-2" class="w-4 h-4"></i> Render AI Fotorealistis</div>
-                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">Butuh Billing AI Studio</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <select id="renderProviderSel" onchange="updateRenderProviderUI()" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-white">
+                        <option value="cf_img2img">Cloudflare AI — Img2Img (Gratis)</option>
+                        <option value="cf_flux">Cloudflare AI — FLUX Konsep (Gratis)</option>
+                        <option value="gemini">Gemini Image (Butuh Billing)</option>
+                    </select>
+                    <select id="renderStyleSel" onchange="refreshAutoPromptBox()" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-white">
+                        <option value="Architectural Photography, Warm Scandinavian Natural Sunlight, SCANDIA showroom quality">Skandinavia Natural Sunlight</option>
+                        <option value="Cozy Evening Warm Indirect Lighting, Architectural Digest Interior">Malam Hangat & Elegan</option>
+                        <option value="Ultra-Clean Minimalist White Studio Daylight, 8k Unreal Engine 5">Minimalis Studio Cerah</option>
+                    </select>
                 </div>
-                <select id="renderStyleSel" onchange="refreshAutoPromptBox()" class="w-full px-2.5 py-1.5 rounded-lg bg-charcoal-800 border border-zinc-700 text-xs text-white">
-                    <option value="Architectural Photography, Warm Scandinavian Natural Sunlight, SCANDIA showroom quality">Skandinavia Natural Sunlight</option>
-                    <option value="Cozy Evening Warm Indirect Lighting, Architectural Digest Interior">Malam Hangat & Elegan</option>
-                    <option value="Ultra-Clean Minimalist White Studio Daylight, 8k Unreal Engine 5">Minimalis Studio Cerah</option>
-                </select>
+                <div id="cfStrengthWrap" class="space-y-1">
+                    <div class="flex items-center justify-between text-[10px]">
+                        <span class="text-zinc-400">Kekuatan Ubah AI (Rendah = mirip 3D, Tinggi = lebih realistis)</span>
+                        <span id="cfStrengthVal" class="font-semibold text-white">55%</span>
+                    </div>
+                    <input type="range" id="cfStrengthRng" min="0.35" max="0.75" step="0.05" value="0.55" oninput="document.getElementById('cfStrengthVal').textContent = Math.round(this.value * 100) + '%'" class="w-full">
+                </div>
                 <div class="space-y-1">
                     <div class="flex items-center justify-between text-[10px]">
                         <span class="text-zinc-300 font-semibold">Prompt AI Otomatis (Siap Salin)</span>
@@ -656,7 +661,7 @@
                     <button onclick="runAIRealisticRender()" id="btnRunAIRender" class="btn-pill w-full py-2 text-xs font-semibold bg-white hover:bg-zinc-200 text-charcoal-950"><i data-lucide="wand-2" class="w-4 h-4"></i> Buat Foto Render AI HD</button>
                     <button onclick="copyPromptAndDownload3D()" class="btn-pill w-full py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-300"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Unduh 3D + Salin Prompt</button>
                 </div>
-                <p class="text-[10px] text-zinc-500 leading-relaxed">AI mengubah bentuk 3D balok menjadi foto ruangan realistis (tekstur kayu, kain, kaca & cahaya alami). Jika akun Free Tier (limit 0), pakai tombol "Unduh 3D + Salin Prompt" lalu tempel di Gemini Web gratis.</p>
+                <p class="text-[10px] text-zinc-500 leading-relaxed">Cloudflare AI gratis 10.000 Neurons/hari (pasang <b>CF_ACCOUNT_ID</b> & <b>CF_API_TOKEN</b> di Script Properties Apps Script). Atau pakai tombol "Unduh 3D + Salin Prompt" untuk render di Gemini Web.</p>
                 <div id="aiRenderResultBox" class="hidden space-y-2 pt-2">
                     <img id="aiRenderImg" class="w-full rounded-xl border border-zinc-700" alt="Hasil Render HD">
                     <a id="aiRenderDownload" download="SCANDIA-Render-HD.png" class="btn-pill w-full py-2 text-xs font-semibold bg-emerald-500 text-charcoal-950"><i data-lucide="download" class="w-4 h-4"></i> Unduh Foto HD</a>
@@ -739,6 +744,7 @@ const state = {
     cam3DMode: 'orbit',
     activeRoomId: 'all',
     roomAngleIdx: 0,
+    roomCamStyle: 'interior',
     presentationMode: false,
     paint3DMode: false,
     paint3DColor: '#e4e4e7',
@@ -2346,8 +2352,8 @@ function resize3DCanvas() {
 
 function updateCamera3D() {
     if (!camera) return;
-    orbit.phi = Math.max(0.12, Math.min(Math.PI / 2 - 0.04, orbit.phi));
-    orbit.radius = Math.max(2.5, Math.min(45, orbit.radius));
+    orbit.phi = Math.max(0.12, Math.min(Math.PI / 2 + 0.12, orbit.phi));
+    orbit.radius = Math.max(0.65, Math.min(45, orbit.radius));
     camera.position.set(
         orbit.target.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta),
         orbit.target.y + orbit.radius * Math.cos(orbit.phi),
@@ -2357,6 +2363,10 @@ function updateCamera3D() {
 }
 
 function setCamPreset(p) {
+    if (camera && camera.fov !== 45) {
+        camera.fov = 45;
+        camera.updateProjectionMatrix();
+    }
     if (p === 'iso') { orbit.theta = 0.78; orbit.phi = 0.92; orbit.radius = 13; }
     else if (p === 'top') { orbit.theta = 0; orbit.phi = 0.14; orbit.radius = 15; }
     else if (p === 'front') { orbit.theta = 0; orbit.phi = 1.28; orbit.radius = 12; }
@@ -2434,14 +2444,85 @@ function getActiveRoomObj() {
     return rooms.find(r => r.id === state.activeRoomId) || rooms[0];
 }
 
-function applyCutawayImmediate() {
+function setRoomCamStyle(style) {
+    state.roomCamStyle = style === 'dollhouse' ? 'dollhouse' : 'interior';
+    const isInt = state.roomCamStyle === 'interior';
+    const setBtn = (id, active) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.className = active
+            ? 'btn-pill py-1.5 text-[10px] font-semibold bg-white text-charcoal-950'
+            : 'btn-pill py-1.5 text-[10px] bg-charcoal-800 text-zinc-300 border border-zinc-700';
+    };
+    setBtn('btnStyleIntPop', isInt);
+    setBtn('btnStyleDollPop', !isInt);
+    setBtn('btnStyleIntModal', isInt);
+    setBtn('btnStyleDollModal', !isInt);
+    focusRoomCamera(state.activeRoomId, state.roomAngleIdx, false);
+}
+
+function isWallBlockingCamera(entry, camPos, targetPos, isInteriorShot = false) {
+    if (!state.cutaway && !isInteriorShot) return false;
+    if (camPos.y >= 15) return false;
+    const cx = camPos.x, cz = camPos.z;
+    const tx = targetPos.x, tz = targetPos.z;
+    const dx = tx - cx, dz = tz - cz;
+    const dist = Math.hypot(dx, dz) || 1;
+
+    // 1. Cek potong langsung garis pandang (Camera -> Target) terhadap segmen dinding
+    if (!entry.isCorner) {
+        const hit = segmentIntersection(cx, cz, tx, tz, entry.x1, entry.y1, entry.x2, entry.y2);
+        if (hit && hit.t > 0.01 && hit.t < 0.96) return true;
+    }
+
+    // Jika sedang mode Interior 24mm (kamera di dalam ruang), cukup sembunyikan dinding yang memotong garis pandang atau menempel tepat di belakang lensa
+    if (isInteriorShot) {
+        const res = entry.isCorner
+            ? { dist: Math.hypot(cx - entry.x1, cz - entry.y1), t: 0 }
+            : pointSegDist(cx, cz, entry.x1, entry.y1, entry.x2, entry.y2);
+        if (res.dist < 0.24) return true;
+        return false;
+    }
+
+    // 2. Untuk mode Dollhouse / Cutaway luar: cek 2 garis samping (lebar pandang) agar seluruh dinding depan ruangan turun bersih
+    const sideSpan = Math.min(1.6, dist * 0.26);
+    const px = (-dz / dist) * sideSpan, pz = (dx / dist) * sideSpan;
+    if (!entry.isCorner) {
+        const hitL = segmentIntersection(cx, cz, tx + px, tz + pz, entry.x1, entry.y1, entry.x2, entry.y2);
+        if (hitL && hitL.t > 0.01 && hitL.t < 0.95) return true;
+        const hitR = segmentIntersection(cx, cz, tx - px, tz - pz, entry.x1, entry.y1, entry.x2, entry.y2);
+        if (hitR && hitR.t > 0.01 && hitR.t < 0.95) return true;
+    }
+
+    // 3. Cek jarak & arah untuk tiang sudut / dinding pembatas terdekat di depan target
+    const res = entry.isCorner
+        ? { dist: Math.hypot(cx - entry.x1, cz - entry.y1), t: 0 }
+        : pointSegDist(cx, cz, entry.x1, entry.y1, entry.x2, entry.y2);
+    const wx = entry.x1 + (entry.x2 - entry.x1) * res.t;
+    const wz = entry.y1 + (entry.y2 - entry.y1) * res.t;
+    const vx = cx - wx, vz = cz - wz;
+    const ux = tx - wx, uz = tz - wz;
+    const dot = vx * ux + vz * uz;
+    return dot < -0.1 && Math.hypot(vx, vz) < dist * 0.96;
+}
+
+function applyCutawayImmediate(hideCompletely = false) {
     if (!camera) return;
+    const isInteriorShot = state.roomCamStyle === 'interior' && state.activeRoomId !== 'all';
     wallMeshes3D.forEach(entry => {
-        if (!state.cutaway) { entry.group.scale.y = 1; return; }
-        const toCam = new THREE.Vector3().subVectors(camera.position, entry.mid).normalize();
-        const toCenter = new THREE.Vector3().subVectors(orbit.target, entry.mid);
-        const front = toCenter.dot(toCam) < -0.25 && camera.position.y < 14;
-        entry.group.scale.y = front ? 0.14 : 1;
+        if (!state.cutaway && !isInteriorShot) {
+            entry.group.visible = true;
+            entry.group.scale.y = 1;
+            return;
+        }
+        const blocked = isWallBlockingCamera(entry, camera.position, orbit.target, isInteriorShot);
+        if (hideCompletely) {
+            entry.group.visible = !blocked;
+            entry.group.scale.y = blocked ? 0.02 : 1;
+        } else {
+            entry.group.visible = true;
+            entry.group.scale.y = blocked ? (isInteriorShot ? 0.01 : 0.1) : 1;
+        }
     });
 }
 
@@ -2456,23 +2537,55 @@ function focusRoomCamera(roomId, angleIdx = state.roomAngleIdx, silent = false) 
 
     const yBase = state.currentFloorIdx * (state.globalWallHeight + 0.15);
     const diag = Math.hypot(room.w, room.d);
-    const cornerThetas = [0.78, 2.35, 3.92, 5.50];
+    const useInterior = state.roomCamStyle === 'interior' && room.id !== 'all';
 
-    orbit.target.set(room.cx, yBase + (room.id === 'all' ? 0.25 : 0.65), room.cy);
-    orbit.theta = cornerThetas[state.roomAngleIdx];
-    orbit.phi = room.id === 'all' ? 0.92 : 1.08;
-    orbit.radius = room.id === 'all'
-        ? Math.max(7.5, Math.min(26, diag * 1.15))
-        : Math.max(3.6, Math.min(13, diag * 1.05));
+    if (useInterior) {
+        // Tempatkan kamera DI DALAM salah satu sudut ruangan (lensa wide-angle 24mm, FOV 66°)
+        const insetX = Math.min(0.32, Math.max(0.18, room.w * 0.14));
+        const insetZ = Math.min(0.32, Math.max(0.18, room.d * 0.14));
+        const corners = [
+            { cx: room.x + insetX, cz: room.y + insetZ, tx: room.x + room.w * 0.68, tz: room.y + room.d * 0.68 },
+            { cx: room.x + room.w - insetX, cz: room.y + insetZ, tx: room.x + room.w * 0.32, tz: room.y + room.d * 0.68 },
+            { cx: room.x + room.w - insetX, cz: room.y + room.d - insetZ, tx: room.x + room.w * 0.32, tz: room.y + room.d * 0.32 },
+            { cx: room.x + insetX, cz: room.y + room.d - insetZ, tx: room.x + room.w * 0.68, tz: room.y + room.d * 0.32 }
+        ];
+        const c = corners[state.roomAngleIdx];
+        const camY = yBase + Math.min(1.65, state.globalWallHeight * 0.58);
+        const tgtY = yBase + 0.85;
+        const dx = c.cx - c.tx, dy = camY - tgtY, dz = c.cz - c.tz;
+        const r = Math.max(0.7, Math.hypot(dx, dy, dz));
+
+        orbit.target.set(c.tx, tgtY, c.tz);
+        orbit.radius = r;
+        orbit.phi = Math.acos(Math.max(-1, Math.min(1, dy / r)));
+        orbit.theta = Math.atan2(dx, dz);
+        if (camera) {
+            camera.fov = 66;
+            camera.updateProjectionMatrix();
+        }
+    } else {
+        const cornerThetas = [0.78, 2.35, 3.92, 5.50];
+        orbit.target.set(room.cx, yBase + (room.id === 'all' ? 0.25 : 0.6), room.cy);
+        orbit.theta = cornerThetas[state.roomAngleIdx];
+        orbit.phi = room.id === 'all' ? 0.88 : 0.96;
+        orbit.radius = room.id === 'all'
+            ? Math.max(7.5, Math.min(26, diag * 1.15))
+            : Math.max(3.8, Math.min(12.5, diag * 1.05));
+        if (camera) {
+            camera.fov = 48;
+            camera.updateProjectionMatrix();
+        }
+    }
 
     updateCamera3D();
-    applyCutawayImmediate();
+    applyCutawayImmediate(useInterior);
     if (renderer && scene && camera && state.viewMode !== '2d') renderer.render(scene, camera);
     renderRoomCameraUI();
     refreshAutoPromptBox();
 
     if (!silent) {
-        showToast(`Sorot: ${room.name} (${room.w.toFixed(1)}×${room.d.toFixed(1)}m • ${room.furniture.length} furnitur) — Sudut ${state.roomAngleIdx + 1}/4`);
+        const modeTxt = useInterior ? 'Interior 24mm' : 'Dollhouse';
+        showToast(`Sorot (${modeTxt}): ${room.name} (${room.w.toFixed(1)}×${room.d.toFixed(1)}m) — Sudut ${state.roomAngleIdx + 1}/4`);
     }
 }
 
@@ -2989,7 +3102,12 @@ function rebuild3DScene() {
 
                 rootGroup.add(wallGroup);
                 if (fi === state.currentFloorIdx) {
-                    wallMeshes3D.push({ group: wallGroup, mid: new THREE.Vector3((w.x1 + w.x2) / 2, yBase, (w.y1 + w.y2) / 2) });
+                    wallMeshes3D.push({
+                        group: wallGroup,
+                        mid: new THREE.Vector3((w.x1 + w.x2) / 2, yBase, (w.y1 + w.y2) / 2),
+                        x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2,
+                        isCorner: false
+                    });
                     pickable3D.push(wallGroup);
                 }
 
@@ -3000,16 +3118,27 @@ function rebuild3DScene() {
             });
 
             corners.forEach(c => {
+                const capGroup = new THREE.Group();
+                capGroup.position.set(c.x, yBase, c.y);
                 if (c.isTwoTone) {
                     const low = new THREE.Mesh(new THREE.BoxGeometry(c.t, c.splitH, c.t), new THREE.MeshStandardMaterial({ color: c.c2 || '#27272a', roughness: 0.8 }));
-                    low.position.set(c.x, yBase + c.splitH / 2, c.y);
+                    low.position.y = c.splitH / 2;
                     const up = new THREE.Mesh(new THREE.BoxGeometry(c.t, c.h - c.splitH, c.t), new THREE.MeshStandardMaterial({ color: c.c || '#e4e4e7', roughness: 0.8 }));
-                    up.position.set(c.x, yBase + c.splitH + (c.h - c.splitH) / 2, c.y);
-                    rootGroup.add(low, up);
+                    up.position.y = c.splitH + (c.h - c.splitH) / 2;
+                    capGroup.add(low, up);
                 } else {
                     const cap = new THREE.Mesh(new THREE.BoxGeometry(c.t, c.h, c.t), new THREE.MeshStandardMaterial({ color: c.c || '#e4e4e7', roughness: 0.8 }));
-                    cap.position.set(c.x, yBase + c.h / 2, c.y);
-                    rootGroup.add(cap);
+                    cap.position.y = c.h / 2;
+                    capGroup.add(cap);
+                }
+                rootGroup.add(capGroup);
+                if (fi === state.currentFloorIdx) {
+                    wallMeshes3D.push({
+                        group: capGroup,
+                        mid: new THREE.Vector3(c.x, yBase, c.y),
+                        x1: c.x, y1: c.y, x2: c.x, y2: c.y,
+                        isCorner: true
+                    });
                 }
             });
 
@@ -3290,13 +3419,22 @@ function animate3D() {
     requestAnimationFrame(animate3D);
     if (!renderer || !scene || !camera || state.viewMode === '2d') return;
     if (state.autoOrbit) { orbit.theta += 0.006; updateCamera3D(); }
+    const isInteriorShot = state.roomCamStyle === 'interior' && state.activeRoomId !== 'all';
     wallMeshes3D.forEach(entry => {
-        if (!state.cutaway) { entry.group.scale.y = 1; return; }
-        const toCam = new THREE.Vector3().subVectors(camera.position, entry.mid).normalize();
-        const toCenter = new THREE.Vector3().subVectors(orbit.target, entry.mid);
-        const front = toCenter.dot(toCam) < -0.25 && camera.position.y < 14;
-        const targetS = front ? 0.14 : 1;
-        entry.group.scale.y += (targetS - entry.group.scale.y) * 0.18;
+        if (!state.cutaway && !isInteriorShot) {
+            entry.group.visible = true;
+            entry.group.scale.y = 1;
+            return;
+        }
+        const blocked = isWallBlockingCamera(entry, camera.position, orbit.target, isInteriorShot);
+        if (isInteriorShot) {
+            entry.group.visible = !blocked;
+            entry.group.scale.y = 1;
+        } else {
+            entry.group.visible = true;
+            const targetS = blocked ? 0.1 : 1;
+            entry.group.scale.y += (targetS - entry.group.scale.y) * 0.22;
+        }
     });
     renderer.render(scene, camera);
 }
@@ -3814,6 +3952,7 @@ function captureAllRoomsBatch() {
         const prevW = renderer.domElement.clientWidth || 800;
         const prevH = renderer.domElement.clientHeight || 500;
         const prevAspect = camera.aspect;
+        const prevFov = camera.fov;
 
         state.cutaway = true;
         const outW = IS_MOBILE ? 960 : 1280;
@@ -3829,7 +3968,10 @@ function captureAllRoomsBatch() {
 
         rooms.forEach((room, idx) => {
             focusRoomCamera(room.id, state.roomAngleIdx, true);
-            applyCutawayImmediate();
+            camera.aspect = outW / outH;
+            camera.updateProjectionMatrix();
+            // Sembunyikan penuh dinding yang menghalangi kamera agar foto 100% bersih
+            applyCutawayImmediate(true);
             renderer.render(scene, camera);
 
             // Beri label nama ruangan rapi di pojok kiri bawah
@@ -3872,11 +4014,12 @@ function captureAllRoomsBatch() {
         state.activeRoomId = prevRoomId;
         state.roomAngleIdx = prevAngle;
         state.cutaway = prevCutaway;
+        camera.fov = prevFov;
         camera.aspect = prevAspect;
         camera.updateProjectionMatrix();
         renderer.setSize(prevW, prevH);
         updateCamera3D();
-        applyCutawayImmediate();
+        applyCutawayImmediate(false);
         if (was2D) state.viewMode = '2d';
         else renderer.render(scene, camera);
 
@@ -4222,32 +4365,82 @@ function copyPromptAndDownload3D() {
     showToast('Foto 3D diunduh & Prompt AI disalin! Tinggal unggah ke Gemini Web.', 'success');
 }
 
+function updateRenderProviderUI() {
+    const prov = document.getElementById('renderProviderSel')?.value || 'cf_img2img';
+    const badge = document.getElementById('renderProviderBadge');
+    const strWrap = document.getElementById('cfStrengthWrap');
+    if (strWrap) strWrap.classList.toggle('hidden', prov !== 'cf_img2img');
+    if (badge) {
+        if (prov === 'gemini') {
+            badge.textContent = 'Butuh Billing';
+            badge.className = 'text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700';
+        } else {
+            badge.textContent = 'Gratis 10k/hari';
+            badge.className = 'text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-700/60';
+        }
+    }
+}
+
+function captureResized3DBase64(targetW = 768, targetH = 512) {
+    const prev = state.viewMode;
+    if (prev === '2d') {
+        state.viewMode = '3d';
+        rebuild3DScene();
+    }
+    applyCutawayImmediate(state.roomCamStyle === 'interior' && state.activeRoomId !== 'all');
+    renderer.render(scene, camera);
+    const off = document.createElement('canvas');
+    off.width = targetW; off.height = targetH;
+    off.getContext('2d').drawImage(renderer.domElement, 0, 0, targetW, targetH);
+    if (prev === '2d') state.viewMode = prev;
+    return off.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
 async function runAIRealisticRender() {
     if (!renderer) return;
     const btn = document.getElementById('btnRunAIRender');
-    btn.disabled = true; btn.textContent = 'Merender Foto HD...';
+    const prov = document.getElementById('renderProviderSel')?.value || 'cf_img2img';
+    btn.disabled = true;
+    btn.textContent = prov.startsWith('cf_') ? 'Merender via Cloudflare AI...' : 'Merender via Gemini AI...';
     try {
-        if (state.viewMode === '2d') {
-            const prev = state.viewMode;
-            state.viewMode = '3d';
-            rebuild3DScene();
-            renderer.render(scene, camera);
-            state.viewMode = prev;
+        const style = document.getElementById('renderStyleSel')?.value || '';
+        const prompt = buildRealisticRenderPrompt(style);
+        let outUrl = '';
+
+        if (prov === 'cf_img2img' || prov === 'cf_flux') {
+            const scriptUrl = getAppsScriptUrl();
+            if (!scriptUrl) throw new Error('URL Apps Script belum dikonfigurasi.');
+            const bodyObj = {
+                action: 'cf_render',
+                mode: prov === 'cf_flux' ? 'flux' : 'img2img',
+                prompt
+            };
+            if (prov === 'cf_img2img') {
+                bodyObj.image_b64 = captureResized3DBase64(768, 512);
+                bodyObj.strength = safeNum(document.getElementById('cfStrengthRng')?.value, 0.55, 0.3, 0.85);
+            }
+            const res = await fetchWithRetry(scriptUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(bodyObj)
+            });
+            const data = await res.json();
+            if (!data.ok || !data.data) throw new Error(data.error || 'Gagal merender dari Cloudflare AI.');
+            outUrl = `data:${data.mime || 'image/png'};base64,${data.data}`;
         } else {
-            renderer.render(scene, camera);
+            const snap = captureResized3DBase64(1024, 680);
+            const data = await requestGeminiPayload('gemini-3.1-flash-image', {
+                contents: [{ parts: [
+                    { text: prompt },
+                    { inlineData: { mimeType: 'image/jpeg', data: snap } }
+                ]}],
+                generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+            });
+            const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!imgPart) throw new Error('Model tidak mengembalikan gambar.');
+            outUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
         }
-        const snap = renderer.domElement.toDataURL('image/jpeg', 0.85).split(',')[1];
-        const style = document.getElementById('renderStyleSel').value;
-        const data = await requestGeminiPayload('gemini-3.1-flash-image', {
-            contents: [{ parts: [
-                { text: buildRealisticRenderPrompt(style) },
-                { inlineData: { mimeType: 'image/jpeg', data: snap } }
-            ]}],
-            generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
-        });
-        const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-        if (!imgPart) throw new Error('Model tidak mengembalikan gambar.');
-        const outUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+
         document.getElementById('aiRenderImg').src = outUrl;
         document.getElementById('aiRenderDownload').href = outUrl;
         document.getElementById('aiRenderDownload').download = 'SCANDIA-Render-AI-HD.png';
@@ -4256,9 +4449,9 @@ async function runAIRealisticRender() {
     } catch (err) {
         const msg = String(err.message || err);
         if (/quota|limit:\s*0|billing|429/i.test(msg)) {
-            showToast('Render AI langsung butuh Billing di AI Studio (Free Tier limit: 0). Gunakan "Unduh 3D + Salin Prompt" untuk render gratis!', 'error');
+            showToast('Kuota Gemini Free Tier 0. Ganti ke Cloudflare AI (Gratis) atau pakai "Unduh 3D + Salin Prompt".', 'error');
         } else {
-            showToast('Render AI gagal: ' + msg.slice(0, 110), 'error');
+            showToast('Render AI gagal: ' + msg.slice(0, 120), 'error');
         }
     } finally {
         btn.disabled = false;
