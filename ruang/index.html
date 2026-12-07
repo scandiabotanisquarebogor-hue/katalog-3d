@@ -91,12 +91,24 @@
             <button onclick="redo()" title="Redo (Ctrl+Y)" class="btn-pill w-8 h-8 bg-charcoal-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/70">
                 <i data-lucide="redo-2" class="w-4 h-4"></i>
             </button>
-            <button onclick="toggleCutaway()" id="btnCutaway" class="btn-pill px-2.5 h-8 text-xs font-semibold bg-white text-charcoal-950">
-                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Cutaway
-            </button>
-            <button onclick="togglePresentationMode()" id="btnPresentationTop" class="btn-pill px-2.5 h-8 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700">
-                <i data-lucide="presentation" class="w-3.5 h-3.5"></i> Presentasi
-            </button>
+            <!-- Grouped View Menu (Desktop) -->
+            <div class="relative rk-popover-wrap">
+                <button onclick="togglePopoverMenu('popDesktopView', event)" class="btn-pill px-2.5 h-8 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Tampilan <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+                </button>
+                <div id="popDesktopView" class="rk-popover hidden absolute right-0 top-full mt-2 w-48 p-1.5 rounded-xl glass-panel shadow-2xl border border-zinc-700 space-y-1 z-50">
+                    <button onclick="toggleCutaway()" id="btnCutaway" class="btn-pill w-full px-2.5 py-2 text-xs font-semibold bg-white text-charcoal-950 justify-between">
+                        <span class="flex items-center gap-1.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Auto-Cutaway</span>
+                        <span id="lblCutawayState" class="text-[10px]">Aktif</span>
+                    </button>
+                    <button onclick="togglePresentationMode(); closeAllPopoverMenus();" id="btnPresentationTop" class="btn-pill w-full px-2.5 py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-100 justify-start">
+                        <i data-lucide="presentation" class="w-3.5 h-3.5"></i> Mode Presentasi
+                    </button>
+                    <button onclick="toggleAutoOrbit(); closeAllPopoverMenus();" class="btn-pill w-full px-2.5 py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-100 justify-start">
+                        <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Putar 360° Otomatis
+                    </button>
+                </div>
+            </div>
             <button onclick="openRenderModal()" class="btn-pill px-2.5 h-8 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700">
                 <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i> Render & Tour
             </button>
@@ -231,10 +243,13 @@
                         </div>
                     </div>
 
-                    <!-- Zona Lantai & Eksterior -->
-                    <div class="space-y-1.5">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Zona Lantai & Eksterior (12 Ruang)</div>
-                        <div class="grid grid-cols-2 gap-1.5">
+                    <!-- Zona Lantai & Eksterior (Collapsible Group) -->
+                    <div class="rounded-xl bg-charcoal-950 border border-zinc-800 overflow-hidden">
+                        <button onclick="toggleAccordion('accZonaBody', 'accZonaChev')" class="w-full px-3 py-2.5 flex items-center justify-between text-xs font-semibold text-white hover:bg-charcoal-800/60 transition">
+                            <span class="flex items-center gap-1.5"><i data-lucide="layout-grid" class="w-3.5 h-3.5 text-sky-400"></i> Zona Lantai & Eksterior (12)</span>
+                            <i id="accZonaChev" data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-150"></i>
+                        </button>
+                        <div id="accZonaBody" class="hidden p-2 pt-0 grid grid-cols-2 gap-1.5">
                             <button onclick="addFloorZone('Living Room', 'oak', 4.5, 4)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Living Room</button>
                             <button onclick="addFloorZone('Kamar Tidur', 'oak', 3.5, 3.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="bed-double" class="w-3.5 h-3.5"></i> Kamar Tidur</button>
                             <button onclick="addFloorZone('Dapur', 'marble', 3, 2.5)" class="btn-pill py-2 px-2 text-xs bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700/70 justify-start"><i data-lucide="utensils" class="w-3.5 h-3.5"></i> Dapur</button>
@@ -250,16 +265,21 @@
                         </div>
                     </div>
 
-                    <!-- Template Cepat -->
-                    <div class="space-y-1.5 pt-1">
-                        <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Template Cepat</div>
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button onclick="confirmAction('Muat template Studio SCANDIA? Denah lantai ini akan diganti.', () => loadTemplate('studio'))" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700">Studio SCANDIA</button>
-                            <button onclick="confirmAction('Muat template Rumah + Carport? Denah lantai ini akan diganti.', () => loadTemplate('house'))" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700">Rumah + Carport</button>
-                        </div>
-                        <button onclick="confirmAction('Kosongkan seluruh dinding, furnitur, dan gambar overlay di lantai ini?', clearCurrentFloor)" class="btn-pill w-full py-2 text-xs font-medium bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-900/70">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kosongkan Lantai Ini
+                    <!-- Template Cepat & Reset (Collapsible Group) -->
+                    <div class="rounded-xl bg-charcoal-950 border border-zinc-800 overflow-hidden">
+                        <button onclick="toggleAccordion('accTplBody', 'accTplChev')" class="w-full px-3 py-2.5 flex items-center justify-between text-xs font-semibold text-white hover:bg-charcoal-800/60 transition">
+                            <span class="flex items-center gap-1.5"><i data-lucide="folder-kanban" class="w-3.5 h-3.5 text-amber-400"></i> Template Cepat & Reset</span>
+                            <i id="accTplChev" data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-150"></i>
                         </button>
+                        <div id="accTplBody" class="hidden p-2 pt-0 space-y-1.5">
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button onclick="confirmAction('Muat template Studio SCANDIA? Denah lantai ini akan diganti.', () => loadTemplate('studio'))" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700">Studio SCANDIA</button>
+                                <button onclick="confirmAction('Muat template Rumah + Carport? Denah lantai ini akan diganti.', () => loadTemplate('house'))" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700">Rumah + Carport</button>
+                            </div>
+                            <button onclick="confirmAction('Kosongkan seluruh dinding, furnitur, dan gambar overlay di lantai ini?', clearCurrentFloor)" class="btn-pill w-full py-2 text-xs font-medium bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-900/70">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kosongkan Lantai Ini
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -374,13 +394,19 @@
                 </div>
             </div>
 
-            <!-- MOBILE FLOATING RIGHT TOOLS -->
-            <div class="md:hidden fixed top-3 right-3 z-30 flex flex-col gap-1.5">
+            <!-- MOBILE FLOATING RIGHT TOOLS (Grouped) -->
+            <div class="md:hidden fixed top-3 right-3 z-30 flex flex-col items-end gap-1.5 rk-popover-wrap">
                 <button onclick="toggleMobile2D3D()" id="mobBtn2D3D" class="w-10 h-10 rounded-full bg-white text-charcoal-950 font-bold text-xs shadow-lg flex items-center justify-center">3D</button>
-                <button onclick="toggleCutaway()" title="Cutaway" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow"><i data-lucide="eye" class="w-4 h-4"></i></button>
-                <button onclick="openRenderModal()" title="Render & Tour" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow"><i data-lucide="clapperboard" class="w-4 h-4"></i></button>
-                <button onclick="openQuotationModal()" title="Quotation" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow"><i data-lucide="receipt" class="w-4 h-4"></i></button>
-                <button onclick="openProjectModal()" title="Simpan" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow"><i data-lucide="save" class="w-4 h-4"></i></button>
+                <button onclick="togglePopoverMenu('popMobileQuick', event)" title="Menu Cepat" class="w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center shadow-lg">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                </button>
+                <div id="popMobileQuick" class="rk-popover hidden mt-1 w-44 p-1.5 rounded-2xl glass-panel shadow-2xl border border-zinc-700 space-y-1">
+                    <button onclick="toggleCutaway(); closeAllPopoverMenus();" class="btn-pill w-full px-2.5 py-2 text-xs text-zinc-100 bg-charcoal-800/90 hover:bg-zinc-700 justify-start"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Auto-Cutaway</button>
+                    <button onclick="togglePresentationMode(); closeAllPopoverMenus();" class="btn-pill w-full px-2.5 py-2 text-xs text-zinc-100 bg-charcoal-800/90 hover:bg-zinc-700 justify-start"><i data-lucide="presentation" class="w-3.5 h-3.5"></i> Presentasi</button>
+                    <button onclick="openRenderModal(); closeAllPopoverMenus();" class="btn-pill w-full px-2.5 py-2 text-xs text-zinc-100 bg-charcoal-800/90 hover:bg-zinc-700 justify-start"><i data-lucide="clapperboard" class="w-3.5 h-3.5"></i> Render & Tour</button>
+                    <button onclick="openQuotationModal(); closeAllPopoverMenus();" class="btn-pill w-full px-2.5 py-2 text-xs text-zinc-100 bg-charcoal-800/90 hover:bg-zinc-700 justify-start"><i data-lucide="receipt" class="w-3.5 h-3.5"></i> Quotation</button>
+                    <button onclick="openProjectModal(); closeAllPopoverMenus();" class="btn-pill w-full px-2.5 py-2 text-xs font-semibold bg-white text-charcoal-950 justify-start"><i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Proyek</button>
+                </div>
             </div>
 
             <!-- MOBILE FLOATING FLOOR STACK (BOTTOM RIGHT ABOVE NAV) -->
@@ -414,22 +440,32 @@
                     <span id="hint3D" class="px-2.5 py-1 rounded-lg glass-panel text-[11px] text-zinc-300">Kiri: Putar/Pilih • Kanan/Shift: Geser • Scroll: Zoom</span>
                 </div>
 
-                <!-- 3D Floating Quick Navigation & Paint Tool -->
-                <div id="paint3DQuickBar" class="absolute top-14 md:top-3 left-3 md:left-auto md:right-3 z-20 flex items-center gap-1 p-1 rounded-xl glass-panel">
-                    <button onclick="setCam3DMode('orbit')" id="btnCam3DOrbit" class="btn-pill px-2 py-1 text-[11px] font-semibold bg-white text-charcoal-950" title="Mode Putar Kamera 3D">
+                <!-- 3D Floating Quick Navigation & Grouped Tools -->
+                <div id="paint3DQuickBar" class="absolute top-14 md:top-3 left-3 md:left-auto md:right-3 z-20 flex items-center gap-1 p-1 rounded-xl glass-panel rk-popover-wrap">
+                    <button onclick="toggleCam3DMode()" id="btnCam3DModeToggle" class="btn-pill px-2.5 py-1 text-[11px] font-semibold bg-white text-charcoal-950" title="Klik untuk ganti Mode Putar / Geser">
                         <i data-lucide="orbit" class="w-3.5 h-3.5"></i> Putar
                     </button>
-                    <button onclick="setCam3DMode('pan')" id="btnCam3DPan" class="btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700" title="Mode Geser Area 3D (1 Jari / Klik Kiri)">
-                        <i data-lucide="hand" class="w-3.5 h-3.5"></i> Geser
-                    </button>
-                    <button onclick="toggleSnapFurnToWall()" id="btnSnapFurnWall" class="btn-pill px-2 py-1 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-700/70" title="Cegah furnitur tembus dinding & tempel otomatis">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Anti-Tembus
-                    </button>
-                    <div class="w-px h-4 bg-zinc-700 mx-0.5"></div>
-                    <button onclick="togglePaint3DMode()" id="btnPaint3DFloat" class="btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">
-                        <i data-lucide="paintbrush" class="w-3.5 h-3.5"></i> Cat 3D
-                    </button>
-                    <input type="color" id="paint3DColorFloat" value="#e4e4e7" oninput="setPaint3DColor(this.value)" title="Pilih Warna Cat 3D" class="w-6 h-6 rounded-md bg-transparent border border-zinc-600 cursor-pointer">
+                    <div class="relative">
+                        <button onclick="togglePopoverMenu('pop3DTools', event)" class="btn-pill px-2.5 py-1 text-[11px] font-medium text-zinc-100 hover:bg-zinc-700">
+                            <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Alat 3D <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+                        </button>
+                        <div id="pop3DTools" class="rk-popover hidden absolute left-0 md:left-auto md:right-0 top-full mt-2 w-52 p-2 rounded-xl glass-panel shadow-2xl border border-zinc-700 space-y-1.5 z-50">
+                            <button onclick="toggleSnapFurnToWall()" id="btnSnapFurnWall" class="btn-pill w-full px-2.5 py-1.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-700/70 justify-between">
+                                <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Anti-Tembus</span>
+                                <span id="lblSnapFurnState" class="text-[9px]">Aktif</span>
+                            </button>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="togglePaint3DMode()" id="btnPaint3DFloat" class="btn-pill flex-1 px-2.5 py-1.5 text-[11px] font-medium bg-charcoal-800 text-zinc-200 hover:bg-zinc-700 justify-start">
+                                    <i data-lucide="paintbrush" class="w-3.5 h-3.5"></i> Cat 3D
+                                </button>
+                                <input type="color" id="paint3DColorFloat" value="#e4e4e7" oninput="setPaint3DColor(this.value)" title="Pilih Warna Cat 3D" class="w-8 h-7 rounded-md bg-transparent border border-zinc-600 cursor-pointer shrink-0">
+                            </div>
+                            <button onclick="toggleCutaway()" id="btnCutaway3D" class="btn-pill w-full px-2.5 py-1.5 text-[11px] font-medium bg-charcoal-800 hover:bg-zinc-700 text-zinc-200 justify-between">
+                                <span class="flex items-center gap-1.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Auto-Cutaway</span>
+                                <span id="lblCutaway3DState" class="text-[9px] text-emerald-300">Aktif</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Presentation Exit Floating Pill -->
@@ -438,15 +474,48 @@
                     <button onclick="togglePresentationMode()" class="btn-pill px-3 py-1 text-xs font-semibold bg-white text-charcoal-950">Keluar</button>
                 </div>
 
-                <!-- 3D Camera Presets -->
-                <div class="absolute bottom-[4.25rem] md:bottom-4 left-2.5 right-14 md:right-auto flex flex-nowrap md:flex-wrap items-center gap-1 p-1 rounded-xl glass-panel z-20 overflow-x-auto no-scrollbar">
-                    <button onclick="center3DCamera()" title="Pusatkan ke Tengah Denah" class="btn-pill shrink-0 px-2 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700"><i data-lucide="crosshair" class="w-3 h-3"></i></button>
-                    <button onclick="setCamPreset('iso')" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Isometrik</button>
-                    <button onclick="setCamPreset('top')" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Atas</button>
-                    <button onclick="setCamPreset('front')" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Depan</button>
-                    <button onclick="setCamPreset('eye')" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700">Eye-Level</button>
-                    <button onclick="toggleAutoOrbit()" id="btnAutoOrbit" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700"><i data-lucide="rotate-cw" class="w-3 h-3"></i> 360°</button>
-                    <button onclick="togglePresentationMode()" id="btnPresentation3D" class="btn-pill shrink-0 px-2.5 py-1 text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white"><i data-lucide="presentation" class="w-3 h-3"></i> Presentasi</button>
+                <!-- 3D Camera & Room Grouped Popover Bar -->
+                <div class="absolute bottom-[4.25rem] md:bottom-4 left-2.5 z-20 flex items-center gap-1 p-1 rounded-xl glass-panel rk-popover-wrap">
+                    <!-- Group 1: Angle Kamera -->
+                    <div class="relative">
+                        <button onclick="togglePopoverMenu('pop3DCam', event)" class="btn-pill px-2.5 py-1.5 text-[11px] font-semibold text-white bg-charcoal-800/90 hover:bg-zinc-700">
+                            <i data-lucide="camera" class="w-3.5 h-3.5 text-sky-400"></i> Kamera <i data-lucide="chevron-up" class="w-3 h-3 opacity-70"></i>
+                        </button>
+                        <div id="pop3DCam" class="rk-popover hidden absolute left-0 bottom-full mb-2 w-44 p-1.5 rounded-xl glass-panel shadow-2xl border border-zinc-700 space-y-1 z-50">
+                            <div class="px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-zinc-400">Sudut Kamera</div>
+                            <div class="grid grid-cols-2 gap-1">
+                                <button onclick="setCamPreset('iso'); closeAllPopoverMenus();" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-100">Isometrik</button>
+                                <button onclick="setCamPreset('top'); closeAllPopoverMenus();" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-100">Atas</button>
+                                <button onclick="setCamPreset('front'); closeAllPopoverMenus();" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-100">Depan</button>
+                                <button onclick="setCamPreset('eye'); closeAllPopoverMenus();" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-100">Eye-Level</button>
+                            </div>
+                            <button onclick="center3DCamera(); closeAllPopoverMenus();" class="btn-pill w-full px-2 py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-200 justify-start"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i> Pusat Tengah</button>
+                            <button onclick="toggleAutoOrbit(); closeAllPopoverMenus();" id="btnAutoOrbit" class="btn-pill w-full px-2 py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-200 justify-start"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Putar 360°</button>
+                        </div>
+                    </div>
+
+                    <!-- Group 2: Sorot Ruangan Otomatis -->
+                    <div class="relative">
+                        <button onclick="togglePopoverMenu('pop3DRooms', event)" id="btnActiveRoomCam" class="btn-pill px-2.5 py-1.5 text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-700/60">
+                            <i data-lucide="scan" class="w-3.5 h-3.5"></i> Semua Ruang <i data-lucide="chevron-up" class="w-3 h-3 opacity-70"></i>
+                        </button>
+                        <div id="pop3DRooms" class="rk-popover hidden absolute left-0 bottom-full mb-2 w-56 p-2 rounded-xl glass-panel shadow-2xl border border-zinc-700 space-y-2 z-50">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Sorot Ruangan</span>
+                                <button onclick="rotateRoomCornerAngle()" class="btn-pill px-2 py-0.5 text-[10px] bg-charcoal-800 hover:bg-zinc-700 text-sky-300 border border-sky-800/70"><i data-lucide="compass" class="w-3 h-3"></i> 4 Sudut</button>
+                            </div>
+                            <div id="pop3DRoomList" class="flex flex-col gap-1 max-h-44 overflow-y-auto custom-scroll"></div>
+                            <div class="grid grid-cols-2 gap-1 pt-1 border-t border-zinc-800">
+                                <button onclick="cycleRoomCamera(-1)" class="btn-pill py-1 text-[10px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-200"><i data-lucide="chevron-left" class="w-3 h-3"></i> Sebelumnya</button>
+                                <button onclick="cycleRoomCamera(1)" class="btn-pill py-1 text-[10px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-200">Berikutnya <i data-lucide="chevron-right" class="w-3 h-3"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Direct Button: Presentasi -->
+                    <button onclick="togglePresentationMode()" id="btnPresentation3D" class="btn-pill px-2.5 py-1.5 text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white">
+                        <i data-lucide="presentation" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Presentasi</span>
+                    </button>
                 </div>
             </section>
 
@@ -551,6 +620,21 @@
                 <button onclick="record360Video()" id="btnRecordVideo" class="btn-pill py-2.5 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white"><i data-lucide="video" class="w-4 h-4"></i> Rekam Video 360° (WebM)</button>
             </div>
             <button onclick="download3DSnapshot()" class="btn-pill w-full py-2 text-xs font-medium bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200"><i data-lucide="camera" class="w-4 h-4"></i> Foto 3D Instant Polos (PNG)</button>
+
+            <!-- AUTO ROOM CAMERA & BATCH SNAPSHOT -->
+            <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="scan" class="w-4 h-4 text-sky-400"></i> Kamera Otomatis Per Ruangan</div>
+                    <button onclick="rotateRoomCornerAngle()" class="btn-pill px-2 py-1 text-[10px] font-medium bg-charcoal-800 hover:bg-zinc-700 text-sky-300 border border-sky-800/70"><i data-lucide="compass" class="w-3 h-3"></i> Putar 4 Sudut</button>
+                </div>
+                <p class="text-[10px] text-zinc-400 leading-relaxed">Pilih ruangan untuk menyorot otomatis & menyesuaikan Prompt AI, atau potret semua ruangan sekaligus.</p>
+                <div id="renderRoomList" class="flex flex-wrap gap-1.5"></div>
+                <button onclick="captureAllRoomsBatch()" id="btnBatchRooms" class="btn-pill w-full py-2 text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-charcoal-950">
+                    <i data-lucide="images" class="w-4 h-4"></i> Foto Semua Ruangan + Prompt Otomatis
+                </button>
+                <div id="batchRoomGallery" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+            </div>
+
             <div class="p-3 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <div class="text-xs font-semibold text-white flex items-center gap-1.5"><i data-lucide="wand-2" class="w-4 h-4"></i> Render AI Fotorealistis</div>
@@ -653,6 +737,8 @@ const state = {
     cutaway: true,
     autoOrbit: false,
     cam3DMode: 'orbit',
+    activeRoomId: 'all',
+    roomAngleIdx: 0,
     presentationMode: false,
     paint3DMode: false,
     paint3DColor: '#e4e4e7',
@@ -729,6 +815,36 @@ function refreshIcons() {
     try { if (window.lucide) lucide.createIcons(); } catch (e) {}
 }
 
+function togglePopoverMenu(menuId, event) {
+    if (event) event.stopPropagation();
+    const target = document.getElementById(menuId);
+    if (!target) return;
+    const willOpen = target.classList.contains('hidden');
+    closeAllPopoverMenus();
+    if (willOpen) {
+        target.classList.remove('hidden');
+        if (menuId === 'pop3DRooms') renderRoomCameraUI();
+        refreshIcons();
+    }
+}
+
+function closeAllPopoverMenus() {
+    document.querySelectorAll('.rk-popover').forEach(el => el.classList.add('hidden'));
+}
+
+function toggleAccordion(bodyId, chevronId) {
+    const body = document.getElementById(bodyId);
+    const chev = document.getElementById(chevronId);
+    if (!body) return;
+    const willShow = body.classList.contains('hidden');
+    body.classList.toggle('hidden', !willShow);
+    if (chev) chev.style.transform = willShow ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+
+document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.rk-popover-wrap')) closeAllPopoverMenus();
+});
+
 let toastTimer = null;
 function showToast(msg, type = 'info') {
     const el = document.getElementById('toastBox');
@@ -791,6 +907,7 @@ function openProjectModal() {
 
 function openRenderModal() {
     document.getElementById('renderModal').classList.remove('hidden');
+    renderRoomCameraUI();
     refreshAutoPromptBox();
 }
 
@@ -1256,11 +1373,13 @@ function toggleAutoSnapWall() {
 function toggleSnapFurnToWall() {
     state.snapFurnToWall = !state.snapFurnToWall;
     const btn = document.getElementById('btnSnapFurnWall');
+    const lbl = document.getElementById('lblSnapFurnState');
     if (btn) {
         btn.className = state.snapFurnToWall
-            ? 'btn-pill px-2 py-1 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-700/70'
-            : 'btn-pill px-2 py-1 text-[11px] font-medium text-zinc-300 hover:bg-zinc-700';
+            ? 'btn-pill w-full px-2.5 py-1.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-700/70 justify-between'
+            : 'btn-pill w-full px-2.5 py-1.5 text-[11px] font-medium bg-charcoal-800 text-zinc-300 hover:bg-zinc-700 justify-between';
     }
+    if (lbl) lbl.textContent = state.snapFurnToWall ? 'Aktif' : 'Off';
     showToast(state.snapFurnToWall ? 'Anti-Tembus & Magnet Dinding aktif.' : 'Anti-Tembus dimatikan (geser bebas).');
 }
 
@@ -2247,6 +2366,7 @@ function setCamPreset(p) {
 
 function center3DCamera() {
     const f = curFloor();
+    state.activeRoomId = 'all';
     if (f.walls.length) {
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         f.walls.forEach(w => {
@@ -2258,22 +2378,165 @@ function center3DCamera() {
         orbit.target.set(4, 0, 3);
     }
     updateCamera3D();
+    renderRoomCameraUI();
+    refreshAutoPromptBox();
     showToast('Kamera 3D dipusatkan ke tengah denah.');
+}
+
+function getRoomsOnCurrentFloor() {
+    const f = curFloor();
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    f.walls.forEach(w => {
+        minX = Math.min(minX, w.x1, w.x2); minY = Math.min(minY, w.y1, w.y2);
+        maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2);
+    });
+    f.floorZones.forEach(z => {
+        minX = Math.min(minX, z.x); minY = Math.min(minY, z.y);
+        maxX = Math.max(maxX, z.x + z.w); maxY = Math.max(maxY, z.y + z.d);
+    });
+    f.furniture.forEach(it => {
+        minX = Math.min(minX, it.x - it.w / 2); minY = Math.min(minY, it.y - it.d / 2);
+        maxX = Math.max(maxX, it.x + it.w / 2); maxY = Math.max(maxY, it.y + it.d / 2);
+    });
+    if (!Number.isFinite(minX)) { minX = 0; minY = 0; maxX = 6; maxY = 5; }
+
+    const allW = Math.max(2, +(maxX - minX).toFixed(2));
+    const allD = Math.max(2, +(maxY - minY).toFixed(2));
+    const rooms = [{
+        id: 'all',
+        name: 'Seluruh Denah',
+        x: minX, y: minY, w: allW, d: allD,
+        cx: (minX + maxX) / 2, cy: (minY + maxY) / 2,
+        material: state.baseFloorMat,
+        furniture: f.furniture.slice()
+    }];
+
+    f.floorZones.forEach(z => {
+        const margin = 0.35;
+        const furnInRoom = f.furniture.filter(it =>
+            it.x >= z.x - margin && it.x <= z.x + z.w + margin &&
+            it.y >= z.y - margin && it.y <= z.y + z.d + margin
+        );
+        rooms.push({
+            id: z.id,
+            name: z.name || 'Ruangan',
+            x: z.x, y: z.y, w: z.w, d: z.d,
+            cx: z.x + z.w / 2, cy: z.y + z.d / 2,
+            material: z.material || state.baseFloorMat,
+            furniture: furnInRoom
+        });
+    });
+    return rooms;
+}
+
+function getActiveRoomObj() {
+    const rooms = getRoomsOnCurrentFloor();
+    return rooms.find(r => r.id === state.activeRoomId) || rooms[0];
+}
+
+function applyCutawayImmediate() {
+    if (!camera) return;
+    wallMeshes3D.forEach(entry => {
+        if (!state.cutaway) { entry.group.scale.y = 1; return; }
+        const toCam = new THREE.Vector3().subVectors(camera.position, entry.mid).normalize();
+        const toCenter = new THREE.Vector3().subVectors(orbit.target, entry.mid);
+        const front = toCenter.dot(toCam) < -0.25 && camera.position.y < 14;
+        entry.group.scale.y = front ? 0.14 : 1;
+    });
+}
+
+function focusRoomCamera(roomId, angleIdx = state.roomAngleIdx, silent = false) {
+    const rooms = getRoomsOnCurrentFloor();
+    const room = rooms.find(r => r.id === roomId) || rooms[0];
+    if (!room) return;
+
+    state.activeRoomId = room.id;
+    state.roomAngleIdx = ((angleIdx % 4) + 4) % 4;
+    state.autoOrbit = false;
+
+    const yBase = state.currentFloorIdx * (state.globalWallHeight + 0.15);
+    const diag = Math.hypot(room.w, room.d);
+    const cornerThetas = [0.78, 2.35, 3.92, 5.50];
+
+    orbit.target.set(room.cx, yBase + (room.id === 'all' ? 0.25 : 0.65), room.cy);
+    orbit.theta = cornerThetas[state.roomAngleIdx];
+    orbit.phi = room.id === 'all' ? 0.92 : 1.08;
+    orbit.radius = room.id === 'all'
+        ? Math.max(7.5, Math.min(26, diag * 1.15))
+        : Math.max(3.6, Math.min(13, diag * 1.05));
+
+    updateCamera3D();
+    applyCutawayImmediate();
+    if (renderer && scene && camera && state.viewMode !== '2d') renderer.render(scene, camera);
+    renderRoomCameraUI();
+    refreshAutoPromptBox();
+
+    if (!silent) {
+        showToast(`Sorot: ${room.name} (${room.w.toFixed(1)}×${room.d.toFixed(1)}m • ${room.furniture.length} furnitur) — Sudut ${state.roomAngleIdx + 1}/4`);
+    }
+}
+
+function cycleRoomCamera(step = 1) {
+    const rooms = getRoomsOnCurrentFloor();
+    if (!rooms.length) return;
+    let idx = rooms.findIndex(r => r.id === state.activeRoomId);
+    if (idx < 0) idx = 0;
+    const nextIdx = (idx + step + rooms.length) % rooms.length;
+    focusRoomCamera(rooms[nextIdx].id, state.roomAngleIdx);
+}
+
+function rotateRoomCornerAngle() {
+    focusRoomCamera(state.activeRoomId, (state.roomAngleIdx + 1) % 4);
+}
+
+function renderRoomCameraUI() {
+    const rooms = getRoomsOnCurrentFloor();
+    const active = rooms.find(r => r.id === state.activeRoomId) || rooms[0];
+    if (active) state.activeRoomId = active.id;
+
+    const btn = document.getElementById('btnActiveRoomCam');
+    if (btn && active) {
+        const shortName = active.id === 'all' ? 'Semua Ruang' : active.name.slice(0, 13);
+        btn.innerHTML = `<i data-lucide="scan" class="w-3.5 h-3.5"></i> ${shortName} <i data-lucide="chevron-up" class="w-3 h-3 opacity-70"></i>`;
+    }
+
+    const popList = document.getElementById('pop3DRoomList');
+    if (popList) {
+        popList.innerHTML = rooms.map(r => `
+            <button onclick="focusRoomCamera('${r.id}', state.roomAngleIdx); closeAllPopoverMenus();" class="btn-pill w-full px-2.5 py-1.5 text-[11px] justify-between ${r.id === state.activeRoomId ? 'bg-sky-400 text-charcoal-950 font-semibold' : 'bg-charcoal-800 hover:bg-zinc-700 text-zinc-200'}">
+                <span class="truncate">${r.name}</span>
+                <span class="text-[9px] opacity-75 shrink-0">${r.furniture.length} item</span>
+            </button>
+        `).join('');
+    }
+
+    const listEl = document.getElementById('renderRoomList');
+    if (listEl) {
+        listEl.innerHTML = rooms.map(r => `
+            <button onclick="focusRoomCamera('${r.id}', state.roomAngleIdx)" class="btn-pill px-2.5 py-1 text-[11px] ${r.id === state.activeRoomId ? 'bg-sky-400 text-charcoal-950 font-semibold' : 'bg-charcoal-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700'}">
+                ${r.name} <span class="opacity-75 text-[9px]">(${r.furniture.length})</span>
+            </button>
+        `).join('');
+    }
+    refreshIcons();
+}
+
+function toggleCam3DMode() {
+    setCam3DMode(state.cam3DMode === 'orbit' ? 'pan' : 'orbit');
 }
 
 function setCam3DMode(mode) {
     state.cam3DMode = mode;
-    const bOrb = document.getElementById('btnCam3DOrbit');
-    const bPan = document.getElementById('btnCam3DPan');
-    if (bOrb) {
-        bOrb.className = mode === 'orbit'
-            ? 'btn-pill px-2 py-1 text-[11px] font-semibold bg-white text-charcoal-950'
-            : 'btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700';
-    }
-    if (bPan) {
-        bPan.className = mode === 'pan'
-            ? 'btn-pill px-2 py-1 text-[11px] font-semibold bg-sky-400 text-charcoal-950'
-            : 'btn-pill px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700';
+    const btn = document.getElementById('btnCam3DModeToggle');
+    if (btn) {
+        if (mode === 'pan') {
+            btn.className = 'btn-pill px-2.5 py-1 text-[11px] font-semibold bg-sky-400 text-charcoal-950';
+            btn.innerHTML = '<i data-lucide="hand" class="w-3.5 h-3.5"></i> Geser';
+        } else {
+            btn.className = 'btn-pill px-2.5 py-1 text-[11px] font-semibold bg-white text-charcoal-950';
+            btn.innerHTML = '<i data-lucide="orbit" class="w-3.5 h-3.5"></i> Putar';
+        }
+        refreshIcons();
     }
     if (renderer?.domElement) {
         renderer.domElement.style.cursor = mode === 'pan' ? 'grab' : 'default';
@@ -2329,8 +2592,8 @@ function togglePaint3DMode() {
     const bTab = document.getElementById('btnPaint3DTab');
     if (bFloat) {
         bFloat.className = on
-            ? 'btn-pill px-2.5 py-1 text-[11px] font-semibold bg-sky-400 text-charcoal-950'
-            : 'btn-pill px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700';
+            ? 'btn-pill flex-1 px-2.5 py-1.5 text-[11px] font-semibold bg-sky-400 text-charcoal-950 justify-start'
+            : 'btn-pill flex-1 px-2.5 py-1.5 text-[11px] font-medium bg-charcoal-800 text-zinc-200 hover:bg-zinc-700 justify-start';
     }
     if (bTab) {
         bTab.textContent = on ? 'Aktif' : 'Nonaktif';
@@ -2342,7 +2605,7 @@ function togglePaint3DMode() {
     if (hint) {
         hint.textContent = on
             ? 'MODE CAT 3D AKTIF: Klik dinding, lantai, atau furnitur untuk langsung mewarnai!'
-            : 'Klik dinding/lantai untuk edit warna • Geser furnitur di lantai';
+            : 'Kiri: Putar/Pilih • Kanan/Shift: Geser • Scroll: Zoom';
     }
     if (on && state.viewMode === '2d') setViewMode('3d');
     showToast(on ? 'Kuas Cat 3D aktif! Klik dinding/lantai di 3D untuk mewarnai.' : 'Kuas Cat 3D dimatikan.');
@@ -2359,16 +2622,25 @@ function setPaint3DColor(hex) {
 function toggleAutoOrbit() {
     state.autoOrbit = !state.autoOrbit;
     const b = document.getElementById('btnAutoOrbit');
-    if (b) b.className = state.autoOrbit ? 'btn-pill px-2.5 py-1 text-[11px] bg-white text-charcoal-950 font-semibold' : 'btn-pill px-2.5 py-1 text-[11px] text-zinc-200 hover:bg-zinc-700';
+    if (b) b.className = state.autoOrbit
+        ? 'btn-pill w-full px-2 py-1.5 text-[11px] bg-white text-charcoal-950 font-semibold justify-start'
+        : 'btn-pill w-full px-2 py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 text-zinc-200 justify-start';
 }
 
 function toggleCutaway() {
     state.cutaway = !state.cutaway;
     const b = document.getElementById('btnCutaway');
+    const lbl = document.getElementById('lblCutawayState');
+    const lbl3 = document.getElementById('lblCutaway3DState');
     if (b) {
         b.className = state.cutaway
-            ? 'btn-pill px-2.5 h-8 text-xs font-semibold bg-white text-charcoal-950'
-            : 'btn-pill px-2.5 h-8 text-xs font-medium bg-charcoal-800 text-zinc-300 border border-zinc-700';
+            ? 'btn-pill w-full px-2.5 py-2 text-xs font-semibold bg-white text-charcoal-950 justify-between'
+            : 'btn-pill w-full px-2.5 py-2 text-xs font-medium bg-charcoal-800 text-zinc-300 justify-between';
+    }
+    if (lbl) lbl.textContent = state.cutaway ? 'Aktif' : 'Off';
+    if (lbl3) {
+        lbl3.textContent = state.cutaway ? 'Aktif' : 'Off';
+        lbl3.className = state.cutaway ? 'text-[9px] text-emerald-300' : 'text-[9px] text-zinc-500';
     }
     showToast(state.cutaway ? 'Auto-Cutaway dinding aktif.' : 'Auto-Cutaway dimatikan.');
 }
@@ -2429,14 +2701,11 @@ function buildProceduralFurniture(it) {
         box(w, h, d, lightMat, 0, h / 2, 0);
         box(w * 0.84, 0.06, d * 0.76, glassMat, 0, h - 0.05, 0);
     } else if (it.kind === 'gate') {
-        // Pagar Gerbang Carport (4 Designs!)
         const style = it.gateStyle || 'sliding_minimal';
         const frameMat = new THREE.MeshStandardMaterial({ color: it.color || '#27272a', roughness: 0.4, metalness: 0.4 });
         const woodMat = new THREE.MeshStandardMaterial({ color: 0x9c6644, roughness: 0.6 });
-        // Pillars left & right
         box(0.16, h + 0.1, 0.18, darkMat, -w / 2 + 0.08, (h + 0.1) / 2, 0);
         box(0.16, h + 0.1, 0.18, darkMat, w / 2 - 0.08, (h + 0.1) / 2, 0);
-        // Top & bottom rail
         box(w - 0.2, 0.08, 0.08, frameMat, 0, h - 0.06, 0);
         box(w - 0.2, 0.08, 0.08, frameMat, 0, 0.12, 0);
         if (style === 'wood_wpc') {
@@ -2453,7 +2722,6 @@ function buildProceduralFurniture(it) {
                 box(0.04, h - 0.22, 0.04, frameMat, px, h / 2, 0);
             }
         } else {
-            // sliding_minimal horizontal slats
             const rows = 9;
             for (let i = 0; i < rows; i++) {
                 const py = 0.22 + (i / (rows - 1)) * (h - 0.36);
@@ -2504,7 +2772,7 @@ function buildProceduralFurniture(it) {
 
 let rebuild3DRaf = null;
 function schedule3DRebuild() {
-    if (state.viewMode === '2d') return; // Hemat RAM/GPU di HP saat mode 2D
+    if (state.viewMode === '2d') return;
     if (rebuild3DRaf) return;
     rebuild3DRaf = requestAnimationFrame(() => {
         rebuild3DRaf = null;
@@ -2516,7 +2784,6 @@ function disposeObject3D(obj) {
     if (!obj) return;
     obj.traverse((child) => {
         if (child.isMesh) {
-            // Jangan dispose geometry/material milik cache GLB bersama
             if (!child.userData?.isSharedGlb) {
                 if (child.geometry) child.geometry.dispose();
                 if (child.material) {
@@ -2530,7 +2797,7 @@ function disposeObject3D(obj) {
 
 function rebuild3DScene() {
     if (!rootGroup) return;
-    if (state.viewMode === '2d') return; // Tunda rebuild 3D hingga panel 3D/Split dibuka
+    if (state.viewMode === '2d') return;
     try {
         while (rootGroup.children.length) {
             const child = rootGroup.children[0];
@@ -2541,7 +2808,6 @@ function rebuild3DScene() {
         furnMeshes3D = [];
         pickable3D = [];
 
-        // Lighting mood
         if (state.lighting === 'night') {
             scene.background = new THREE.Color(0x07070a);
             ambLight.intensity = 0.22; dirLight.intensity = 0.25;
@@ -2553,7 +2819,6 @@ function rebuild3DScene() {
             ambLight.intensity = 0.75; dirLight.intensity = 0.95; dirLight.color.set(0xffffff);
         }
 
-        // Helper: add a wall box slice respecting single or two-tone split height
         const addWallSlice = (parent, cx, segW, y0, y1, wt, mat1, mat2, isTwoTone, splitH) => {
             if (segW < 0.015 || y1 - y0 < 0.015) return;
             if (!isTwoTone || y0 >= splitH) {
@@ -2577,12 +2842,10 @@ function rebuild3DScene() {
             }
         };
 
-        // Render all floors up to currentFloorIdx
         for (let fi = 0; fi <= state.currentFloorIdx; fi++) {
             const fl = state.floors[fi];
             const yBase = fi * (state.globalWallHeight + 0.15);
 
-            // Base floor slab
             let minX = 0, minY = 0, maxX = 8, maxY = 6;
             if (fl.walls.length) {
                 minX = Infinity; minY = Infinity; maxX = -Infinity; maxY = -Infinity;
@@ -2602,7 +2865,6 @@ function rebuild3DScene() {
             rootGroup.add(slab);
             if (fi === state.currentFloorIdx) pickable3D.push(slab);
 
-            // Floor Zones
             fl.floorZones.forEach(z => {
                 const zw = safeNum(z.w, 2, 0.2, 60), zd = safeNum(z.d, 2, 0.2, 60);
                 const zm = new THREE.Mesh(
@@ -2616,7 +2878,6 @@ function rebuild3DScene() {
                 if (fi === state.currentFloorIdx) pickable3D.push(zm);
             });
 
-            // Walls + Real Cut-Out Openings + Corner Caps
             const corners = new Map();
             fl.walls.forEach(w => {
                 const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
@@ -2635,7 +2896,6 @@ function rebuild3DScene() {
                 const mat1 = new THREE.MeshStandardMaterial({ color: w.color || '#e4e4e7', roughness: 0.8 });
                 const mat2 = isTwoTone ? new THREE.MeshStandardMaterial({ color: w.color2 || '#27272a', roughness: 0.8 }) : mat1;
 
-                // Sort openings on this wall so we carve real holes!
                 const wallOps = fl.openings
                     .filter(o => o.wallId === w.id)
                     .map(op => {
@@ -2653,30 +2913,20 @@ function rebuild3DScene() {
                 wallOps.forEach(({ op, xStart, xEnd, ow, oh, sill }) => {
                     const effStart = Math.max(cursor, xStart);
                     const effEnd = Math.max(effStart, xEnd);
-                    // Left solid wall before opening
                     if (effStart > cursor + 0.01) {
                         addWallSlice(wallGroup, (cursor + effStart) / 2, effStart - cursor, 0, wh, wt, mat1, mat2, isTwoTone, splitH);
                     }
                     const cx = (effStart + effEnd) / 2;
                     const actualW = effEnd - effStart;
-                    // Sill wall below window
-                    if (sill > 0.01) {
-                        addWallSlice(wallGroup, cx, actualW, 0, sill, wt, mat1, mat2, isTwoTone, splitH);
-                    }
-                    // Header / lintel wall above door/window
-                    if (sill + oh < wh - 0.01) {
-                        addWallSlice(wallGroup, cx, actualW, sill + oh, wh, wt, mat1, mat2, isTwoTone, splitH);
-                    }
+                    if (sill > 0.01) addWallSlice(wallGroup, cx, actualW, 0, sill, wt, mat1, mat2, isTwoTone, splitH);
+                    if (sill + oh < wh - 0.01) addWallSlice(wallGroup, cx, actualW, sill + oh, wh, wt, mat1, mat2, isTwoTone, splitH);
                     cursor = effEnd;
 
-                    // Opening Frame & Leaf inside the actual hole
                     const opGroup = new THREE.Group();
                     opGroup.userData = { kind: 'opening', id: op.id, floorIdx: fi };
                     const frameMat = new THREE.MeshStandardMaterial({ color: op.color || '#78350f', roughness: 0.5 });
-                    const ft = 0.05; // frame thickness
-                    const fd = wt + 0.03;
+                    const ft = 0.05, fd = wt + 0.03;
 
-                    // Left, right & top frame jambs
                     const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(ft, oh, fd), frameMat);
                     leftJamb.position.set(effStart + ft / 2, sill + oh / 2, 0);
                     const rightJamb = new THREE.Mesh(new THREE.BoxGeometry(ft, oh, fd), frameMat);
@@ -2697,8 +2947,6 @@ function rebuild3DScene() {
                         );
                         glass.position.set(cx, sill + oh / 2, 0);
                         opGroup.add(botJamb, glass);
-                    } else if (op.style === 'arch') {
-                        // Clean open passage (already cut-out!)
                     } else if (op.style === 'sliding') {
                         const glassMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.38, roughness: 0.1 });
                         const p1 = new THREE.Mesh(new THREE.BoxGeometry(innerW * 0.52, innerH, 0.03), glassMat);
@@ -2708,24 +2956,20 @@ function rebuild3DScene() {
                         opGroup.add(p1, p2);
                     } else if (op.style === 'double') {
                         const rad = safeNum(op.openAngle, 35, 0, 110) * Math.PI / 180;
-                        const dir = op.swing || 1;
-                        const halfW = innerW / 2;
+                        const dir = op.swing || 1, halfW = innerW / 2;
                         const pivL = new THREE.Group();
                         pivL.position.set(effStart + ft, 0, dir * (wt / 2));
                         const leafL = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.01, innerH, 0.045), frameMat);
                         leafL.position.set(halfW / 2, innerH / 2, 0);
-                        pivL.add(leafL);
-                        pivL.rotation.y = -dir * rad;
+                        pivL.add(leafL); pivL.rotation.y = -dir * rad;
 
                         const pivR = new THREE.Group();
                         pivR.position.set(effEnd - ft, 0, dir * (wt / 2));
                         const leafR = new THREE.Mesh(new THREE.BoxGeometry(halfW - 0.01, innerH, 0.045), frameMat);
                         leafR.position.set(-halfW / 2, innerH / 2, 0);
-                        pivR.add(leafR);
-                        pivR.rotation.y = dir * rad;
+                        pivR.add(leafR); pivR.rotation.y = dir * rad;
                         opGroup.add(pivL, pivR);
-                    } else {
-                        // Single hinged door swinging cleanly out of the cut-out hole
+                    } else if (op.style !== 'arch') {
                         const pivot = new THREE.Group();
                         const hx = (op.hinge || 1) > 0 ? effStart + ft : effEnd - ft;
                         pivot.position.set(hx, 0, (op.swing || 1) * (wt / 2));
@@ -2739,7 +2983,6 @@ function rebuild3DScene() {
                     wallGroup.add(opGroup);
                 });
 
-                // Remaining right solid wall after last opening
                 if (len / 2 > cursor + 0.01) {
                     addWallSlice(wallGroup, (cursor + len / 2) / 2, len / 2 - cursor, 0, wh, wt, mat1, mat2, isTwoTone, splitH);
                 }
@@ -2750,7 +2993,6 @@ function rebuild3DScene() {
                     pickable3D.push(wallGroup);
                 }
 
-                // Track corners for crisp 3D caps
                 [[w.x1, w.y1], [w.x2, w.y2]].forEach(([cx, cy]) => {
                     const key = `${cx.toFixed(2)},${cy.toFixed(2)}`;
                     if (!corners.has(key)) corners.set(key, { x: cx, y: cy, t: wt, h: wh, c: w.color, c2: w.color2, isTwoTone, splitH });
@@ -2771,64 +3013,59 @@ function rebuild3DScene() {
                 }
             });
 
-            // Furniture
             fl.furniture.forEach(it => {
                 const fg = new THREE.Group();
                 fg.position.set(safeNum(it.x, 2), yBase + safeNum(it.elev, 0), safeNum(it.y, 2));
                 fg.rotation.y = -(safeNum(it.rot, 0) * Math.PI / 180);
                 fg.userData = { kind: 'furniture', id: it.id, floorIdx: fi };
 
-                const cachedGlb = it.glbUrl ? glbCache.get(it.glbUrl) : null;
-                if (cachedGlb && cachedGlb.scene) {
-                    const cloned = cachedGlb.scene.clone();
+                if (it.glbUrl && glbCache.has(it.glbUrl) && glbCache.get(it.glbUrl)) {
+                    const cloned = glbCache.get(it.glbUrl).clone();
                     cloned.scale.set(
-                        safeNum(it.w, 1, 0.05, 30),
-                        safeNum(it.h, 1, 0.02, 15),
-                        safeNum(it.d, 1, 0.05, 30)
+                        safeNum(it.w, 1, 0.1, 20),
+                        safeNum(it.h, 0.9, 0.05, 10),
+                        safeNum(it.d, 1, 0.1, 20)
                     );
                     fg.add(cloned);
                 } else {
                     fg.add(buildProceduralFurniture(it));
-                    if (it.glbUrl && !glbCache.has(it.glbUrl) && window.THREE?.GLTFLoader) loadGlbAsync(it.glbUrl);
+                    if (it.glbUrl && window.THREE?.GLTFLoader) loadGlbAsync(it.glbUrl);
                 }
+
+                // 3D Precision Footprint & Wall Distance Laser Guides for Selected Furniture
+                if (fi === state.currentFloorIdx && state.selected?.kind === 'furniture' && state.selected.id === it.id) {
+                    const status = analyzeFurnitureWalls(it);
+                    const guideColor = status.colliding ? 0xef4444 : (status.snapped ? 0x10b981 : 0x38bdf8);
+                    const hw = safeNum(it.w, 1) / 2, hd = safeNum(it.d, 1) / 2;
+                    const fpPts = [
+                        new THREE.Vector3(-hw, 0.035, -hd), new THREE.Vector3(hw, 0.035, -hd),
+                        new THREE.Vector3(hw, 0.035, hd), new THREE.Vector3(-hw, 0.035, hd),
+                        new THREE.Vector3(-hw, 0.035, -hd)
+                    ];
+                    const fpLine = new THREE.Line(
+                        new THREE.BufferGeometry().setFromPoints(fpPts),
+                        new THREE.LineBasicMaterial({ color: guideColor })
+                    );
+                    fg.add(fpLine);
+
+                    status.guides.forEach(g => {
+                        const lPts = [
+                            new THREE.Vector3(g.fx, yBase + 0.045, g.fy),
+                            new THREE.Vector3(g.wx, yBase + 0.045, g.wy)
+                        ];
+                        const col = g.colliding ? 0xef4444 : (g.snapped ? 0x10b981 : 0x38bdf8);
+                        const gl = new THREE.Line(
+                            new THREE.BufferGeometry().setFromPoints(lPts),
+                            new THREE.LineBasicMaterial({ color: col })
+                        );
+                        rootGroup.add(gl);
+                    });
+                }
+
                 rootGroup.add(fg);
                 if (fi === state.currentFloorIdx) {
                     furnMeshes3D.push(fg);
                     pickable3D.push(fg);
-
-                    // Garis Bantu & Kotak Jejak Lantai 3D (Footprint) untuk Furnitur Terpilih
-                    if (state.selected?.kind === 'furniture' && state.selected.id === it.id) {
-                        const st = analyzeFurnitureWalls(it);
-                        const guideColor = st.colliding ? 0xef4444 : (st.snapped ? 0x10b981 : 0x38bdf8);
-                        const fw = safeNum(it.w, 1, 0.1, 30), fd = safeNum(it.d, 1, 0.1, 30), fh = safeNum(it.h, 0.8, 0.05, 15);
-
-                        // 1. Kotak batas 3D (sama persis dengan footprint 2D)
-                        const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(fw + 0.02, fh + 0.02, fd + 0.02));
-                        const boxLine = new THREE.LineSegments(boxEdges, new THREE.LineBasicMaterial({ color: guideColor }));
-                        boxLine.position.y = fh / 2;
-                        fg.add(boxLine);
-
-                        // 2. Alas jejak lantai (footprint) agar langsung terlihat batasnya terhadap dinding
-                        const pad = new THREE.Mesh(
-                            new THREE.PlaneGeometry(fw + 0.04, fd + 0.04),
-                            new THREE.MeshBasicMaterial({ color: guideColor, transparent: true, opacity: st.colliding ? 0.38 : 0.2, side: THREE.DoubleSide })
-                        );
-                        pad.rotation.x = -Math.PI / 2;
-                        pad.position.y = -safeNum(it.elev, 0) + 0.025;
-                        fg.add(pad);
-
-                        // 3. Garis laser bantu dari tepi furnitur ke dinding terdekat
-                        st.guides.forEach(g => {
-                            const gCol = g.colliding ? 0xef4444 : (g.snapped ? 0x10b981 : 0x38bdf8);
-                            const pts = [
-                                new THREE.Vector3(g.fx, yBase + 0.04, g.fy),
-                                new THREE.Vector3(g.wx, yBase + 0.04, g.wy)
-                            ];
-                            const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
-                            const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: gCol }));
-                            rootGroup.add(line);
-                        });
-                    }
                 }
             });
         }
@@ -2837,51 +3074,28 @@ function rebuild3DScene() {
 
 function loadGlbAsync(url) {
     if (glbCache.has(url) || !window.THREE?.GLTFLoader) return;
-    glbCache.set(url, { loading: true, scene: null });
+    glbCache.set(url, null);
     const loader = new THREE.GLTFLoader();
     loader.load(url, (gltf) => {
-        const raw = gltf.scene;
-        const box = new THREE.Box3().setFromObject(raw);
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3(); box.getSize(size);
+        const center = new THREE.Vector3(); box.getCenter(center);
 
-        const sx = Math.max(size.x, 0.001);
-        const sy = Math.max(size.y, 0.001);
-        const sz = Math.max(size.z, 0.001);
-
-        // Normalisasi model ke kotak 1x1x1m (pusat X/Z di 0, dasar Y di 0)
-        // agar langsung mengikuti ukuran Lebar (w), Tinggi (h), Dalam (d) & Skala!
-        const unitWrapper = new THREE.Group();
-        raw.position.set(-center.x, -box.min.y, -center.z);
-        const inner = new THREE.Group();
-        inner.add(raw);
-        inner.scale.set(1 / sx, 1 / sy, 1 / sz);
-        unitWrapper.add(inner);
-        unitWrapper.traverse((c) => { if (c.isMesh) c.userData.isSharedGlb = true; });
-
-        // Hitung proporsi default realistis (dimensi terbesar 1.2m jika ukuran masih default)
-        const maxDim = Math.max(sx, sy, sz);
-        const autoW = +(Math.max(0.15, (sx / maxDim) * 1.2)).toFixed(2);
-        const autoH = +(Math.max(0.15, (sy / maxDim) * 1.2)).toFixed(2);
-        const autoD = +(Math.max(0.15, (sz / maxDim) * 1.2)).toFixed(2);
-
-        glbCache.set(url, { loading: false, scene: unitWrapper, ratio: { w: autoW, h: autoH, d: autoD } });
-
-        // Sesuaikan proporsi awal furnitur .glb yang masih pakai ukuran default (1.2x0.9x0.9)
-        state.floors.forEach(fl => {
-            fl.furniture.forEach(it => {
-                if (it.glbUrl === url && !it._glbSized && it.w === 1.2 && it.d === 0.9 && it.h === 0.9) {
-                    it.w = autoW; it.h = autoH; it.d = autoD;
-                    it._glbSized = true;
-                }
-            });
-        });
-
-        draw2D();
+        // Normalize into a 1x1x1 unit wrapper centered on X/Z and resting on Y=0
+        const wrapper = new THREE.Group();
+        model.position.set(-center.x, -box.min.y, -center.z);
+        const normGroup = new THREE.Group();
+        normGroup.add(model);
+        normGroup.scale.set(
+            1 / Math.max(size.x, 0.001),
+            1 / Math.max(size.y, 0.001),
+            1 / Math.max(size.z, 0.001)
+        );
+        wrapper.add(normGroup);
+        wrapper.traverse((c) => { if (c.isMesh) c.userData.isSharedGlb = true; });
+        glbCache.set(url, wrapper);
         rebuild3DScene();
-        updateInspector();
     }, undefined, () => { glbCache.delete(url); });
 }
 
@@ -2890,14 +3104,12 @@ function setup3DInteractions(dom) {
     const pointers3D = new Map();
     let pinch3D = null;
 
-    // Cegah menu klik kanan browser di kanvas 3D agar Klik Kanan + Seret bisa dipakai untuk Geser (Pan)
     dom.addEventListener('contextmenu', (e) => e.preventDefault());
 
     dom.addEventListener('pointerdown', (e) => {
         try { dom.setPointerCapture(e.pointerId); } catch (err) {}
         pointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-        // Pinch-to-zoom & 2-finger pan in 3D
         if (pointers3D.size === 2) {
             const pts = Array.from(pointers3D.values());
             pinch3D = {
@@ -2914,13 +3126,11 @@ function setup3DInteractions(dom) {
 
         isPointerDown = true; lastX = e.clientX; lastY = e.clientY; downX = e.clientX; downY = e.clientY;
 
-        // PC: Klik Kanan / Klik Tengah / Shift+Klik Kiri langsung Geser (Pan)
         if (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey)) {
             drag3D = { mode: state.cam3DMode === 'pan' && e.button === 2 ? 'orbit' : 'pan' };
             return;
         }
 
-        // Mode Geser (Pan) aktif -> 1 jari di HP atau Klik Kiri di PC langsung geser ruangan
         if (state.cam3DMode === 'pan' && !state.paint3DMode) {
             drag3D = { mode: 'pan' };
             return;
@@ -2940,15 +3150,16 @@ function setup3DInteractions(dom) {
                     state.selected = { kind: 'furniture', id: obj.userData.id };
                     updateInspector(); updateQuickBar(); draw2D(); rebuild3DScene();
                     if (it && !it.locked) {
-                        const yFloor = state.currentFloorIdx * (state.globalWallHeight + 0.15);
-                        floorPlane.constant = -yFloor;
-                        const hitFloor = new THREE.Vector3();
-                        let ox = 0, oz = 0;
-                        if (raycaster.ray.intersectPlane(floorPlane, hitFloor)) {
-                            ox = hitFloor.x - it.x;
-                            oz = hitFloor.z - it.y;
-                        }
-                        drag3D = { mode: 'furn', item: it, ox, oz };
+                        const yBase = state.currentFloorIdx * (state.globalWallHeight + 0.15);
+                        floorPlane.constant = -yBase;
+                        const hitPt = new THREE.Vector3();
+                        const hasHit = raycaster.ray.intersectPlane(floorPlane, hitPt);
+                        drag3D = {
+                            mode: 'furn',
+                            item: it,
+                            ox: hasHit ? (hitPt.x - it.x) : 0,
+                            oz: hasHit ? (hitPt.z - it.y) : 0
+                        };
                         return;
                     }
                 }
@@ -2966,7 +3177,6 @@ function setup3DInteractions(dom) {
             const midX = (pts[0].x + pts[1].x) / 2;
             const midY = (pts[0].y + pts[1].y) / 2;
             orbit.radius = Math.max(2.5, Math.min(45, pinch3D.radius * (pinch3D.dist / Math.max(8, d))));
-            // Smooth 2-finger pan
             const panScale = orbit.radius * 0.0022;
             const dx = (midX - pinch3D.midX) * panScale;
             const dy = (midY - pinch3D.midY) * panScale;
@@ -3012,7 +3222,6 @@ function setup3DInteractions(dom) {
             if (drag3D?.mode === 'furn') { pushHistory(); updateInspector(); }
             isPointerDown = false; drag3D = null;
 
-            // Tap/Click on wall, floor zone, opening, or furniture in 3D to select OR paint directly!
             if (wasOrbitClick && !state.presentationMode && pickable3D.length) {
                 const rect = dom.getBoundingClientRect();
                 const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
@@ -3060,7 +3269,7 @@ function setup3DInteractions(dom) {
                             }
                         } else if (ud.kind !== 'basefloor' && ud.id) {
                             state.selected = { kind: ud.kind, id: ud.id };
-                            updateInspector(); updateQuickBar(); draw2D();
+                            updateInspector(); updateQuickBar(); draw2D(); rebuild3DScene();
                         }
                     }
                 }
@@ -3081,7 +3290,6 @@ function animate3D() {
     requestAnimationFrame(animate3D);
     if (!renderer || !scene || !camera || state.viewMode === '2d') return;
     if (state.autoOrbit) { orbit.theta += 0.006; updateCamera3D(); }
-    // Auto-Cutaway walls facing camera
     wallMeshes3D.forEach(entry => {
         if (!state.cutaway) { entry.group.scale.y = 1; return; }
         const toCam = new THREE.Vector3().subVectors(camera.position, entry.mid).normalize();
@@ -3111,6 +3319,7 @@ function deselectAll() {
     updateInspector();
     updateQuickBar();
     draw2D();
+    rebuild3DScene();
 }
 
 function updateQuickBar() {
@@ -3127,8 +3336,8 @@ function updateQuickBar() {
             ? '<i data-lucide="unlock" class="w-3.5 h-3.5"></i> Buka'
             : '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci';
         lockBtn.className = obj.locked
-            ? 'btn-pill px-2.5 py-1.5 text-xs bg-amber-500 text-charcoal-950 font-semibold'
-            : 'btn-pill px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100';
+            ? 'btn-pill shrink-0 px-2.5 py-1.5 text-xs bg-amber-500 text-charcoal-950 font-semibold'
+            : 'btn-pill shrink-0 px-2.5 py-1.5 text-xs bg-charcoal-800 hover:bg-zinc-700 text-zinc-100';
     }
     document.getElementById('qBtnHinge')?.classList.toggle('hidden', !(k === 'opening' && obj.type === 'door'));
     document.getElementById('qBtnSwing')?.classList.toggle('hidden', !(k === 'opening' && obj.type === 'door'));
@@ -3224,22 +3433,7 @@ function scaleFurnitureProportional(factor) {
     obj.w = +Math.max(0.15, obj.w * factor).toFixed(2);
     obj.d = +Math.max(0.15, obj.d * factor).toFixed(2);
     obj.h = +Math.max(0.05, obj.h * factor).toFixed(2);
-    obj._glbSized = true;
     pushHistory(); syncAllViews();
-}
-
-function setFurnitureScalePercent(pct) {
-    const obj = getSelectedObject();
-    if (state.selected?.kind !== 'furniture' || !obj || obj.locked) return;
-    const p = safeNum(pct, 100, 20, 300) / 100;
-    if (!obj._baseDims) obj._baseDims = { w: obj.w, d: obj.d, h: obj.h };
-    obj.w = +Math.max(0.15, obj._baseDims.w * p).toFixed(2);
-    obj.d = +Math.max(0.15, obj._baseDims.d * p).toFixed(2);
-    obj.h = +Math.max(0.05, obj._baseDims.h * p).toFixed(2);
-    obj._glbSized = true;
-    const lbl = document.getElementById('furnScalePctLbl');
-    if (lbl) lbl.textContent = Math.round(p * 100) + '%';
-    draw2D(); schedule3DRebuild();
 }
 
 function updateGlobalWallDims(prop, val) {
@@ -3470,15 +3664,9 @@ function updateInspector() {
                 <div><label class="text-[10px] text-zinc-400">Dalam (m)</label><input type="number" step="0.05" value="${obj.d}" onchange="updateSelectedProp('d', this.value, true)" class="w-full px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
                 <div><label class="text-[10px] text-zinc-400">Tinggi (m)</label><input type="number" step="0.05" value="${obj.h}" onchange="updateSelectedProp('h', this.value, true)" class="w-full px-2 py-1 rounded-lg bg-charcoal-950 border border-zinc-700 text-white"></div>
             </div>
-            <div class="p-2.5 rounded-xl bg-charcoal-950 border border-zinc-800 space-y-2">
-                <div class="grid grid-cols-2 gap-1.5">
-                    <button onclick="scaleFurnitureProportional(0.9)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala -10%</button>
-                    <button onclick="scaleFurnitureProportional(1.1)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala +10%</button>
-                </div>
-                <div>
-                    <label class="text-[10px] text-zinc-400 flex justify-between"><span>Slider Skala Cepat (.glb & 3D)</span><span id="furnScalePctLbl">100%</span></label>
-                    <input type="range" min="25" max="250" step="5" value="100" oninput="setFurnitureScalePercent(this.value)" onchange="pushHistory(); updateInspector();" class="w-full">
-                </div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="scaleFurnitureProportional(0.9)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala -10%</button>
+                <button onclick="scaleFurnitureProportional(1.1)" class="btn-pill py-1.5 text-[11px] bg-charcoal-800 hover:bg-zinc-700 border border-zinc-700 text-white">Skala +10%</button>
             </div>
             <div>
                 <label class="text-[10px] text-zinc-400 flex justify-between"><span>Rotasi</span><span>${Math.round(obj.rot || 0)}°</span></label>
@@ -3564,6 +3752,149 @@ async function syncGitHubCatalog(notify = false) {
         if (notify) showToast(`Sinkronisasi GitHub selesai (${githubCatalog.length} aset .glb).`, 'success');
     } catch (e) {
         if (notify) showToast('Gagal sinkronisasi katalog GitHub.', 'error');
+    }
+}
+
+function buildRealisticRenderPrompt(style, roomOverride = null) {
+    const room = roomOverride || getActiveRoomObj();
+    const matDescMap = {
+        oak: 'warm natural oak wood flooring',
+        marble: 'polished white marble ceramic tiles',
+        concrete: 'matte architectural concrete flooring',
+        grass: 'lush green landscaped garden grass',
+        darkwood: 'rich dark walnut timber flooring',
+        pool: 'crystal clear turquoise swimming pool water'
+    };
+    const floorDesc = matDescMap[room.material] || 'natural oak wood flooring';
+
+    // Hitung jumlah furnitur per nama di ruangan yang disorot
+    const counts = new Map();
+    (room.furniture || []).forEach(it => counts.set(it.name, (counts.get(it.name) || 0) + 1));
+    const furnList = Array.from(counts.entries()).slice(0, 10).map(([n, c]) => c > 1 ? `${c}x ${n}` : n);
+    const furnInfo = furnList.length
+        ? ` Visible furniture in this space: ${furnList.join(', ')}.`
+        : ' Keep the room clean, open, and architecturally detailed.';
+
+    const scopeDesc = room.id === 'all'
+        ? `Full floorplan architectural overview (${room.w.toFixed(1)}m × ${room.d.toFixed(1)}m)`
+        : `Focused interior shot of the ${room.name} (${room.w.toFixed(1)}m × ${room.d.toFixed(1)}m)`;
+    const mood = state.lighting === 'night'
+        ? 'Warm cozy evening indoor lighting with glowing lamps'
+        : state.lighting === 'warm'
+            ? 'Golden late-afternoon sunlight casting soft shadows'
+            : 'Bright natural Scandinavian daylight';
+    const styleTxt = style || document.getElementById('renderStyleSel')?.value || 'Architectural Photography, Warm Scandinavian Natural Sunlight, SCANDIA showroom quality';
+
+    return `Convert this 3D CAD room view into an ultra-photorealistic interior architectural photograph. Subject: ${scopeDesc} with ${floorDesc}. Preserve the exact wall layout, room proportions, door/window openings, camera angle, and furniture placement.${furnInfo} Replace simple 3D shapes with real-world materials: woven Scandinavian fabric upholstery with soft creases on sofas/beds, natural wood grain on tables/cabinets, smooth matte plastered walls with clean baseboards, realistic glass reflections, soft contact shadows, and global illumination. Lighting: ${mood}. Style: ${styleTxt}. Shot on 24mm architectural lens, 8k photorealism, clean SCANDIA Botani Square showroom finish.`;
+}
+
+const batchRoomPrompts = new Map();
+function copyBatchRoomPrompt(key) {
+    const txt = batchRoomPrompts.get(key);
+    if (!txt) return;
+    copyTextSafe(txt);
+    showToast('Prompt ruangan berhasil disalin!', 'success');
+}
+
+function captureAllRoomsBatch() {
+    if (!renderer || !scene || !camera) return;
+    const btn = document.getElementById('btnBatchRooms');
+    const gallery = document.getElementById('batchRoomGallery');
+    if (btn) { btn.disabled = true; btn.textContent = 'Memotret semua ruangan...'; }
+
+    try {
+        const was2D = state.viewMode === '2d';
+        if (was2D) { state.viewMode = '3d'; rebuild3DScene(); }
+
+        // Simpan kondisi kamera & cutaway sebelumnya
+        const prevOrbit = { theta: orbit.theta, phi: orbit.phi, radius: orbit.radius, target: orbit.target.clone() };
+        const prevRoomId = state.activeRoomId;
+        const prevAngle = state.roomAngleIdx;
+        const prevCutaway = state.cutaway;
+        const prevW = renderer.domElement.clientWidth || 800;
+        const prevH = renderer.domElement.clientHeight || 500;
+        const prevAspect = camera.aspect;
+
+        state.cutaway = true;
+        const outW = IS_MOBILE ? 960 : 1280;
+        const outH = IS_MOBILE ? 540 : 720;
+        camera.aspect = outW / outH;
+        camera.updateProjectionMatrix();
+        renderer.setSize(outW, outH, false);
+
+        const style = document.getElementById('renderStyleSel')?.value || '';
+        const rooms = getRoomsOnCurrentFloor();
+        batchRoomPrompts.clear();
+        const cardsHtml = [];
+
+        rooms.forEach((room, idx) => {
+            focusRoomCamera(room.id, state.roomAngleIdx, true);
+            applyCutawayImmediate();
+            renderer.render(scene, camera);
+
+            // Beri label nama ruangan rapi di pojok kiri bawah
+            const off = document.createElement('canvas');
+            off.width = outW; off.height = outH;
+            const c = off.getContext('2d');
+            c.drawImage(renderer.domElement, 0, 0, outW, outH);
+            c.fillStyle = 'rgba(11,11,13,0.78)';
+            c.fillRect(16, outH - 48, Math.min(outW - 32, 360), 32);
+            c.fillStyle = '#ffffff';
+            c.font = '700 13px Inter, sans-serif';
+            c.fillText(`${room.name.toUpperCase()} (${room.w.toFixed(1)}×${room.d.toFixed(1)}m) — SCANDIA`, 26, outH - 27);
+
+            const imgUrl = off.toDataURL('image/png');
+            const pKey = 'room_' + idx;
+            const promptTxt = buildRealisticRenderPrompt(style, room);
+            batchRoomPrompts.set(pKey, promptTxt);
+            const safeFile = room.name.replace(/[^\w-]+/g, '-');
+
+            cardsHtml.push(`
+                <div class="p-2 rounded-xl bg-charcoal-900 border border-zinc-700 space-y-1.5">
+                    <img src="${imgUrl}" class="w-full aspect-video object-cover rounded-lg border border-zinc-800" alt="${room.name}">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-white truncate">${room.name}</span>
+                        <span class="text-[10px] text-zinc-400 shrink-0">${room.furniture.length} item</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1">
+                        <a href="${imgUrl}" download="SCANDIA-${safeFile}.png" class="btn-pill py-1 text-[10px] font-semibold bg-white text-charcoal-950">Unduh Foto</a>
+                        <button onclick="copyBatchRoomPrompt('${pKey}')" class="btn-pill py-1 text-[10px] font-medium bg-charcoal-800 hover:bg-zinc-700 text-emerald-300 border border-zinc-700">Salin Prompt</button>
+                    </div>
+                </div>
+            `);
+        });
+
+        // Pulihkan tampilan kamera & ukuran viewport sebelumnya
+        orbit.theta = prevOrbit.theta;
+        orbit.phi = prevOrbit.phi;
+        orbit.radius = prevOrbit.radius;
+        orbit.target.copy(prevOrbit.target);
+        state.activeRoomId = prevRoomId;
+        state.roomAngleIdx = prevAngle;
+        state.cutaway = prevCutaway;
+        camera.aspect = prevAspect;
+        camera.updateProjectionMatrix();
+        renderer.setSize(prevW, prevH);
+        updateCamera3D();
+        applyCutawayImmediate();
+        if (was2D) state.viewMode = '2d';
+        else renderer.render(scene, camera);
+
+        if (gallery) {
+            gallery.innerHTML = cardsHtml.join('');
+            gallery.classList.remove('hidden');
+        }
+        renderRoomCameraUI();
+        refreshAutoPromptBox();
+        showToast(`${rooms.length} foto ruangan & prompt otomatis siap diunduh!`, 'success');
+    } catch (err) {
+        showToast('Gagal memotret semua ruangan.', 'error');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="images" class="w-4 h-4"></i> Foto Semua Ruangan + Prompt Otomatis';
+            refreshIcons();
+        }
     }
 }
 
@@ -3848,14 +4179,6 @@ function renderStudioHD2K() {
     }
 }
 
-function buildRealisticRenderPrompt(style) {
-    const f = curFloor();
-    const furnNames = [...new Set(f.furniture.map(it => it.name))].slice(0, 8);
-    const furnInfo = furnNames.length ? ` Visible furniture includes: ${furnNames.join(', ')}.` : '';
-    const mood = state.lighting === 'night' ? 'Warm cozy evening indoor lighting' : state.lighting === 'warm' ? 'Golden afternoon sunlight' : 'Bright natural daylight';
-    return `Convert this blocky 3D CAD room preview into an ultra-photorealistic interior architectural photograph. Preserve the exact wall layout, room proportions, door/window openings, camera angle, and furniture placement.${furnInfo} Replace all simple blocky shapes with highly detailed real-world materials: woven Scandinavian fabric upholstery with soft creases on sofas/beds, natural oak wood grain on tables/floors, smooth matte plastered walls with subtle baseboards, realistic glass reflections, soft natural shadows, and global illumination. Lighting: ${mood}. Style: ${style}. Shot on 24mm architectural lens, 8k realism, clean SCANDIA showroom finish.`;
-}
-
 function refreshAutoPromptBox() {
     const box = document.getElementById('aiAutoPromptBox');
     if (!box) return;
@@ -4138,6 +4461,7 @@ function syncAllViews() {
     rebuild3DScene();
     updateInspector();
     updateQuickBar();
+    renderRoomCameraUI();
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
