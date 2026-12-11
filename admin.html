@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <style>
 :root{
   --bg:#f5f7f2;--card:#ffffff;--ink:#2e3a33;--mut:#7d8a82;
@@ -52,6 +53,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac);background:var(--
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.sec:hover{border-color:var(--ac)}
 .btn.sm{padding:7px 13px;font-size:12px}
+.gprev{display:none;margin-top:10px}.gprev.on{display:block}.gprev model-viewer{width:100%;height:260px;background:var(--sage);border-radius:12px;--poster-color:transparent}.gsize{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.5}.gsize.warn{color:var(--err)}
 .pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pick input[type=file]{flex:1;min-width:0}
 .btn.dan{background:var(--card);color:var(--err);border:1px solid #e6b8af}
 html.dark .btn.dan{border-color:#6b3d35}
@@ -257,7 +259,9 @@ code{background:var(--sage);padding:1px 5px;border-radius:4px;font-size:12px}
         <div class="dd-body">
           <div class="cur" id="gcur"></div>
           <label class="f" for="fglb">Pilih file model (.glb, maks 25 MB)</label>
-          <div class="pick"><input type="file" id="fglb" accept=".glb,model/gltf-binary"><button type="button" class="btn sec sm" data-clear="fglb">Batalkan</button></div>
+          <div class="pick"><input type="file" id="fglb" accept=".glb,model/gltf-binary">
+          <div class="gprev" id="gprev"><model-viewer id="gviewer" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral" exposure="1.05"></model-viewer></div>
+          <div class="gsize" id="gsize"></div><button type="button" class="btn sec sm" data-clear="fglb">Batalkan</button></div>
           <div class="row" style="margin-top:10px">
             <button class="btn" id="bglb" disabled>Unggah .glb ke GitHub</button>
             <button class="btn dan" id="lglb" style="display:none">Lepas .glb</button>
@@ -438,6 +442,7 @@ async function post(payload){
   return data;
 }
 
+function bacaBuffer(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new Error("Gagal membaca file."));r.onload=()=>res(r.result);r.readAsArrayBuffer(file)})}
 function readFileB64(file){
   return new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -800,7 +805,7 @@ const CLEAR_MAP = {
   ffoto:    () => { $("fotoPreview").innerHTML = ""; $("fotoPreview").className = "preview-box"; $("bfoto").disabled = true; clearMsg($("fmsg")); },
   fpoofsrc: () => { POOF_RESULT = null; $("poofPreview").className = "poof-preview"; $("bpoof").disabled = true; clearMsg($("poofMsg")); },
   fpng:     () => { $("pngPreview").innerHTML = ""; $("pngPreview").className = "preview-box"; $("bpng").disabled = true; clearMsg($("pmsg")); },
-  fglb:     () => { $("bglb").disabled = true; clearMsg($("gmsg")); }
+  fglb:     () => { $("bglb").disabled = true; clearMsg($("gmsg")); tampilGlbInfo(null); }
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("button[data-clear]");
@@ -979,27 +984,142 @@ $("lpng").onclick = async () => {
   }
 };
 
+/*__KOMPRES_START__*/
+// Kompresi .glb: menyederhanakan geometri dengan penggabungan titik (vertex clustering).
+// Hanya untuk model satu bagian (satu mesh). Warna/tekstur bawaan model tidak dipertahankan;
+// sebagai gantinya dipakai warna kain krem. Normal dihitung ulang.
+const KG_MAKS = 24 * 1024 * 1024;
+function kg_mul(a,b){var o=new Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
+function kg_lokal(n){if(n.matrix)return n.matrix.slice();var t=n.translation||[0,0,0],q=n.rotation||[0,0,0,1],s=n.scale||[1,1,1],x=q[0],y=q[1],z=q[2],w=q[3];
+ return[(1-2*(y*y+z*z))*s[0],(2*(x*y+z*w))*s[0],(2*(x*z-y*w))*s[0],0,(2*(x*y-z*w))*s[1],(1-2*(x*x+z*z))*s[1],(2*(y*z+x*w))*s[1],0,(2*(x*z+y*w))*s[2],(2*(y*z-x*w))*s[2],(1-2*(x*x+y*y))*s[2],0,t[0],t[1],t[2],1]}
+function kg_baca(buf){var dv=new DataView(buf);if(buf.byteLength<20||dv.getUint32(0,true)!==0x46546C67)throw new Error("Bukan file .glb yang valid.");
+ var jl=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl)));var o=20+jl;
+ var bl=buf.byteLength>o+8?dv.getUint32(o,true):0;return{json:json,dv:dv,bin:o+8,binLen:bl}}
+var KG_UK={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4},KG_JML={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
+function kg_akses(g,ai){var a=g.json.accessors[ai],v=g.json.bufferViews[a.bufferView],k=KG_JML[a.type],es=KG_UK[a.componentType];
+ if(!k||!es)throw new Error("Format data model tidak didukung.");var st=v.byteStride||es*k;if(st!==es*k)throw new Error("Format buffer tidak didukung.");
+ var off=g.bin+(v.byteOffset||0)+(a.byteOffset||0),dv=g.dv,out=new Float64Array(a.count*k);
+ for(var i=0;i<a.count*k;i++){var p=off+i*es,val;
+  if(a.componentType===5126)val=dv.getFloat32(p,true);else if(a.componentType===5125)val=dv.getUint32(p,true);
+  else if(a.componentType===5123)val=dv.getUint16(p,true);else if(a.componentType===5121)val=dv.getUint8(p);else throw new Error("Tipe data tidak didukung.");
+  out[i]=val}
+ return{data:out,k:k,count:a.count,a:a}}
+function kg_mesh(g){var j=g.json,prims=[],sc=j.scenes[j.scene||0];
+ function walk(i,pm){var n=j.nodes[i],m=kg_mul(pm,kg_lokal(n));if(n.mesh!=null)j.meshes[n.mesh].primitives.forEach(function(p){prims.push({p:p,m:m})});(n.children||[]).forEach(function(c){walk(c,m)})}
+ sc.nodes.forEach(function(i){walk(i,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])});
+ if(prims.length!==1)throw new Error("Kompresi hanya untuk model satu bagian (ditemukan "+prims.length+" bagian). Gabungkan dulu di software 3D.");
+ var P=prims[0].p;if((P.mode||4)!==4)throw new Error("Model harus berupa segitiga (triangles).");
+ var pos=kg_akses(g,P.attributes.POSITION);if(pos.k!==3)throw new Error("Data posisi tidak valid.");
+ var nV=pos.count,m=prims[0].m,X=new Float64Array(nV*3);
+ for(var i=0;i<nV;i++){var x=pos.data[i*3],y=pos.data[i*3+1],z=pos.data[i*3+2];
+  X[i*3]=m[0]*x+m[4]*y+m[8]*z+m[12];X[i*3+1]=m[1]*x+m[5]*y+m[9]*z+m[13];X[i*3+2]=m[2]*x+m[6]*y+m[10]*z+m[14]}
+ var idx;if(P.indices!=null){var ix=kg_akses(g,P.indices);idx=ix.data}else{idx=new Float64Array(nV);for(i=0;i<nV;i++)idx[i]=i}
+ if(idx.length%3)throw new Error("Jumlah indeks tidak valid.");
+ var mat=(j.materials&&P.material!=null&&j.materials[P.material]&&j.materials[P.material].pbrMetallicRoughness)||null;
+ return{X:X,idx:idx,nV:nV,warna:mat&&mat.baseColorFactor?mat.baseColorFactor:null}}
+function kg_bangun(M,N,extent,minX,minY,minZ){
+ var v=extent/N,nV=M.nV,cid=new Uint32Array(nV),peta=new Map(),sx=new Float64Array(nV),sy=new Float64Array(nV),sz=new Float64Array(nV),cnt=new Uint32Array(nV),c=0;
+ for(var i=0;i<nV;i++){var x=Math.floor((M.X[i*3]-minX)/v),y=Math.floor((M.X[i*3+1]-minY)/v),z=Math.floor((M.X[i*3+2]-minZ)/v);
+  var key=(x*131072+y)*131072+z,id=peta.get(key);if(id===undefined){id=c++;peta.set(key,id)}
+  cid[i]=id;sx[id]+=M.X[i*3];sy[id]+=M.X[i*3+1];sz[id]+=M.X[i*3+2];cnt[id]++}
+ var tri=[],T=M.idx.length/3;
+ for(var t=0;t<T;t++){var a=cid[M.idx[t*3]],b=cid[M.idx[t*3+1]],cc=cid[M.idx[t*3+2]];if(a!==b&&b!==cc&&a!==cc)tri.push(a,b,cc)}
+ if(!tri.length)return null;
+ var P=new Float32Array(c*3),Nn=new Float64Array(c*3);
+ for(i=0;i<c;i++){P[i*3]=sx[i]/cnt[i];P[i*3+1]=sy[i]/cnt[i];P[i*3+2]=sz[i]/cnt[i]}
+ for(t=0;t<tri.length;t+=3){var p=tri[t]*3,q=tri[t+1]*3,r=tri[t+2]*3;
+  var ux=P[q]-P[p],uy=P[q+1]-P[p+1],uz=P[q+2]-P[p+2],vx=P[r]-P[p],vy=P[r+1]-P[p+1],vz=P[r+2]-P[p+2];
+  var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  for(var k=0;k<3;k++){var w=tri[t+k]*3;Nn[w]+=nx;Nn[w+1]+=ny;Nn[w+2]+=nz}}
+ var NF=new Float32Array(c*3);
+ for(i=0;i<c;i++){var l=Math.hypot(Nn[i*3],Nn[i*3+1],Nn[i*3+2])||1;NF[i*3]=Nn[i*3]/l;NF[i*3+1]=Nn[i*3+1]/l;NF[i*3+2]=Nn[i*3+2]/l}
+ var useU16=c<=65535,ib=tri.length*(useU16?2:4),pad=(4-ib%4)%4;
+ var bin=new ArrayBuffer(P.byteLength+NF.byteLength+ib+pad),bv=new Uint8Array(bin);
+ bv.set(new Uint8Array(P.buffer),0);bv.set(new Uint8Array(NF.buffer),P.byteLength);
+ var io=P.byteLength+NF.byteLength,dvI=new DataView(bin);
+ for(t=0;t<tri.length;t++){if(useU16)dvI.setUint16(io+t*2,tri[t],true);else dvI.setUint32(io+t*4,tri[t],true)}
+ var wc=M.warna||[0.86,0.83,0.79,1];
+ var json={asset:{version:"2.0",generator:"katalog-kompres"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:"Model"}],
+  meshes:[{primitives:[{attributes:{POSITION:0,NORMAL:1},indices:2,material:0,mode:4}]}],
+  materials:[{name:"kain",pbrMetallicRoughness:{baseColorFactor:wc,metallicFactor:0,roughnessFactor:0.85},doubleSided:true}],
+  accessors:[
+   {bufferView:0,componentType:5126,count:c,type:"VEC3",min:[0,1,2].map(function(d){var m=Infinity;for(var q=0;q<c;q++)m=Math.min(m,P[q*3+d]);return m}),max:[0,1,2].map(function(d){var m=-Infinity;for(var q=0;q<c;q++)m=Math.max(m,P[q*3+d]);return m})},
+   {bufferView:1,componentType:5126,count:c,type:"VEC3"},
+   {bufferView:2,componentType:useU16?5123:5125,count:tri.length,type:"SCALAR"}],
+  bufferViews:[{buffer:0,byteOffset:0,byteLength:P.byteLength,target:34962},{buffer:0,byteOffset:P.byteLength,byteLength:NF.byteLength,target:34962},{buffer:0,byteOffset:io,byteLength:ib,target:34963}],
+  buffers:[{byteLength:bin.byteLength}]};
+ var js=new TextEncoder().encode(JSON.stringify(json)),jl=Math.ceil(js.length/4)*4,jb=new Uint8Array(jl).fill(32);jb.set(js);
+ var total=12+8+jl+8+bin.byteLength,out=new ArrayBuffer(total),ov=new DataView(out),ou=new Uint8Array(out);
+ ov.setUint32(0,0x46546C67,true);ov.setUint32(4,2,true);ov.setUint32(8,total,true);ov.setUint32(12,jl,true);ov.setUint32(16,0x4E4F534A,true);
+ ou.set(jb,20);ov.setUint32(20+jl,bin.byteLength,true);ov.setUint32(24+jl,0x004E4942,true);ou.set(bv,28+jl);
+ return{buf:out,verts:c,tris:tri.length/3,voxelM:v}}
+function kg_kompres(buf,maks,kemajuan){
+ if(buf.byteLength<=maks)return{buf:buf,sudah:true,dari:buf.byteLength,ke:buf.byteLength};
+ var g=kg_baca(buf),M=kg_mesh(g);
+ var mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];
+ for(var i=0;i<M.nV;i++)for(var d=0;d<3;d++){var v=M.X[i*3+d];if(v<mn[d])mn[d]=v;if(v>mx[d])mx[d]=v}
+ var extent=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])||1;
+ var lo=300,hi=6000,best=null,cek=kg_bangun(M,lo,extent,mn[0],mn[1],mn[2]);
+ if(!cek||cek.buf.byteLength>maks)throw new Error("Model belum bisa diperkecil sampai di bawah "+Math.round(maks/1048576)+" MB. Kurangi detail di software 3D.");
+ best=cek;
+ while(hi-lo>100){var mid=Math.floor((lo+hi)/2);if(kemajuan)kemajuan("Mengompres… mencoba detail "+mid);
+  var o=kg_bangun(M,mid,extent,mn[0],mn[1],mn[2]);
+  if(o&&o.buf.byteLength<=maks){lo=mid;best=o}else hi=mid}
+ return{buf:best.buf,sudah:false,dari:buf.byteLength,ke:best.buf.byteLength,titik:best.verts,segitiga:best.tris,voxelCm:best.voxelM*100}}
+/*__KOMPRES_END__*/
+
 /* ===== Model 3D ===== */
+const GLB_MAKS_MENTAH = 150 * 1024 * 1024;   // batas ukuran file asli yang masih bisa dikompres di browser
+function tampilGlbInfo(f){
+  const sz = $("gsize"), pv = $("gprev");
+  if (!f) { pv.className = "gprev"; $("gviewer").removeAttribute("src"); sz.textContent = ""; sz.className = "gsize"; return; }
+  const mb = (f.size / 1048576).toFixed(1);
+  pv.className = "gprev on";
+  $("gviewer").src = URL.createObjectURL(f);
+  if (f.size > KG_MAKS) {
+    sz.className = "gsize warn";
+    sz.textContent = "Ukuran " + mb + " MB melebihi 24 MB. Akan dikompres otomatis saat diunggah (detail model dikurangi).";
+  } else {
+    sz.className = "gsize";
+    sz.textContent = "Ukuran " + mb + " MB. Aman untuk diunggah (di bawah 24 MB).";
+  }
+}
 $("fglb").onchange = () => {
   const f = $("fglb").files[0];
   $("bglb").disabled = !SELECTED_KODE || !f;
-  if (f && f.size > MAX_GLB) {
-    showMsg($("gmsg"), "File terlalu besar (maks 25 MB).", true);
+  if (f && f.size > GLB_MAKS_MENTAH) {
+    showMsg($("gmsg"), "File terlalu besar untuk dikompres di browser (maks 150 MB).", true);
     $("bglb").disabled = true;
-  } else clearMsg($("gmsg"));
+    tampilGlbInfo(null);
+    return;
+  }
+  clearMsg($("gmsg"));
+  tampilGlbInfo(f);
 };
 
 $("bglb").onclick = async () => {
   const f = $("fglb").files[0];
   if (!SELECTED_KODE || !f) return;
   clearMsg($("gmsg"));
-  setLoading($("bglb"), true, "Mengunggah…");
+  setLoading($("bglb"), true, "Memeriksa…");
   try {
-    const b64 = await readFileB64(f);
+    let kirim = f, catatan = "";
+    if (f.size > KG_MAKS) {
+      await new Promise(r => setTimeout(r, 30));   // beri kesempatan UI menampilkan status
+      const hasil = kg_kompres(await bacaBuffer(f), KG_MAKS, t => $("bglb").lastChild.textContent = " " + t);
+      kirim = new Blob([hasil.buf], { type: "model/gltf-binary" });
+      catatan = "Dikompres dari " + (hasil.dari / 1048576).toFixed(1) + " MB ke " + (hasil.ke / 1048576).toFixed(1) + " MB (detail sekitar " + hasil.voxelCm.toFixed(1) + " cm). ";
+      $("gviewer").src = URL.createObjectURL(kirim);
+      $("gsize").className = "gsize";
+      $("gsize").textContent = "Hasil kompresi: " + (hasil.ke / 1048576).toFixed(1) + " MB. Pratinjau di atas adalah hasil kompresi.";
+    }
+    setLoading($("bglb"), true, "Mengunggah…");
+    const b64 = await readFileB64(kirim);
     const r = await post({ action: "glb", kode: SELECTED_KODE, data: b64 });
     $("fglb").value = "";
+    tampilGlbInfo(null);
     await loadList(SELECTED_KODE);
-    showMsg($("gmsg"), "Model .glb terunggah. " + (r.note || ""), false);
+    showMsg($("gmsg"), catatan + "Model .glb terunggah. " + (r.note || ""), false);
   } catch (e) {
     showMsg($("gmsg"), e.message, true);
   } finally {
