@@ -151,6 +151,15 @@ h4{margin:22px 0 10px;font:600 15px Poppins,sans-serif;color:var(--ink)}
 .ldb label{display:block;font-size:12.5px;color:var(--mut);margin-top:10px}
 .ldb input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:15px;margin:4px 0 2px;outline:none}.ldb input:focus{border-color:var(--ac)}
 .lde{min-height:18px;color:#9a3d2c;font-size:12.5px;margin-top:6px}.ldk{display:block;color:var(--mut);font-size:11.5px;line-height:1.5;margin-bottom:4px}
+#stage{display:flex;align-items:center;justify-content:center}
+#cv{display:block;position:relative;touch-action:none;border-radius:6px;box-shadow:0 10px 30px rgba(20,30,20,.18);background:var(--sand)}
+.tabs{display:flex;gap:6px;margin:0 0 10px}.tabs button{flex:1;padding:9px 4px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font-size:12.5px;cursor:pointer}.tabs button.on{background:var(--ac2);border-color:var(--ac2);color:#fff}
+.ptool{margin:0 0 10px}.kr{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.kr label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}
+.kr input[type=number]{width:90px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#kok,#cerase,#cclr{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;cursor:pointer}#cerase.on{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.sm2{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;cursor:pointer}
+#rsv{min-width:36px;font-size:12px;color:var(--mut);text-align:right}
+#pxinfo{font-size:12px;color:var(--mut);margin:6px 0 0;line-height:1.5}
 footer{text-align:center;color:var(--mut);font-size:12px;margin:30px 0 10px}
 body.lock{overflow:hidden}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -183,15 +192,23 @@ body.lock{overflow:hidden}
 </div></div></div>
 
 <div id="arv"><div class="bar"><button id="arx">Tutup</button><b id="art"></b><span style="width:60px"></span></div><div id="arvb"></div><div class="nt"><div id="arfit" style="color:var(--ac2);font-weight:500;margin-bottom:4px"></div>Putar dengan satu jari, cubit untuk memperbesar. Tekan tombol AR, arahkan kamera ke lantai, lalu geser pelan sampai produk muncul sesuai ukuran data produk. Cubit dengan dua jari untuk mengubah ukuran (perlu HP yang mendukung AR).</div></div>
-<div id="st"><div class="sbar"><button id="sx">Tutup</button><b id="stt"></b><span style="width:60px"></span></div>
-<div id="stage"><img id="sbg" alt=""><div id="ov"></div>
-<div id="sph"><p>Foto ruangan di rumah Anda (misalnya sudut ruang tamu), lalu geser produk ke posisi yang diinginkan.</p>
+<div id="st"><div class="sbar"><button id="sx">Tutup</button><b id="stt"></b><button id="sdl" class="sm2">Unduh</button></div>
+<div id="stage"><canvas id="cv" hidden></canvas>
+<div id="sph"><p>Pakai foto ruangan Anda atau ruangan contoh. Setelah Anda mengukur satu benda di foto, produk tampil sesuai ukuran aslinya (1:1).</p>
 <label class="lb" for="f1">Ambil foto ruangan</label><label class="lb" for="f2" style="background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important">Pilih dari galeri</label>
 <button id="demo" style="border:0;background:none;color:var(--mut);text-decoration:underline;font-size:13px;cursor:pointer">Coba dengan ruangan contoh</button></div></div>
-<div class="sctl"><div class="g"><span>Ukuran</span><input type="range" id="rs" min="0.25" max="3" step="0.01" value="1"></div>
-<div class="g"><span>Putar</span><input type="range" id="rr" min="-45" max="45" step="1" value="0"></div>
-<div class="bt"><button id="mir">Cermin</button><button id="rst">Reset</button><button id="chg">Ganti foto</button></div>
-<p class="hint">Geser dengan satu jari. Cubit dua jari untuk memperbesar dan memutar. Tampilan ini perkiraan visual; cek ukuran sebenarnya di tabel produk. Untuk menyimpan, ambil screenshot.</p></div>
+<div class="sctl">
+ <div class="tabs" id="tabs"><button data-m="pindah" class="on">Geser</button><button data-m="kalib">Ukur 1:1</button><button data-m="tembok">Cat tembok</button><button data-m="lantai">Cat lantai</button></div>
+ <div class="ptool" id="pKalib" hidden><div class="hint" id="kinfo">Tarik garis di foto pada benda yang ukurannya Anda ketahui, misalnya pintu (80 cm).</div>
+  <div class="kr"><input type="number" id="kcm" min="1" step="1" value="80" inputmode="numeric"><span>cm</span><button id="kok">Terapkan</button></div></div>
+ <div class="ptool" id="pCat" hidden><div class="kr"><label>Warna <input type="color" id="ccol" value="#f3efe7"></label><label>Ukuran kuas <input type="range" id="cbr" min="8" max="120" value="40"></label></div>
+  <div class="kr"><button id="cerase">Hapus cat</button><button id="cclr">Reset area ini</button></div>
+  <div class="hint">Oleskan kuas pada dinding atau lantai yang ingin diganti warnanya.</div></div>
+ <div class="g"><span>Ukuran</span><input type="range" id="rs" min="0.25" max="3" step="0.01" value="1"><b id="rsv">1x</b></div>
+ <div class="g"><span>Putar</span><input type="range" id="rr" min="-45" max="45" step="1" value="0"></div>
+ <div class="bt"><button id="mir">Cermin</button><button id="rst">Reset</button><button id="chg">Ganti foto</button></div>
+ <p id="pxinfo"></p>
+</div>
 <input type="file" id="f1" accept="image/*" capture="environment" hidden><input type="file" id="f2" accept="image/*" hidden></div>
 <script>
 var KODE=(new URLSearchParams(location.search).get("kode")||"").replace(/[^\w.-]/g,"");
@@ -328,29 +345,111 @@ function openAR(){var x=cur;track("ar",x.k);$("art").textContent=x.n;document.bo
  v.addEventListener("error",function(){$("arfit").textContent="Model 3D gagal dimuat. Periksa link file .glb di sheet."});
  v.addEventListener("ar-status",function(e){if(e.detail.status==="failed")$("arfit").textContent="AR tidak dapat dijalankan di HP/browser ini. Gunakan Coba di Ruangan (foto)."})}
 $("arx").onclick=function(){$("arv").classList.remove("on");$("arvb").innerHTML="";if(!$("sh").classList.contains("on")&&!$("st").classList.contains("on"))document.body.classList.remove("lock")};
-var T={x:0,y:0,s:1,r:0,m:1},ptr={},g0=null;
-function ovApply(){$("ov").style.transform="translate(-50%,-50%) translate("+T.x+"px,"+T.y+"px) rotate("+T.r+"deg) scale("+(T.s*T.m)+","+T.s+")";$("rs").value=T.s;$("rr").value=Math.max(-45,Math.min(45,T.r))}
-function studio(){var x=cur;track("foto",x.k);$("stt").textContent=x.n;var a=art(x);
- $("ov").innerHTML=x.g?'<img src="'+esc(x.g)+'" alt="">':(a.indexOf("<svg")==0?a:'<div style="font-size:90px;text-align:center">'+a+'</div>');
- T={x:0,y:0,s:1,r:0,m:1};ovApply();document.body.classList.add("lock");$("st").classList.add("on");if($("sbg").src&&$("sbg").style.display=="block"){$("ov").style.display="block";$("sph").style.display="none"}else{$("ov").style.display="none";$("sph").style.display="flex"}}
-function setBg(u){$("sbg").src=u;$("sbg").style.display="block";$("sph").style.display="none";$("ov").style.display="block";T={x:0,y:0,s:1,r:0,m:1};ovApply()}
-function loadPhoto(f){var r=new FileReader();r.onerror=function(){alert("Foto tidak bisa dibaca. Coba foto lain.")};r.onload=function(){var im=new Image();im.onerror=function(){alert("Format foto tidak didukung. Gunakan JPG atau PNG.")};im.onload=function(){var m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);setBg(c.toDataURL("image/jpeg",.85))};im.src=r.result};r.readAsDataURL(f)}
+/* ===== Coba di ruangan (kanvas): skala 1:1 dari kalibrasi, cat tembok & lantai, unduh hasil ===== */
+var STU={W:0,H:0,photo:null,wallM:null,floorM:null,wallC:"",floorC:"",base:null,prod:null,item:null,
+ pxCm:null,calib:false,cal:null,calLen:0,P:{x:0,y:0},sc:1,rot:0,mir:1,mode:"pindah",brush:40,erase:false,last:null};
+var STU_PTR={},STU_G0=null,STU_RAF=0,STU_DIRTY=false;
+function stuMk(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c}
+function stuLayout(){if(!STU.W||!$("st").classList.contains("on"))return;var r=$("stage").getBoundingClientRect(),k=Math.min(r.width/STU.W,r.height/STU.H);
+ if(!(k>0))return;var cv=$("cv");cv.style.width=Math.floor(STU.W*k)+"px";cv.style.height=Math.floor(STU.H*k)+"px"}
+function stuPt(e){var r=$("cv").getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*STU.W,y:(e.clientY-r.top)/r.height*STU.H,k:r.width/STU.W}}
+function stuPxCm(){if(STU.calib&&STU.pxCm)return STU.pxCm;var pj=(STU.item&&STU.item.pj)||100;return STU.W*0.35/pj}
+function stuTint(dst,mask,hex){var t=stuMk(STU.W,STU.H),c=t.getContext("2d");c.fillStyle=hex;c.fillRect(0,0,STU.W,STU.H);
+ c.globalCompositeOperation="destination-in";c.drawImage(mask,0,0);var d=dst.getContext("2d");d.globalCompositeOperation="color";d.drawImage(t,0,0);
+ d.globalCompositeOperation="multiply";d.globalAlpha=0.45;d.drawImage(t,0,0);d.globalAlpha=1;d.globalCompositeOperation="source-over"}
+function stuBuild(){var b=stuMk(STU.W,STU.H);b.getContext("2d").drawImage(STU.photo,0,0);
+ if(STU.wallC)stuTint(b,STU.wallM,STU.wallC);if(STU.floorC)stuTint(b,STU.floorM,STU.floorC);STU.base=b}
+function stuDraw(c,guides){var x=c.getContext("2d");x.clearRect(0,0,STU.W,STU.H);x.drawImage(STU.base,0,0);
+ if(STU.prod&&STU.item){var it=STU.item,k=stuPxCm()*STU.sc,w=it.pj>0?it.pj*k:STU.W*0.35*STU.sc,h=it.t>0?it.t*k:w*STU.prod.height/STU.prod.width;
+  x.save();x.translate(STU.P.x,STU.P.y);x.rotate(STU.rot*Math.PI/180);x.scale(STU.mir,1);
+  x.shadowColor="rgba(20,30,20,.32)";x.shadowBlur=Math.max(3,w*0.025);x.shadowOffsetY=w*0.012;
+  x.drawImage(STU.prod,-w/2,-h/2,w,h);x.restore()}
+ if(guides&&STU.cal){x.save();x.strokeStyle="#e0763a";x.fillStyle="#e0763a";x.lineWidth=Math.max(2,STU.W/400);
+  x.beginPath();x.moveTo(STU.cal.a.x,STU.cal.a.y);x.lineTo(STU.cal.b.x,STU.cal.b.y);x.stroke();
+  [STU.cal.a,STU.cal.b].forEach(function(p){x.beginPath();x.arc(p.x,p.y,Math.max(4,STU.W/200),0,6.283);x.fill()});x.restore()}}
+function stuRefresh(rebuild){if(!STU.photo)return;if(rebuild)STU_DIRTY=true;if(STU_RAF)return;
+ STU_RAF=requestAnimationFrame(function(){STU_RAF=0;if(STU_DIRTY){STU_DIRTY=false;stuBuild()}
+  var cv=$("cv");if(cv.width!==STU.W||cv.height!==STU.H){cv.width=STU.W;cv.height=STU.H;stuLayout()}stuDraw(cv,true)})}
+function stuPaint(p,prev){var m=STU.mode==="lantai"?STU.floorM:STU.wallM,x=m.getContext("2d");x.save();
+ x.globalCompositeOperation=STU.erase?"destination-out":"source-over";x.fillStyle="#000";x.strokeStyle="#000";x.lineCap="round";x.lineWidth=STU.brush*2;
+ x.beginPath();x.moveTo(prev.x,prev.y);x.lineTo(p.x,p.y);x.stroke();x.beginPath();x.arc(p.x,p.y,STU.brush,0,6.283);x.fill();x.restore()}
+function stuSyncUI(){$("rs").value=STU.sc;$("rsv").textContent=STU.sc.toFixed(2).replace(/\.?0+$/,"")+"x";$("rr").value=Math.max(-45,Math.min(45,STU.rot))}
+function stuUI(){var m=STU.mode;[].forEach.call($("tabs").children,function(b){b.className=b.dataset.m===m?"on":""});
+ $("pKalib").hidden=m!=="kalib";$("pCat").hidden=!(m==="tembok"||m==="lantai");$("cerase").className=STU.erase?"on":"";
+ $("ccol").value=(m==="lantai"?STU.floorC:STU.wallC)||(m==="lantai"?"#b08762":"#f3efe7");stuSyncUI();
+ $("pxinfo").textContent=STU.calib?"Skala 1:1 terkalibrasi: 1 cm = "+stuPxCm().toFixed(2)+" px pada foto. Ukuran produk mengikuti data katalog.":
+  "Belum dikalibrasi: ukuran produk masih perkiraan. Pilih 'Ukur 1:1', lalu tarik garis pada benda yang ukurannya diketahui."}
+function stuSetRoom(ph,wm,fm){STU.W=ph.width;STU.H=ph.height;STU.photo=ph;STU.wallM=wm||stuMk(STU.W,STU.H);STU.floorM=fm||stuMk(STU.W,STU.H);
+ STU.wallC="";STU.floorC="";STU.calib=false;STU.pxCm=null;STU.cal=null;STU.sc=1;STU.rot=0;STU.mir=1;STU.P={x:STU.W/2,y:STU.H*0.62};
+ $("sph").style.display="none";$("cv").hidden=false;stuBuild();stuUI();stuLayout();stuRefresh(false)}
+function stuSample(){var W=960,H=640,p=stuMk(W,H),x=p.getContext("2d"),fy=H*0.72;
+ var g=x.createLinearGradient(0,0,0,fy);g.addColorStop(0,"#f2eee7");g.addColorStop(1,"#e8e1d5");x.fillStyle=g;x.fillRect(0,0,W,fy);
+ x.fillStyle="#fbfaf6";x.fillRect(90,70,250,300);x.fillStyle="#d7e6ef";x.fillRect(100,80,230,280);x.strokeStyle="#cfc6b6";x.lineWidth=6;x.strokeRect(90,70,250,300);
+ var fl=x.createLinearGradient(0,fy,0,H);fl.addColorStop(0,"#c79e74");fl.addColorStop(1,"#b08762");x.fillStyle=fl;x.fillRect(0,fy,W,H-fy);
+ x.strokeStyle="rgba(90,60,40,.18)";x.lineWidth=2;for(var i=1;i<12;i++){var yy=fy+i*(H-fy)/12;x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke()}
+ x.fillStyle="#e6dccd";x.fillRect(0,fy-10,W,10);
+ var wm=stuMk(W,H),wx=wm.getContext("2d");wx.fillStyle="#000";wx.fillRect(0,0,W,fy-10);wx.clearRect(90,70,250,300);
+ var fm=stuMk(W,H),fx=fm.getContext("2d");fx.fillStyle="#000";fx.fillRect(0,fy,W,H-fy);
+ stuSetRoom(p,wm,fm)}
+function stuIlus(x){return new Promise(function(res){var a=art(x);
+ if(a.indexOf("<svg")===0){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(stuEmoji(x))};
+  im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(a.replace("<svg ",'<svg width="400" height="400" '))}
+ else res(stuEmoji(x))})}
+function stuEmoji(x){var c=stuMk(400,400),g=c.getContext("2d");g.font="300px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(String(art(x)||"📦"),200,210);return c}
+function stuLoadProd(x){return new Promise(function(res){if(!x.g){stuIlus(x).then(res);return}
+ var im=new Image();im.crossOrigin="anonymous";im.onload=function(){res(im)};
+ im.onerror=function(){var im2=new Image();im2.onload=function(){res(im2)};im2.onerror=function(){stuIlus(x).then(res)};im2.src=x.g};im.src=x.g})}
+function loadPhoto(f){var r=new FileReader();r.onerror=function(){alert("Foto tidak bisa dibaca. Coba foto lain.")};
+ r.onload=function(){var im=new Image();im.onerror=function(){alert("Format foto tidak didukung. Gunakan JPG atau PNG.")};
+  im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=stuMk(Math.round(im.width*s),Math.round(im.height*s));
+   c.getContext("2d").drawImage(im,0,0,c.width,c.height);stuSetRoom(c,null,null)};im.src=r.result};r.readAsDataURL(f)}
+function studio(){var x=cur;track("foto",x.k);$("stt").textContent=x.n;STU.item=x;STU.prod=null;STU.sc=1;STU.rot=0;STU.mode="pindah";STU.cal=null;
+ document.body.classList.add("lock");$("st").classList.add("on");
+ if(STU.photo){STU.P={x:STU.W/2,y:STU.H*0.62};$("cv").hidden=false;$("sph").style.display="none"}else{$("cv").hidden=true;$("sph").style.display="flex"}
+ stuUI();stuLayout();
+ stuLoadProd(x).then(function(im){if(STU.item!==x)return;STU.prod=im;stuRefresh(false)});
+ stuRefresh(false)}
 ["f1","f2"].forEach(function(id){$(id).onchange=function(){var f=this.files[0];if(f)loadPhoto(f);this.value=""}});
-$("demo").onclick=function(){setBg("data:image/svg+xml;utf8,"+encodeURIComponent(document.querySelector("#roomsvg svg").outerHTML))};
+$("demo").onclick=stuSample;
 $("sx").onclick=function(){$("st").classList.remove("on");if(!$("sh").classList.contains("on")&&!$("arv").classList.contains("on"))document.body.classList.remove("lock")};
-$("chg").onclick=function(){$("sph").style.display="flex"};
-$("mir").onclick=function(){T.m*=-1;ovApply()};
-$("rst").onclick=function(){T={x:0,y:0,s:1,r:0,m:T.m};ovApply()};
-$("rs").oninput=function(){T.s=+this.value;ovApply()};
-$("rr").oninput=function(){T.r=+this.value;ovApply()};
-function pd(){return Object.keys(ptr).map(function(k){return ptr[k]})}
-$("stage").addEventListener("pointerdown",function(e){if($("sph").style.display=="flex")return;this.setPointerCapture(e.pointerId);ptr[e.pointerId]={x:e.clientX,y:e.clientY};g0=null});
-$("stage").addEventListener("pointermove",function(e){var p=ptr[e.pointerId];if(!p)return;var all=pd();
- if(all.length==1){T.x+=e.clientX-p.x;T.y+=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;ovApply()}
- else if(all.length>=2){p.x=e.clientX;p.y=e.clientY;var a=all[0],b=all[1],d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-  if(g0){T.s=Math.max(.25,Math.min(3,T.s*d/g0.d));T.r+=an-g0.a;ovApply()}g0={d:d,a:an}}});
-function pu(e){delete ptr[e.pointerId];g0=null}
-$("stage").addEventListener("pointerup",pu);$("stage").addEventListener("pointercancel",pu);
+$("chg").onclick=function(){STU.photo=null;STU.base=null;$("cv").hidden=true;$("sph").style.display="flex"};
+$("mir").onclick=function(){STU.mir*=-1;stuRefresh(false)};
+$("rst").onclick=function(){STU.sc=1;STU.rot=0;STU.P={x:STU.W/2,y:STU.H*0.62};stuSyncUI();stuRefresh(false)};
+$("rs").oninput=function(){STU.sc=+this.value;stuSyncUI();stuRefresh(false)};
+$("rr").oninput=function(){STU.rot=+this.value;stuSyncUI();stuRefresh(false)};
+$("cbr").oninput=function(){STU.brush=+this.value};
+$("ccol").oninput=function(){if(STU.mode==="lantai")STU.floorC=this.value;else STU.wallC=this.value;stuRefresh(true)};
+$("cerase").onclick=function(){STU.erase=!STU.erase;stuUI()};
+$("cclr").onclick=function(){var m=STU.mode==="lantai"?STU.floorM:STU.wallM;m.getContext("2d").clearRect(0,0,STU.W,STU.H);
+ if(STU.mode==="lantai")STU.floorC="";else STU.wallC="";stuUI();stuRefresh(true)};
+$("tabs").onclick=function(e){var b=e.target.closest("button[data-m]");if(!b)return;STU.mode=b.dataset.m;STU.cal=null;STU.last=null;stuUI();stuRefresh(false)};
+$("kok").onclick=function(){var cm=parseFloat($("kcm").value);
+ if(!STU.cal||!(STU.calLen>0)){$("kinfo").textContent="Tarik garis dulu pada foto.";return}
+ if(!(cm>0)){$("kinfo").textContent="Isi panjang nyata garis dalam cm, misalnya 80.";return}
+ STU.pxCm=STU.calLen/cm;STU.calib=true;STU.cal=null;STU.calLen=0;STU.mode="pindah";stuUI();stuRefresh(false)};
+$("sdl").onclick=function(){if(!STU.base)return;var c=stuMk(STU.W,STU.H);stuDraw(c,false);
+ try{c.toBlob(function(b){if(!b){alert("Gagal membuat gambar.");return}var a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download=((STU.item&&STU.item.k)||"produk")+"-coba-ruangan.png";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)},"image/png")}
+ catch(e){alert("Produk dari server tidak mengizinkan diunduh. Ambil screenshot sebagai alternatif.")}};
+$("stage").addEventListener("pointerdown",function(e){if($("sph").style.display==="flex"||!STU.photo)return;this.setPointerCapture(e.pointerId);
+ var p=stuPt(e);
+ if(STU.mode==="pindah"){STU_PTR[e.pointerId]={x:e.clientX,y:e.clientY};STU_G0=null}
+ else if(STU.mode==="kalib"){STU.cal={a:p,b:p};STU.calLen=0;stuRefresh(false)}
+ else{STU.last=p;stuPaint(p,p);stuRefresh(true)}});
+$("stage").addEventListener("pointermove",function(e){if(!STU.photo)return;
+ if(STU.mode==="pindah"){var q=STU_PTR[e.pointerId];if(!q)return;var keys=Object.keys(STU_PTR),k=stuPt(e).k;
+  if(keys.length===1){STU.P.x+=(e.clientX-q.x)/k;STU.P.y+=(e.clientY-q.y)/k;q.x=e.clientX;q.y=e.clientY;stuRefresh(false)}
+  else if(keys.length>=2){q.x=e.clientX;q.y=e.clientY;var a=STU_PTR[keys[0]],b=STU_PTR[keys[1]],d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+   if(STU_G0){STU.sc=Math.max(0.25,Math.min(3,STU.sc*d/STU_G0.d));STU.rot+=an-STU_G0.a;stuSyncUI();stuRefresh(false)}STU_G0={d:d,a:an}}}
+ else if(STU.mode==="kalib"&&STU.cal){STU.cal.b=stuPt(e);var dx=STU.cal.b.x-STU.cal.a.x,dy=STU.cal.b.y-STU.cal.a.y;STU.calLen=Math.hypot(dx,dy);
+  $("kinfo").textContent="Garis "+Math.round(STU.calLen)+" px. Isi panjang nyata garis itu lalu tekan Terapkan.";stuRefresh(false)}
+ else if(STU.last){var p=stuPt(e);stuPaint(p,STU.last);STU.last=p;stuRefresh(true)}});
+function stuEnd(e){delete STU_PTR[e.pointerId];STU_G0=null;
+ if(STU.mode==="kalib"&&STU.cal){if(STU.calLen<12){STU.cal=null;STU.calLen=0;$("kinfo").textContent="Garis terlalu pendek. Tarik lebih panjang."}stuRefresh(false)}
+ if(STU.last){STU.last=null;stuRefresh(true)}}
+$("stage").addEventListener("pointerup",stuEnd);$("stage").addEventListener("pointercancel",stuEnd);
+window.addEventListener("resize",function(){stuLayout()});
 if(LOGO){var _pl=new Image();_pl.onload=function(){$("logo").src=LOGO};_pl.src=LOGO}
 
 // ===== Tombol Back: menutup lapisan yang terbuka dulu, bukan keluar dari halaman =====
