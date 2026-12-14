@@ -199,6 +199,13 @@ body.lock{overflow:hidden}
 <div id="stage"><canvas id="cv" hidden></canvas>
 <div id="sph"><p>Pakai foto ruangan Anda atau ruangan contoh. Setelah Anda mengukur satu benda di foto, produk tampil sesuai ukuran aslinya.</p>
 <label class="lb" for="f1">Ambil foto ruangan</label><label class="lb" for="f2" style="background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important">Pilih dari galeri</label>
+<button id="rbuka" class="lb" style="background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important">Buat ruangan dengan AI</button>
+<div id="rpanel" hidden style="width:min(340px,92%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left">
+ <div class="kr"><label>Dinding <input type="color" id="rdin" value="#f1ece4"></label><label>Lantai <input type="color" id="rlan" value="#c99a6b"></label></div>
+ <div class="kr"><label>Gaya <select id="rgaya" style="padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="scandinavian">Scandinavian</option><option value="minimalis">Minimalis</option><option value="industrial">Industrial</option><option value="klasik">Klasik</option><option value="tropis">Tropis</option></select></label></div>
+ <div class="kr"><button id="rgo" class="lb">Buat ruangan</button></div>
+ <div class="hint" id="rstat">AI membuat ruangan baru dengan warna itu. Produk asli ditempel di atasnya, dan prosesnya bisa memakan 10–30 detik.</div>
+</div>
 <button id="demo" style="border:0;background:none;color:var(--mut);text-decoration:underline;font-size:13px;cursor:pointer">Coba dengan ruangan contoh</button></div></div>
 <div class="sctl">
  <div class="tabs" id="tabs"><button data-m="pindah" class="on">Produk</button><button data-m="kalib">Ukur 1:1</button><button data-m="tembok">Cat tembok</button><button data-m="lantai">Cat lantai</button></div>
@@ -209,10 +216,7 @@ body.lock{overflow:hidden}
   <div class="kr"><button id="cerase">Hapus cat</button><button id="cclr">Reset area ini</button></div>
   <div class="hint">Oleskan kuas pada dinding atau lantai yang ingin diganti warnanya.</div></div>
  <div class="ptool" id="pProd">
-  <div class="kr"><button id="deteksi">Deteksi otomatis (AI)</button></div>
-  <div class="hint">Foto dikirim ke layanan AI untuk mencari dinding atau lantai. Hasilnya bisa Anda geser lagi.</div>
   <div class="kr"><button id="samakan">Samakan ukuran sheet</button><button id="mir">Cermin</button><button id="rst">Reset</button><button id="chg">Ganti foto</button></div>
-  <div class="g"><span>Putar</span><input type="range" id="rr" min="-45" max="45" step="1" value="0"></div>
  </div>
  <p id="pxinfo"></p>
 </div>
@@ -406,7 +410,7 @@ function stuDraw(c,guides){var x=c.getContext("2d");x.clearRect(0,0,STU.W,STU.H)
  var lw=Math.max(2,STU.W/400);
  if(STU.Q&&STU.pc&&STU.mode==="pindah"){x.save();x.strokeStyle="#e0763a";x.lineWidth=lw;x.setLineDash([lw*4,lw*3]);
   x.beginPath();STU.Q.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();x.stroke();x.setLineDash([]);
-  STU.Q.forEach(function(p){x.beginPath();x.arc(p[0],p[1],Math.max(7,STU.W/110),0,6.283);x.fillStyle="#fff";x.fill();x.lineWidth=lw;x.strokeStyle="#e0763a";x.stroke()});x.restore()}
+  x.restore()}
  if(STU.cal){x.save();x.strokeStyle="#e0763a";x.fillStyle="#e0763a";x.lineWidth=lw;x.beginPath();x.moveTo(STU.cal.a.x,STU.cal.a.y);x.lineTo(STU.cal.b.x,STU.cal.b.y);x.stroke();
   [STU.cal.a,STU.cal.b].forEach(function(p){x.beginPath();x.arc(p.x,p.y,Math.max(4,STU.W/200),0,6.283);x.fill()});x.restore()}}
 function stuRefresh(rebuild){if(!STU.photo)return;if(rebuild)STU_DIRTY=true;if(STU_RAF)return;
@@ -420,10 +424,10 @@ function stuUI(){var m=STU.mode;[].forEach.call($("tabs").children,function(b){b
  $("cerase").className=STU.erase?"on":"";$("ccol").value=(m==="lantai"?STU.floorC:STU.wallC)||"#f3efe7";
  [].forEach.call($("pal").children,function(s){s.className=s.dataset.c===((m==="lantai"?STU.floorC:STU.wallC)||"")?"sw on":"sw"});
  var t=m==="kalib"?null:"";
- $("pxinfo").textContent=STU.calib?"Skala 1:1 terkalibrasi: 1 cm = "+stuPxCm().toFixed(2)+" px. Geser bingkai atau tarik sudutnya agar pas dengan perspektif ruangan.":
+ $("pxinfo").textContent=STU.calib?"Skala 1:1 terkalibrasi: 1 cm = "+stuPxCm().toFixed(2)+" px. Geser produk ke posisi yang diinginkan, atau cubit untuk mengubah ukuran.":
   "Belum dikalibrasi: ukuran produk masih perkiraan. Pilih 'Ukur 1:1' lalu tarik garis pada benda yang ukurannya diketahui."}
 function stuSetRoom(ph,wm,fm){STU.W=ph.width;STU.H=ph.height;STU.photo=ph;STU.wallM=wm||stuMk(STU.W,STU.H);STU.floorM=fm||stuMk(STU.W,STU.H);
- STU.wallC="";STU.floorC="";STU.calib=false;STU.pxCm=null;STU.cal=null;STU.mode="pindah";STU_ROT=0;$("rr").value=0;
+ STU.wallC="";STU.floorC="";STU.calib=false;STU.pxCm=null;STU.cal=null;STU.mode="pindah";
  $("sph").style.display="none";$("cv").hidden=false;stuBuild();stuDefQ();stuUI();stuLayout();stuRefresh(false)}
 function stuSample(){var W=960,H=640,p=stuMk(W,H),x=p.getContext("2d"),fy=H*0.72;
  var g=x.createLinearGradient(0,0,0,fy);g.addColorStop(0,"#f2eee7");g.addColorStop(1,"#e8e1d5");x.fillStyle=g;x.fillRect(0,0,W,fy);
@@ -454,32 +458,29 @@ function loadPhoto(f){var r=new FileReader();r.onerror=function(){alert("Foto ti
 function studio(){var x=cur;track("foto",x.k);$("stt").textContent=x.n;STU.item=x;STU.pc=null;STU.photo=null;STU.base=null;STU.Q=null;
  STU.calib=false;STU.pxCm=null;STU.cal=null;STU.wallC="";STU.floorC="";STU.mode="pindah";STU.last=null;STU_ROT=0;STU_PTR={};
  document.body.classList.add("lock");$("st").classList.add("on");
- $("cv").hidden=true;$("sph").style.display="flex";$("rr").value=0;
+ $("cv").hidden=true;$("sph").style.display="flex";
  stuUI();
  stuLoadProd(x).then(function(pc){if(STU.item!==x)return;STU.pc=pc;if(STU.photo){stuDefQ();stuRefresh(false)}})}
 ["f1","f2"].forEach(function(id){$(id).onchange=function(){var f=this.files[0];if(f)loadPhoto(f);this.value=""}});
 $("demo").onclick=stuSample;
+$("rbuka").onclick=function(){$("rpanel").hidden=!$("rpanel").hidden};
+$("rgo").onclick=function(){var btn=this,st=$("rstat");
+ if(!apiUrl()){st.textContent="Alamat Apps Script belum diatur di config.js.";return}
+ btn.disabled=true;st.textContent="AI sedang membuat ruangan… (10–30 detik)";
+ fetch(apiUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ruanganAI",vid:VID,dinding:$("rdin").value,lantai:$("rlan").value,gaya:$("rgaya").value})})
+  .then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error("Balasan server tidak dikenali.")}
+   if(!j.ok)throw new Error(j.error||"Gagal membuat ruangan.");
+   return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error("Gambar ruangan tidak bisa dibuka."))};im.src="data:"+j.mime+";base64,"+j.data})})
+  .then(function(im){var s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=stuMk(Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s));
+   c.getContext("2d").drawImage(im,0,0,c.width,c.height);$("rpanel").hidden=true;st.textContent="";stuSetRoom(c,null,null);
+   STU.pxCm=null;stuUI();$("pxinfo").textContent="Ruangan dibuat AI. Pilih Ukur 1:1 bila ingin ukuran pas, lalu geser produk ke lantai.";})
+  .catch(function(e){st.textContent=e.message}).then(function(){btn.disabled=false})};
 $("sx").onclick=function(){$("st").classList.remove("on");if(!$("sh").classList.contains("on")&&!$("arv").classList.contains("on"))document.body.classList.remove("lock")};
 $("chg").onclick=function(){STU.photo=null;STU.base=null;STU.Q=null;$("cv").hidden=true;$("sph").style.display="flex"};
 $("mir").onclick=function(){STU.mir*=-1;stuRefresh(false)};
-$("rst").onclick=function(){STU.mir=1;stuDefQ();STU_ROT=0;$("rr").value=0;stuRefresh(false)};
+$("rst").onclick=function(){STU.mir=1;stuDefQ();stuRefresh(false)};
 $("samakan").onclick=stuSamakan;
-/* Deteksi otomatis: foto dikecilkan, dikirim ke Apps Script (key Gemini ada di sana), hasil 4 sudut dipasang ke bingkai */
-function stuFotoB64(){var s=Math.min(1,800/Math.max(STU.W,STU.H)),c=stuMk(Math.round(STU.W*s),Math.round(STU.H*s));
- c.getContext("2d").drawImage(STU.photo,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.8).split(",")[1]}
-$("deteksi").onclick=function(){if(!STU.photo)return;var btn=this;
- if(!apiUrl()){$("pxinfo").textContent="Alamat Apps Script belum diatur di config.js.";return}
- btn.disabled=true;$("pxinfo").textContent="Mendeteksi dinding atau lantai dengan AI… (biasanya 5–20 detik)";
- fetch(apiUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ruangan",vid:VID,data:stuFotoB64()})})
-  .then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error("Balasan server tidak dikenali.")}
-   if(!j.ok)throw new Error(j.error||"Deteksi gagal.");
-   STU.Q=j.corners.map(function(p){return[p[0]*STU.W,p[1]*STU.H]});
-   var ket=(j.surface==="floor"?"lantai":"dinding")+", perkiraan AI. ";
-   if(STU.calib&&STU.item&&STU.item.pj>0){stuSamakan();ket+="Ukuran disesuaikan ke sheet. "}else stuRefresh(false);
-   if(!STU.calib)ket+="Lakukan Ukur 1:1 agar ukuran pas. ";
-   ket+="Geser sudut bila perlu.";$("pxinfo").textContent=ket}).catch(function(e){$("pxinfo").textContent=e.message}).then(function(){btn.disabled=false})};
-$("rr").oninput=function(){var v=+this.value,d=(v-STU_ROT)*Math.PI/180;STU_ROT=v;if(!STU.Q)return;var c=stuCen(STU.Q);
- STU.Q=STU.Q.map(function(p){var dx=p[0]-c[0],dy=p[1]-c[1];return[c[0]+dx*Math.cos(d)-dy*Math.sin(d),c[1]+dx*Math.sin(d)+dy*Math.cos(d)]});stuRefresh(false)};
+
 $("cbr").oninput=function(){STU.brush=+this.value};
 PALET.forEach(function(c){var s=document.createElement("button");s.type="button";s.className="sw";s.dataset.c=c;s.style.background=c;s.title=c;$("pal").appendChild(s)});
 $("pal").onclick=function(e){var s=e.target.closest(".sw");if(!s)return;if(STU.mode==="lantai")STU.floorC=s.dataset.c;else STU.wallC=s.dataset.c;stuUI();stuRefresh(true)};
@@ -501,20 +502,16 @@ function stuInside(p,Q){var s=0;for(var i=0;i<4;i++){var a=Q[i],b=Q[(i+1)%4],cr=
 $("stage").addEventListener("pointerdown",function(e){if($("sph").style.display==="flex"||!STU.photo)return;this.setPointerCapture(e.pointerId);
  var p=stuPt(e);
  if(STU.mode==="pindah"){STU_PTR[e.pointerId]={x:e.clientX,y:e.clientY};STU_G0=null;
-  if(Object.keys(STU_PTR).length===1&&STU.Q){var R=30/p.k,idx=-1;
-   STU.Q.forEach(function(q,i){if(idx<0&&stuDist(q,[p.x,p.y])<R)idx=i});
-   if(idx>=0)STU_DRAG={t:"corner",i:idx,last:p};else if(stuInside(p,STU.Q))STU_DRAG={t:"move",last:p};else STU_DRAG=null}}
+  if(Object.keys(STU_PTR).length===1&&STU.Q){STU_DRAG=stuInside(p,STU.Q)?{t:"move",last:p}:null}}
  else if(STU.mode==="kalib"){STU.cal={a:p,b:p};STU.calLen=0;stuRefresh(false)}
  else{STU.last=p;stuPaint(p,p);stuRefresh(true)}});
 $("stage").addEventListener("pointermove",function(e){if(!STU.photo)return;
  if(STU.mode==="pindah"){var q=STU_PTR[e.pointerId];if(!q)return;var keys=Object.keys(STU_PTR),p=stuPt(e);
-  if(keys.length>=2){q.x=e.clientX;q.y=e.clientY;var a=STU_PTR[keys[0]],b=STU_PTR[keys[1]],d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-   if(STU_G0&&STU.Q){var c=stuCen(STU.Q),f=d/STU_G0.d,rr=(an-STU_G0.a)*Math.PI/180;
-    STU.Q=STU.Q.map(function(pt){var dx=(pt[0]-c[0])*f,dy=(pt[1]-c[1])*f;return[c[0]+dx*Math.cos(rr)-dy*Math.sin(rr),c[1]+dx*Math.sin(rr)+dy*Math.cos(rr)]});stuRefresh(false)}
-   STU_G0={d:d,a:an};STU_DRAG=null}
-  else if(STU_DRAG&&STU.Q){if(STU_DRAG.t==="corner"){STU.Q[STU_DRAG.i]=[p.x,p.y]}
-   else{var dx=p.x-STU_DRAG.last.x,dy=p.y-STU_DRAG.last.y;STU.Q=STU.Q.map(function(pt){return[pt[0]+dx,pt[1]+dy]})}
-   STU_DRAG.last=p;stuRefresh(false)}
+  if(keys.length>=2){q.x=e.clientX;q.y=e.clientY;var a=STU_PTR[keys[0]],b=STU_PTR[keys[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(STU_G0&&STU.Q){var c=stuCen(STU.Q),f=d/STU_G0.d;
+    STU.Q=STU.Q.map(function(pt){return[c[0]+(pt[0]-c[0])*f,c[1]+(pt[1]-c[1])*f]});stuRefresh(false)}
+   STU_G0={d:d};STU_DRAG=null}
+  else if(STU_DRAG&&STU.Q){var dx=p.x-STU_DRAG.last.x,dy=p.y-STU_DRAG.last.y;STU.Q=STU.Q.map(function(pt){return[pt[0]+dx,pt[1]+dy]});STU_DRAG.last=p;stuRefresh(false)}
   q.x=e.clientX;q.y=e.clientY}
  else if(STU.mode==="kalib"&&STU.cal){STU.cal.b=stuPt(e);STU.calLen=Math.hypot(STU.cal.b.x-STU.cal.a.x,STU.cal.b.y-STU.cal.a.y);
   $("kinfo").textContent="Garis "+Math.round(STU.calLen)+" px. Isi panjang nyata garis itu lalu tekan Terapkan.";stuRefresh(false)}
