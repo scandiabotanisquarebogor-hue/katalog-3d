@@ -445,7 +445,12 @@ function stuIlus(x){return new Promise(function(res){var a=art(x);
 function stuEmoji(x){var c=stuMk(400,400),g=c.getContext("2d");g.font="300px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(String(art(x)||"📦"),200,210);return c}
 /* Gambar produk diperkecil ke maks 600 px agar perspektif tetap ringan dihitung */
 function stuPrep(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,s=Math.min(1,600/Math.max(w,h)),c=stuMk(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)));
- c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c}
+ c.getContext("2d").drawImage(im,0,0,c.width,c.height);return stuTrim(c)}
+/* Potong area transparan di sekeliling produk, supaya bingkai pas dengan produk, bukan dengan ruang kosong */
+function stuTrim(c){try{var W=c.width,H=c.height,d=c.getContext("2d").getImageData(0,0,W,H).data,x0=W,x1=-1,y0=H,y1=-1;
+ for(var y=0;y<H;y++)for(var x=0;x<W;x++){if(d[(y*W+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(x1<0||(x0===0&&y0===0&&x1===W-1&&y1===H-1))return c;
+ var t=stuMk(x1-x0+1,y1-y0+1);t.getContext("2d").drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);return t}catch(e){return c}}
 function stuLoadProd(x){return new Promise(function(res){
  if(!x.g){stuIlus(x).then(function(im){res(stuPrep(im))});return}
  var im=new Image();im.crossOrigin="anonymous";im.onload=function(){res(stuPrep(im))};
